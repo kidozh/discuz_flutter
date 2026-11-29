@@ -1305,6 +1305,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumApiUnavailable": MessageLookupByLibrary.simpleMessage(
       "This forum does not provide the mobile API needed for this feature. Try opening it in a browser.",
     ),
+    "forumAutoLoginFailed": MessageLookupByLibrary.simpleMessage(
+      "Automatic sign-in failed.",
+    ),
+    "forumAutoLoginInProgress": MessageLookupByLibrary.simpleMessage(
+      "Restoring your forum sign-in…",
+    ),
+    "forumAutoLoginStillExpired": MessageLookupByLibrary.simpleMessage(
+      "The forum session is still expired. Sign in manually.",
+    ),
+    "forumAutoLoginUnlock": MessageLookupByLibrary.simpleMessage(
+      "Verify your identity to use the saved forum password",
+    ),
+    "forumAutoLoginUnlockFailed": MessageLookupByLibrary.simpleMessage(
+      "The saved password couldn’t be unlocked. Sign in manually.",
+    ),
+    "forumAutoLoginVerificationRequired": MessageLookupByLibrary.simpleMessage(
+      "The forum requires verification. Sign in manually to complete it.",
+    ),
     "forumBalanceAfterPurchase": MessageLookupByLibrary.simpleMessage(
       "Balance after purchase",
     ),
@@ -1331,6 +1349,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumContentJoined": MessageLookupByLibrary.simpleMessage("Participated"),
     "forumContentUnavailable": MessageLookupByLibrary.simpleMessage(
       "This content is unavailable. It may have been removed or may still be under review.",
+    ),
+    "forumCreateGroupPermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "Your user group cannot create groups.",
     ),
     "forumCreditsInsufficient": MessageLookupByLibrary.simpleMessage(
       "Your forum credit balance is too low for this action.",
@@ -1360,6 +1381,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumFilterSortByNewPost": MessageLookupByLibrary.simpleMessage(
       "New post",
     ),
+    "forumFilterSortByRecommendations": MessageLookupByLibrary.simpleMessage(
+      "Most recommended",
+    ),
+    "forumFilterSortByReplies": MessageLookupByLibrary.simpleMessage(
+      "Most replies",
+    ),
     "forumFilterSortByTitle": MessageLookupByLibrary.simpleMessage("Sort by"),
     "forumFilterSortByView": MessageLookupByLibrary.simpleMessage("View"),
     "forumFilterSpecialTypeActivity": MessageLookupByLibrary.simpleMessage(
@@ -1375,6 +1402,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumFilterStatusAll": MessageLookupByLibrary.simpleMessage("All"),
     "forumFilterStatusDigest": MessageLookupByLibrary.simpleMessage("Digest"),
     "forumFilterStatusHot": MessageLookupByLibrary.simpleMessage("Popular"),
+    "forumFilterStatusRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended only",
+    ),
     "forumFilterStatusTitle": MessageLookupByLibrary.simpleMessage(
       "Thread Status",
     ),
@@ -1436,6 +1466,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumMedals": MessageLookupByLibrary.simpleMessage("Forum medals"),
     "forumMemberContent": MessageLookupByLibrary.simpleMessage("Member posts"),
+    "forumMentionPermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "Your user group cannot mention friends.",
+    ),
     "forumModerationCenter": MessageLookupByLibrary.simpleMessage(
       "Moderation center",
     ),
@@ -1474,6 +1507,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "The forum did not grant your account permission for this action.",
     ),
+    "forumPrivateMessagePermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "Your user group cannot send private messages.",
+    ),
     "forumProfileBasic": MessageLookupByLibrary.simpleMessage(
       "Basic information",
     ),
@@ -1495,6 +1531,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumRecommend": MessageLookupByLibrary.simpleMessage("Like"),
     "forumRecommended": MessageLookupByLibrary.simpleMessage("Liked"),
+    "forumRedirectUnavailable": MessageLookupByLibrary.simpleMessage(
+      "The forum’s board redirect could not be opened.",
+    ),
     "forumRefresh": MessageLookupByLibrary.simpleMessage("Refresh"),
     "forumRelatedThreads": MessageLookupByLibrary.simpleMessage(
       "Related threads",
@@ -1518,6 +1557,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Complete the forum verification on the website.",
     ),
     "forumSearchWeb": MessageLookupByLibrary.simpleMessage("Search forum"),
+    "forumSecurityAnswer": MessageLookupByLibrary.simpleMessage(
+      "Enter the answer to the question",
+    ),
     "forumSecurityChallenge": MessageLookupByLibrary.simpleMessage(
       "The site requires browser verification. Open it in a browser to continue.",
     ),
@@ -1597,7 +1639,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "googleTranslationPolicy": MessageLookupByLibrary.simpleMessage(
       "Google Translate attribution guidelines",
     ),
+    "groupChatAddMember": MessageLookupByLibrary.simpleMessage("Add a member"),
+    "groupChatMembers": MessageLookupByLibrary.simpleMessage("Group members"),
+    "groupChatRemoveMember": MessageLookupByLibrary.simpleMessage(
+      "Remove member",
+    ),
     "groupInfoDescription": m46,
+    "groupPrivateMessage": MessageLookupByLibrary.simpleMessage("Group chat"),
+    "groupPrivateMessageUnavailable": MessageLookupByLibrary.simpleMessage(
+      "The forum could not confirm access to this group chat or the member change.",
+    ),
     "guideDigest": MessageLookupByLibrary.simpleMessage("Featured topics"),
     "guidePhotos": MessageLookupByLibrary.simpleMessage("Photo topics"),
     "guideRecentReplies": MessageLookupByLibrary.simpleMessage(
@@ -1770,15 +1821,33 @@ class MessageLookup extends MessageLookupByLibrary {
       "This page is optimized for web view.",
     ),
     "modAction": MessageLookupByLibrary.simpleMessage("Action"),
+    "modBoardRecommend": MessageLookupByLibrary.simpleMessage(
+      "Recommend on board",
+    ),
+    "modBoardUnrecommend": MessageLookupByLibrary.simpleMessage(
+      "Remove board recommendation",
+    ),
+    "modBump": MessageLookupByLibrary.simpleMessage("Bump thread"),
+    "modBumpNow": MessageLookupByLibrary.simpleMessage("Bump now"),
     "modChangeType": MessageLookupByLibrary.simpleMessage(
       "Change thread category",
     ),
+    "modClearExpiration": MessageLookupByLibrary.simpleMessage(
+      "Clear expiration",
+    ),
     "modClose": MessageLookupByLibrary.simpleMessage("Close thread"),
     "modDigest": MessageLookupByLibrary.simpleMessage("Mark as digest"),
-    "modHighlight": MessageLookupByLibrary.simpleMessage(
-      "Highlight in bold red",
+    "modDown": MessageLookupByLibrary.simpleMessage("Sink thread"),
+    "modExpiration": MessageLookupByLibrary.simpleMessage(
+      "Expires on (forum time)",
     ),
+    "modHighlight": MessageLookupByLibrary.simpleMessage("Highlight in bold"),
+    "modHighlightColor": MessageLookupByLibrary.simpleMessage(
+      "Highlight color",
+    ),
+    "modLevel": MessageLookupByLibrary.simpleMessage("Level"),
     "modMove": MessageLookupByLibrary.simpleMessage("Move thread"),
+    "modNoExpiration": MessageLookupByLibrary.simpleMessage("No expiration"),
     "modOpen": MessageLookupByLibrary.simpleMessage("Reopen thread"),
     "modSelected": m54,
     "modSelectionLimit": m55,
@@ -3042,17 +3111,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "websiteNotLogined": MessageLookupByLibrary.simpleMessage(
       "You haven\'t login in the website, please try after you actually login.",
     ),
-    "welcomeDrawerDetail": MessageLookupByLibrary.simpleMessage(
-      "Search and post from the top of the menu. Sign in from the account card when browsing as a guest.",
+    "welcomeBoardDetail": MessageLookupByLibrary.simpleMessage(
+      "Sort by replies or recommendations, or show only recommended threads.",
     ),
-    "welcomeForumDraftsDetail": MessageLookupByLibrary.simpleMessage(
-      "Edit, save or publish drafts you saved on the forum website.",
+    "welcomeGroupMessageDetail": MessageLookupByLibrary.simpleMessage(
+      "Open group conversations in Messages to send messages and see members.",
     ),
-    "welcomeParticipationDetail": MessageLookupByLibrary.simpleMessage(
-      "Find your polls, debates, rewards and trades in the menu.",
+    "welcomeLoginDetail": MessageLookupByLibrary.simpleMessage(
+      "Answer forum verification questions in the app. Use your saved password to try to restore an expired session.",
     ),
-    "welcomePortalDetail": MessageLookupByLibrary.simpleMessage(
-      "Read and post article comments, and open related articles or topic tags.",
+    "welcomeModerationDetail": MessageLookupByLibrary.simpleMessage(
+      "Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.",
     ),
     "welcomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "Welcome to use our Services.",

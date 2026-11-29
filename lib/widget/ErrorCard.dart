@@ -15,6 +15,7 @@ import '../page/InternalWebviewBrowserPage.dart';
 import '../page/LoginPage.dart';
 import '../provider/DiscuzAndUserNotifier.dart';
 import '../utility/forum_error.dart';
+import '../utility/forum_session_recovery.dart';
 
 Future<void> showForumActionError(
   BuildContext context,
@@ -88,6 +89,25 @@ class ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (errorType != ErrorType.userExpired) {
+      return _buildCard(context, discuzError.content);
+    }
+    return _ExpiredSessionStatus(
+      builder: (context, waiting, failure) => _buildCard(
+        context,
+        waiting
+            ? S.of(context).forumAutoLoginInProgress
+            : failure ?? discuzError.content,
+        restoring: waiting,
+      ),
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    String message, {
+    bool restoring = false,
+  }) {
     if (isCupertino(context) && errorType == ErrorType.userExpired) {
       return Semantics(
         container: true,
@@ -98,12 +118,12 @@ class ErrorCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(discuzError.content),
+              Text(message),
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: PlatformTextButton(
-                  onPressed: () => _loginAgain(context),
+                  onPressed: restoring ? null : () => _loginAgain(context),
                   child: Text(S.of(context).loginTitle),
                 ),
               ),
@@ -134,7 +154,7 @@ class ErrorCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    discuzError.content,
+                    message,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ],
@@ -151,7 +171,7 @@ class ErrorCard extends StatelessWidget {
                       ),
                     ),
                     color: Theme.of(context).colorScheme.primary,
-                    onPressed: () => _loginAgain(context),
+                    onPressed: restoring ? null : () => _loginAgain(context),
                   ),
                 ),
               SizedBox(height: 16.0),
@@ -194,7 +214,7 @@ class ErrorCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    discuzError.content,
+                    message,
                     style: TextStyle(color: colors.onSecondaryContainer),
                   ),
                 ),
@@ -223,7 +243,7 @@ class ErrorCard extends StatelessWidget {
                         S.of(context).loginTitle,
                         style: TextStyle(color: colors.onSecondaryContainer),
                       ),
-                      onPressed: () => _loginAgain(context),
+                      onPressed: restoring ? null : () => _loginAgain(context),
                     ),
                   if (_needsWebPage && webpageUrl != null)
                     PlatformTextButton(
@@ -284,6 +304,7 @@ class ErrorCard extends StatelessWidget {
     final account = context.read<DiscuzAndUserNotifier>();
     final discuz = account.discuz;
     if (discuz == null) return;
+    final session = account.sessionIdentity;
     await Navigator.push(
       context,
       platformPageRoute(
@@ -292,7 +313,9 @@ class ErrorCard extends StatelessWidget {
         builder: (_) => LoginPage(discuz, account.user?.username),
       ),
     );
-    if (context.mounted && account.discuz == discuz) {
+    if (context.mounted &&
+        discuz.isSameSite(account.discuz) &&
+        !identical(session, account.sessionIdentity)) {
       onRefreshCallback?.call();
     }
   }
@@ -337,5 +360,56 @@ class ErrorCard extends StatelessWidget {
     } else {
       return icons.errorOutline;
     }
+  }
+}
+
+class _ExpiredSessionStatus extends StatefulWidget {
+  const _ExpiredSessionStatus({required this.builder});
+
+  final Widget Function(BuildContext, bool, String?) builder;
+
+  @override
+  State<_ExpiredSessionStatus> createState() => _ExpiredSessionStatusState();
+}
+
+class _ExpiredSessionStatusState extends State<_ExpiredSessionStatus> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final account = context.watch<DiscuzAndUserNotifier?>();
+    if (account == null) return widget.builder(context, false, null);
+    final recovery =
+        context.read<ForumSessionRecovery?>() ?? ForumSessionRecovery.shared;
+    final attempt = recovery.forAccount(
+      account,
+      S.of(context),
+      allowStart:
+          forumRecoveryIsForeground &&
+          TickerMode.valuesOf(context).enabled &&
+          ModalRoute.isCurrentOf(context) != false,
+    );
+    if (attempt == null) return widget.builder(context, false, null);
+    return FutureBuilder<String?>(
+      key: ValueKey(attempt),
+      future: attempt,
+      builder: (context, state) => widget.builder(
+        context,
+        state.connectionState == ConnectionState.waiting,
+        state.data,
+      ),
+    );
   }
 }

@@ -55,6 +55,7 @@ import '../screen/TwoPaneEmptyScreen.dart';
 import '../utility/EasyRefreshUtils.dart';
 import '../utility/discuz_json.dart';
 import '../utility/forum_error.dart';
+import '../utility/forum_board_redirect.dart';
 import '../widget/classified_filter_fields.dart';
 import '../widget/post_settings_sheet.dart';
 import '../client/classified_filters.dart';
@@ -85,6 +86,7 @@ class DisplayForumAltSliverPage extends StatelessWidget {
   late final User? user;
   int fid = 0;
   final ThreadSelectionCallback? onSelectTid;
+  final ValueChanged<String>? onRedirect;
   String? forumTitle = null;
 
   DisplayForumAltSliverPage(
@@ -92,6 +94,7 @@ class DisplayForumAltSliverPage extends StatelessWidget {
     this.user,
     this.fid, {
     this.onSelectTid,
+    this.onRedirect,
     this.forumTitle,
   });
 
@@ -111,6 +114,7 @@ class DisplayForumAltSliverPage extends StatelessWidget {
         account.sessionIdentity,
       )),
       onSelectTid: this.onSelectTid,
+      onRedirect: onRedirect,
       forumTitle: this.forumTitle,
     );
   }
@@ -122,6 +126,7 @@ class DisplayForumSliverStatefulWidget extends StatefulWidget {
   int fid = 0;
 
   final ThreadSelectionCallback? onSelectTid;
+  final ValueChanged<String>? onRedirect;
   String? forumTitle = null;
 
   DisplayForumSliverStatefulWidget(
@@ -130,6 +135,7 @@ class DisplayForumSliverStatefulWidget extends StatefulWidget {
     this.fid, {
     super.key,
     this.onSelectTid,
+    this.onRedirect,
     this.forumTitle,
   });
 
@@ -156,6 +162,7 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
   bool _unlocking = false;
   bool _recentlyUnlocked = false;
   bool _openingBatchModeration = false;
+  bool _openingComposer = false;
   int _requestId = 0;
   late final Object _session;
   Map<String, String>? _appliedQuery;
@@ -362,6 +369,12 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
         currentUser,
         variables.member_uid,
       );
+      if (error == null &&
+          widget.onRedirect != null &&
+          board.redirectURL.trim().isNotEmpty) {
+        widget.onRedirect!(board.redirectURL);
+        return IndicatorResult.noMore;
+      }
       setState(() {
         _error = error;
         _isFirstLoading = false;
@@ -651,21 +664,16 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
               size: 24,
               semanticLabel: S.of(context).postThread,
             ),
-            onPressed: () {
+            onPressed: () async {
+              if (_openingComposer) return;
               if (_displayForumResult.discuzIndexVariables.forum.fid != 0) {
                 VibrationUtils.vibrateWithClickIfPossible();
-                Navigator.push(
-                  context,
-                  platformPageRoute(
-                    context: context,
-                    iosTitle: S.of(context).postThread,
-                    builder: (context) => PostThreadPage(
-                      discuz,
-                      _displayForumResult.discuzIndexVariables.forum.fid,
-                      0,
-                    ),
-                  ),
-                );
+                _openingComposer = true;
+                try {
+                  await openForumPostComposer(context, discuz, fid);
+                } finally {
+                  _openingComposer = false;
+                }
               } else {
                 EasyLoading.showInfo(S.of(context).loading);
               }
@@ -1249,6 +1257,23 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
                         );
                       },
                     ),
+                    for (final (order, label) in [
+                      ('replies', S.of(context).forumFilterSortByReplies),
+                      (
+                        'recommends',
+                        S.of(context).forumFilterSortByRecommendations,
+                      ),
+                    ])
+                      PlatformChoiceChip(
+                        label: Text(label),
+                        selected: _displayForumQuery.orderBy == order,
+                        onSelected: (selected) {
+                          VibrationUtils.vibrateWithClickIfPossible();
+                          setModalState(
+                            () => _displayForumQuery.setOrderBy(order, selected),
+                          );
+                        },
+                      ),
                   ],
                 ),
                 filterSection(
@@ -1407,6 +1432,22 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
                         VibrationUtils.vibrateWithClickIfPossible();
                         setModalState(
                           () => _displayForumQuery.setHot(selected),
+                        );
+                      },
+                    ),
+                    PlatformChoiceChip(
+                      avatar: Icon(
+                        PlatformIcons(context).pick(
+                          Icons.thumb_up_outlined,
+                          CupertinoIcons.hand_thumbsup,
+                        ),
+                      ),
+                      label: Text(S.of(context).forumFilterStatusRecommended),
+                      selected: _displayForumQuery.filter == 'recommend',
+                      onSelected: (selected) {
+                        VibrationUtils.vibrateWithClickIfPossible();
+                        setModalState(
+                          () => _displayForumQuery.setFilter('recommend', selected),
                         );
                       },
                     ),
@@ -1588,6 +1629,9 @@ class DisplayForumQuery {
       if (filter == "digest") {
         forumQueriesMap["digest"] = "1";
       }
+      if (filter == 'recommend') {
+        forumQueriesMap['recommend'] = '1';
+      }
     }
 
     if (sortId case final category?) {
@@ -1603,22 +1647,103 @@ class DisplayForumQuery {
   }
 }
 
-class DisplayForumTwoPanePage extends StatelessWidget {
+class DisplayForumTwoPanePage extends StatefulWidget {
   final Discuz discuz;
   final User? user;
   final int fid;
-  String? forumTitle = null;
+  final String? forumTitle;
+  final String redirectURL;
 
-  DisplayForumTwoPanePage(this.discuz, this.user, this.fid, {this.forumTitle});
+  const DisplayForumTwoPanePage(
+    this.discuz,
+    this.user,
+    this.fid, {
+    this.forumTitle,
+    this.redirectURL = '',
+    super.key,
+  });
+
+  @override
+  State<DisplayForumTwoPanePage> createState() =>
+      _DisplayForumTwoPanePageState();
+}
+
+class _DisplayForumTwoPanePageState extends State<DisplayForumTwoPanePage> {
+  late int _fid;
+  final _visitedBoards = <int>{};
+  Uri? _webTarget;
+  bool _invalidRedirect = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _resetDestination();
+  }
+
+  @override
+  void didUpdateWidget(DisplayForumTwoPanePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.discuz.isSameSite(oldWidget.discuz) ||
+        widget.fid != oldWidget.fid ||
+        widget.redirectURL != oldWidget.redirectURL) {
+      _resetDestination();
+    }
+  }
+
+  void _resetDestination() {
+    _fid = widget.fid;
+    _visitedBoards
+      ..clear()
+      ..add(_fid);
+    _webTarget = null;
+    _invalidRedirect = false;
+    if (widget.redirectURL.trim().isNotEmpty) _redirect(widget.redirectURL);
+  }
+
+  void _redirect(String value) {
+    final destination = forumBoardRedirect(widget.discuz, value);
+    if (destination == null) {
+      _invalidRedirect = true;
+    } else if (destination.boardId case final id?) {
+      if (!_visitedBoards.add(id)) {
+        _invalidRedirect = true;
+      } else {
+        _fid = id;
+      }
+    } else {
+      _webTarget = destination.uri;
+    }
+  }
+
+  void _handleRedirect(String value) => setState(() => _redirect(value));
 
   @override
   Widget build(BuildContext context) {
+    final discuz = widget.discuz;
+    final user = widget.user;
+    final title = _fid == widget.fid ? widget.forumTitle : null;
+    if (_webTarget case final url?) {
+      return KeyedSubtree(
+        key: ValueKey(url),
+        child: InternalWebviewBrowserPage(discuz, user, url.toString()),
+      );
+    }
+    if (_invalidRedirect) {
+      final strings = S.of(context);
+      return PlatformScaffold(
+        appBar: PlatformAppBar(
+          title: Text(title ?? strings.forumDisplayTitle),
+        ),
+        body: Center(child: Text(strings.forumRedirectUnavailable)),
+      );
+    }
     if (PaneNavigationScope.maybeOf(context)?.isDetail ?? false) {
       return DisplayForumAltSliverPage(
         discuz,
         user,
-        fid,
-        forumTitle: forumTitle,
+        _fid,
+        forumTitle: title,
+        onRedirect: _handleRedirect,
       );
     }
     return LayoutBuilder(
@@ -1626,10 +1751,12 @@ class DisplayForumTwoPanePage extends StatelessWidget {
         return DisplayForumTwoPaneStatefulWidget(
           discuz: discuz,
           user: user,
-          fid: fid,
+          fid: _fid,
+          key: ValueKey((discuz.siteIdentity, _fid)),
           restorationId: "DisplayForumFid",
           type: TwoPaneUtils.getTwoPaneType(constraints),
-          forumTitle: this.forumTitle,
+          forumTitle: title,
+          onRedirect: _handleRedirect,
         );
       },
     );
@@ -1643,15 +1770,18 @@ class DisplayForumTwoPaneStatefulWidget extends StatefulWidget {
   final Discuz discuz;
   final User? user;
   final int fid;
+  final ValueChanged<String>? onRedirect;
   String? forumTitle = null;
 
   DisplayForumTwoPaneStatefulWidget({
+    super.key,
     required this.discuz,
     this.user,
     required this.fid,
     required this.restorationId,
     required this.type,
     this.forumTitle,
+    this.onRedirect,
   });
 
   @override
@@ -1738,6 +1868,7 @@ class DisplayForumTwoPaneState extends State<DisplayForumTwoPaneStatefulWidget>
         fid,
         onSelectTid: _selectThread,
         forumTitle: forumTitle,
+        onRedirect: widget.onRedirect,
       ),
       endPane: _currentTid.value == 0
           ? TwoPaneEmptyScreen(S.of(context).viewThreadTwoPaneText)

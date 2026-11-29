@@ -201,7 +201,7 @@ class TestFlightBannerContentState extends State<TestFlightBannerContent> {
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 30),
-            if (widget.version == '2.0.24') ...[
+            if (widget.version == '2.0.25') ...[
               const _WelcomeWhatsNew(),
               const SizedBox(height: 16),
             ],
@@ -353,30 +353,24 @@ class _WelcomeWhatsNew extends StatelessWidget {
               ),
               for (final (icon, title, detail) in [
                 (
-                  icons.pick(Icons.menu, CupertinoIcons.line_horizontal_3),
-                  s.menuDrawerTitle,
-                  s.welcomeDrawerDetail,
+                  icons.sort,
+                  s.forumSortPosts,
+                  s.welcomeBoardDetail,
                 ),
                 (
-                  icons.pick(
-                    Icons.how_to_vote_outlined,
-                    CupertinoIcons.chart_bar,
-                  ),
-                  s.forumMyParticipation,
-                  s.welcomeParticipationDetail,
+                  icons.secure,
+                  s.account,
+                  s.welcomeLoginDetail,
                 ),
                 (
-                  icons.pick(Icons.drafts_outlined, CupertinoIcons.doc_text),
-                  s.draftInbox,
-                  s.welcomeForumDraftsDetail,
+                  icons.groupSolid,
+                  s.groupPrivateMessage,
+                  s.welcomeGroupMessageDetail,
                 ),
                 (
-                  icons.pick(
-                    Icons.article_outlined,
-                    CupertinoIcons.news,
-                  ),
-                  s.portalArticleComments,
-                  s.welcomePortalDetail,
+                  icons.pick(Icons.tune, CupertinoIcons.slider_horizontal_3),
+                  s.modAction,
+                  s.welcomeModerationDetail,
                 ),
               ])
                 Row(

@@ -35,6 +35,7 @@ import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
 
 import '../JsonResult/DisplayForumResult.dart';
+import '../JsonResult/CheckPostResult.dart';
 import '../widget/PostPermissionGate.dart';
 import '../database/AppDatabase.dart';
 import '../entity/Discuz.dart';
@@ -42,10 +43,12 @@ import '../entity/DiscuzError.dart';
 import '../entity/Draft.dart';
 import '../entity/ImageAttachment.dart';
 import '../entity/Smiley.dart';
+import '../entity/User.dart';
 import '../generated/l10n.dart';
 import '../provider/DiscuzAndUserNotifier.dart';
 import '../screen/ExtraFuncInThreadScreen.dart';
 import '../utility/NetworkUtils.dart';
+import '../utility/EasyRefreshUtils.dart';
 import '../utility/PostTextFieldUtils.dart';
 import '../utility/UserPreferencesUtils.dart';
 import '../utility/forum_error.dart';
@@ -55,12 +58,84 @@ import '../utility/discuz_json.dart';
 import '../widget/ErrorCard.dart';
 import '../widget/forum_voice_recorder.dart';
 
+Future<CheckPostResult> _loadPostingPermission(
+  Discuz forum,
+  User? user,
+  int fid,
+) async {
+  final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
+  try {
+    return await MobileApiClient(dio, baseUrl: forum.baseURL)
+        .checkPost(fid, null);
+  } finally {
+    dio.close();
+  }
+}
+
+Future<void> openForumPostComposer(
+  BuildContext context,
+  Discuz forum,
+  int fid, {
+  Map<String, dynamic>? navigationTypes,
+}) async {
+  final account = context.read<DiscuzAndUserNotifier>();
+  final user = account.userFor(forum);
+  final session = account.sessionIdentity;
+  if (user == null) return;
+  bool current() =>
+      context.mounted && identical(session, account.sessionIdentity);
+  try {
+    final permission = await _loadPostingPermission(forum, user, fid);
+    if (!current()) return;
+    final strings = S.of(context);
+    final error = EasyRefreshUtils.responseError(
+      context,
+      permission,
+      user,
+      permission.variables.member_uid,
+    );
+    if (error != null) {
+      await showForumActionError(context, error, dialog: true);
+    } else if (permission.variables.allowPerm.allowPost == false) {
+      await showPlatformAlert(
+        context: context,
+        title: strings.postThread,
+        message: strings.postPermissionDenied,
+        actions: [PlatformAlertAction(label: strings.ok, isDefaultAction: true)],
+      );
+    } else {
+      await Navigator.push<void>(
+        context,
+        platformPageRoute(
+          context: context,
+          iosTitle: strings.postThread,
+          builder: (_) => PostThreadPage(
+            forum,
+            fid,
+            0,
+            navigationTypes: navigationTypes,
+            initialPermission: permission,
+          ),
+        ),
+      );
+    }
+  } catch (error) {
+    if (current()) {
+      await showForumActionError(
+        context,
+        forumRequestError(S.of(context), error),
+      );
+    }
+  }
+}
+
 class PostThreadPage extends StatelessWidget {
   int fid;
   int tid;
   Discuz discuz;
   Draft? draft;
   final Map<String, dynamic>? navigationTypes;
+  final CheckPostResult? initialPermission;
 
   PostThreadPage(
     this.discuz,
@@ -68,6 +143,7 @@ class PostThreadPage extends StatelessWidget {
     this.tid, {
     this.draft,
     this.navigationTypes,
+    this.initialPermission,
   });
 
   @override
@@ -85,13 +161,11 @@ class PostThreadPage extends StatelessWidget {
       key: ValueKey((discuz.siteIdentity, fid, account.sessionIdentity)),
       reply: false,
       fullPage: true,
+      initialPermission: initialPermission,
       voiceScope: user == null
           ? null
           : (site: discuz.siteIdentity, uid: user.uid, fid: fid),
-      load: () async => MobileApiClient(
-        await NetworkUtils.getDioWithPersistCookieJar(user),
-        baseUrl: discuz.baseURL,
-      ).checkPost(fid, null),
+      load: () => _loadPostingPermission(discuz, user, fid),
       child: PostThreadStatefulWidget(
         discuz,
         fid,

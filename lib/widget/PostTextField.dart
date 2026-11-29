@@ -6,6 +6,10 @@ import 'package:provider/provider.dart';
 import '../provider/DiscuzAndUserNotifier.dart';
 import '../page/ForumListsPage.dart';
 import '../utility/forum_voice.dart';
+import '../utility/forum_account_permissions.dart';
+
+import 'package:flutter_easyloading/flutter_easyloading.dart';
+
 import 'forum_voice_message.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -128,10 +132,15 @@ class PostTextFieldState extends State<PostTextField> {
     _pickingFriend = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
+        final permissions = await loadForumAccountPermissions(account, _discuz);
         if (!mounted ||
             _controller.text != text ||
             !identical(session, account.sessionIdentity))
           return;
+        if (permissions?.mention == false) {
+          EasyLoading.showInfo(S.of(context).forumMentionPermissionDenied);
+          return;
+        }
         final name = await Navigator.push<String>(
           context,
           platformPageRoute(

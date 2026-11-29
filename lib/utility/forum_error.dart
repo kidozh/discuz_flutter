@@ -12,6 +12,14 @@ import '../generated/l10n.dart';
 String forumMessageKey(String key) =>
     key.split('//').first.trim().toLowerCase();
 
+bool forumRequiresSignIn(String key) => const {
+  'not_loggedin',
+  'to_login',
+  'login_required',
+  'login_before_enter_home',
+  'login_before_enter',
+}.contains(forumMessageKey(key));
+
 DiscuzError? forumResponseError(S strings, BaseResult result) {
   final code = result.errorResult?.key.trim() ?? '';
   final error = result.error?.trim() ?? '';
@@ -203,11 +211,7 @@ DiscuzError _forumMessage(
           'board_closed' ||
           'action_closed' => strings.forumFeatureDisabled,
           'forum_security_challenge' => strings.forumSecurityChallenge,
-          'not_loggedin' ||
-          'to_login' ||
-          'login_required' ||
-          'login_before_enter_home' ||
-          'login_before_enter' => strings.forumSignInRequired,
+          _ when forumRequiresSignIn(code) => strings.forumSignInRequired,
           'account_changed' => strings.forumAccountChanged,
           'forum_form_changed' => strings.forumSettingsChanged,
           'forum_settings_unconfirmed' => strings.forumSettingsUnconfirmed,
@@ -215,8 +219,11 @@ DiscuzError _forumMessage(
           'my_content_unavailable' => strings.myContentUnavailable,
           'favorite_sync_incomplete' => strings.favoriteSyncIncomplete,
           'private_message_action_failed' => strings.privateMessageActionFailed,
+          'group_private_message_unavailable' =>
+            strings.groupPrivateMessageUnavailable,
           'poll_voters_unavailable' => strings.pollVotersUnavailable,
-          'forum_announcements_unavailable' => strings.forumAnnouncementsUnavailable,
+          'forum_announcements_unavailable' =>
+            strings.forumAnnouncementsUnavailable,
           'thread_tags_unavailable' => strings.threadTagsUnavailable,
           'thread_tags_invalid' => strings.threadTagsInvalid,
           'paid_post_rules_changed' => strings.paidPostRulesChanged,

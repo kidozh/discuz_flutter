@@ -5,6 +5,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'BaseResult.dart';
 import 'ErrorResult.dart';
+import '../client/ForumInteractionClient.dart' show forumRows;
+import '../utility/discuz_json.dart';
 
 part 'PrivateMessagePortalResult.g.dart';
 
@@ -34,7 +36,13 @@ class PrivateMessagePortalVariables extends BaseVariableResult {
 
   PrivateMessagePortalVariables() {}
   factory PrivateMessagePortalVariables.fromJson(Map<String, dynamic> json) =>
-      _$PrivateMessagePortalVariablesFromJson(json);
+      _$PrivateMessagePortalVariablesFromJson({
+        ...json,
+        'list': forumRows(json['list'])
+            .whereType<Map>()
+            .map(discuzMap)
+            .toList(),
+      });
   Map<String, dynamic> toJson() => _$PrivateMessagePortalVariablesToJson(this);
 }
 
@@ -66,9 +74,17 @@ class PrivateMessagePortal {
 
   get readableString => dateTimeString.replaceAll("&nbsp;", " ");
 
+  bool get isGroupConversation => toUid == 0 && plid > 0;
+
   PrivateMessagePortal();
 
   factory PrivateMessagePortal.fromJson(Map<String, dynamic> json) =>
-      _$PrivateMessagePortalFromJson(json);
+      _$PrivateMessagePortalFromJson({
+        ...json,
+        'subject': discuzString(json['subject']),
+        'msgfrom': discuzString(json['msgfrom']),
+        'tousername': discuzString(json['tousername']),
+        'vdateline': discuzString(json['vdateline']),
+      });
   Map<String, dynamic> toJson() => _$PrivateMessagePortalToJson(this);
 }

@@ -805,6 +805,66 @@ class S {
     );
   }
 
+  /// `Restoring your forum sign-in…`
+  String get forumAutoLoginInProgress {
+    return Intl.message(
+      'Restoring your forum sign-in…',
+      name: 'forumAutoLoginInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify your identity to use the saved forum password`
+  String get forumAutoLoginUnlock {
+    return Intl.message(
+      'Verify your identity to use the saved forum password',
+      name: 'forumAutoLoginUnlock',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The saved password couldn’t be unlocked. Sign in manually.`
+  String get forumAutoLoginUnlockFailed {
+    return Intl.message(
+      'The saved password couldn’t be unlocked. Sign in manually.',
+      name: 'forumAutoLoginUnlockFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum requires verification. Sign in manually to complete it.`
+  String get forumAutoLoginVerificationRequired {
+    return Intl.message(
+      'The forum requires verification. Sign in manually to complete it.',
+      name: 'forumAutoLoginVerificationRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum session is still expired. Sign in manually.`
+  String get forumAutoLoginStillExpired {
+    return Intl.message(
+      'The forum session is still expired. Sign in manually.',
+      name: 'forumAutoLoginStillExpired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Automatic sign-in failed.`
+  String get forumAutoLoginFailed {
+    return Intl.message(
+      'Automatic sign-in failed.',
+      name: 'forumAutoLoginFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Send`
   String get sendReply {
     return Intl.message('Send', name: 'sendReply', desc: '', args: []);
@@ -1675,6 +1735,26 @@ class S {
     );
   }
 
+  /// `Most replies`
+  String get forumFilterSortByReplies {
+    return Intl.message(
+      'Most replies',
+      name: 'forumFilterSortByReplies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Most recommended`
+  String get forumFilterSortByRecommendations {
+    return Intl.message(
+      'Most recommended',
+      name: 'forumFilterSortByRecommendations',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Special Thread`
   String get forumFilterSpecialTypeTitle {
     return Intl.message(
@@ -1810,6 +1890,16 @@ class S {
     return Intl.message(
       'Popular',
       name: 'forumFilterStatusHot',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recommended only`
+  String get forumFilterStatusRecommended {
+    return Intl.message(
+      'Recommended only',
+      name: 'forumFilterStatusRecommended',
       desc: '',
       args: [],
     );
@@ -2906,41 +2996,41 @@ class S {
     );
   }
 
-  /// `Search and post from the top of the menu. Sign in from the account card when browsing as a guest.`
-  String get welcomeDrawerDetail {
+  /// `Sort by replies or recommendations, or show only recommended threads.`
+  String get welcomeBoardDetail {
     return Intl.message(
-      'Search and post from the top of the menu. Sign in from the account card when browsing as a guest.',
-      name: 'welcomeDrawerDetail',
+      'Sort by replies or recommendations, or show only recommended threads.',
+      name: 'welcomeBoardDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Find your polls, debates, rewards and trades in the menu.`
-  String get welcomeParticipationDetail {
+  /// `Answer forum verification questions in the app. Use your saved password to try to restore an expired session.`
+  String get welcomeLoginDetail {
     return Intl.message(
-      'Find your polls, debates, rewards and trades in the menu.',
-      name: 'welcomeParticipationDetail',
+      'Answer forum verification questions in the app. Use your saved password to try to restore an expired session.',
+      name: 'welcomeLoginDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Edit, save or publish drafts you saved on the forum website.`
-  String get welcomeForumDraftsDetail {
+  /// `Open group conversations in Messages to send messages and see members.`
+  String get welcomeGroupMessageDetail {
     return Intl.message(
-      'Edit, save or publish drafts you saved on the forum website.',
-      name: 'welcomeForumDraftsDetail',
+      'Open group conversations in Messages to send messages and see members.',
+      name: 'welcomeGroupMessageDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Read and post article comments, and open related articles or topic tags.`
-  String get welcomePortalDetail {
+  /// `Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.`
+  String get welcomeModerationDetail {
     return Intl.message(
-      'Read and post article comments, and open related articles or topic tags.',
-      name: 'welcomePortalDetail',
+      'Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.',
+      name: 'welcomeModerationDetail',
       desc: '',
       args: [],
     );
@@ -5306,6 +5396,46 @@ class S {
     return Intl.message(
       'The forum did not grant your account permission for this action.',
       name: 'forumPermissionDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum’s board redirect could not be opened.`
+  String get forumRedirectUnavailable {
+    return Intl.message(
+      'The forum’s board redirect could not be opened.',
+      name: 'forumRedirectUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your user group cannot mention friends.`
+  String get forumMentionPermissionDenied {
+    return Intl.message(
+      'Your user group cannot mention friends.',
+      name: 'forumMentionPermissionDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your user group cannot send private messages.`
+  String get forumPrivateMessagePermissionDenied {
+    return Intl.message(
+      'Your user group cannot send private messages.',
+      name: 'forumPrivateMessagePermissionDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your user group cannot create groups.`
+  String get forumCreateGroupPermissionDenied {
+    return Intl.message(
+      'Your user group cannot create groups.',
+      name: 'forumCreateGroupPermissionDenied',
       desc: '',
       args: [],
     );
@@ -9168,10 +9298,10 @@ class S {
     return Intl.message('Move thread', name: 'modMove', desc: '', args: []);
   }
 
-  /// `Highlight in bold red`
+  /// `Highlight in bold`
   String get modHighlight {
     return Intl.message(
-      'Highlight in bold red',
+      'Highlight in bold',
       name: 'modHighlight',
       desc: '',
       args: [],
@@ -12440,6 +12570,146 @@ class S {
     return Intl.message(
       'View all comments',
       name: 'portalAllComments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter the answer to the question`
+  String get forumSecurityAnswer {
+    return Intl.message(
+      'Enter the answer to the question',
+      name: 'forumSecurityAnswer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Level`
+  String get modLevel {
+    return Intl.message('Level', name: 'modLevel', desc: '', args: []);
+  }
+
+  /// `Expires on (forum time)`
+  String get modExpiration {
+    return Intl.message(
+      'Expires on (forum time)',
+      name: 'modExpiration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No expiration`
+  String get modNoExpiration {
+    return Intl.message(
+      'No expiration',
+      name: 'modNoExpiration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear expiration`
+  String get modClearExpiration {
+    return Intl.message(
+      'Clear expiration',
+      name: 'modClearExpiration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Highlight color`
+  String get modHighlightColor {
+    return Intl.message(
+      'Highlight color',
+      name: 'modHighlightColor',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bump thread`
+  String get modBump {
+    return Intl.message('Bump thread', name: 'modBump', desc: '', args: []);
+  }
+
+  /// `Bump now`
+  String get modBumpNow {
+    return Intl.message('Bump now', name: 'modBumpNow', desc: '', args: []);
+  }
+
+  /// `Sink thread`
+  String get modDown {
+    return Intl.message('Sink thread', name: 'modDown', desc: '', args: []);
+  }
+
+  /// `Recommend on board`
+  String get modBoardRecommend {
+    return Intl.message(
+      'Recommend on board',
+      name: 'modBoardRecommend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove board recommendation`
+  String get modBoardUnrecommend {
+    return Intl.message(
+      'Remove board recommendation',
+      name: 'modBoardUnrecommend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Group chat`
+  String get groupPrivateMessage {
+    return Intl.message(
+      'Group chat',
+      name: 'groupPrivateMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Group members`
+  String get groupChatMembers {
+    return Intl.message(
+      'Group members',
+      name: 'groupChatMembers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add a member`
+  String get groupChatAddMember {
+    return Intl.message(
+      'Add a member',
+      name: 'groupChatAddMember',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove member`
+  String get groupChatRemoveMember {
+    return Intl.message(
+      'Remove member',
+      name: 'groupChatRemoveMember',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum could not confirm access to this group chat or the member change.`
+  String get groupPrivateMessageUnavailable {
+    return Intl.message(
+      'The forum could not confirm access to this group chat or the member change.',
+      name: 'groupPrivateMessageUnavailable',
       desc: '',
       args: [],
     );

@@ -112,6 +112,7 @@ class ForumCardWidget extends StatelessWidget {
               _user,
               _forum.getFid(),
               forumTitle: _forum.name,
+              redirectURL: _forum.redirectURL,
             ),
           ),
         );

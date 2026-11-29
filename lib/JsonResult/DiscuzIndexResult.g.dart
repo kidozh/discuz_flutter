@@ -112,6 +112,7 @@ Forum _$ForumFromJson(Map<String, dynamic> json) => Forum()
   ..posts = json['posts'] as String? ?? '0'
   ..iconUrl = json['icon'] as String? ?? ''
   ..todayPosts = json['todayposts'] as String? ?? ''
+  ..redirectURL = json['redirect'] as String? ?? ''
   ..subForumList =
       (json['sublist'] as List<dynamic>?)
           ?.map((e) => Forum.fromJson(e as Map<String, dynamic>))
@@ -126,5 +127,6 @@ Map<String, dynamic> _$ForumToJson(Forum instance) => <String, dynamic>{
   'posts': instance.posts,
   'icon': instance.iconUrl,
   'todayposts': instance.todayPosts,
+  'redirect': instance.redirectURL,
   'sublist': instance.subForumList,
 };

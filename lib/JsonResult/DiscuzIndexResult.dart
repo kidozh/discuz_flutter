@@ -124,6 +124,8 @@ class Forum{
 
   @JsonKey(name:"todayposts", defaultValue: "")
   String todayPosts = "0";
+  @JsonKey(name: 'redirect', defaultValue: '')
+  String redirectURL = '';
 
   @JsonKey(name:"sublist",required: false, defaultValue: [])
   List<Forum> subForumList = [];

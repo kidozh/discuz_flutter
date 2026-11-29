@@ -214,6 +214,51 @@ void main() {
     expect(bottom.padding.top, 0);
   });
 
+  test('window-spanning system strips only inset their own edge', () {
+    for (final size in const [Size(1032, 1376), Size(1366, 1024)]) {
+      final tablet = MediaQueryData(
+        size: size,
+        padding: const EdgeInsets.only(top: 32, bottom: 20),
+        viewPadding: const EdgeInsets.only(top: 32, bottom: 20),
+        displayFeatures: [
+          DisplayFeature(
+            bounds: Rect.fromLTWH(0, 0, size.width, 32),
+            type: DisplayFeatureType.cutout,
+            state: DisplayFeatureState.unknown,
+          ),
+          DisplayFeature(
+            bounds: Rect.fromLTWH(0, size.height - 20, size.width, 20),
+            type: DisplayFeatureType.cutout,
+            state: DisplayFeatureState.unknown,
+          ),
+        ],
+      );
+      final local = mediaQueryForPane(tablet, Offset.zero & size);
+      final layout = PaneLayout.resolve(local.size, local.displayFeatures);
+      for (final pane in [layout.start, layout.end]) {
+        final media = mediaQueryForPane(local, pane);
+        expect(media.padding, tablet.padding);
+        expect(media.viewPadding, tablet.viewPadding);
+        expect(media.displayFeatures.first.bounds.width, pane.width);
+      }
+    }
+
+    const sideStrip = DisplayFeature(
+      bounds: Rect.fromLTWH(980, 0, 52, 1376),
+      type: DisplayFeatureType.cutout,
+      state: DisplayFeatureState.unknown,
+    );
+    final side = mediaQueryForPane(
+      const MediaQueryData(
+        size: Size(1032, 1376),
+        displayFeatures: [sideStrip],
+      ),
+      const Rect.fromLTWH(400, 0, 632, 1376),
+    );
+    expect(side.padding, const EdgeInsets.only(right: 52));
+    expect(side.viewPadding, side.padding);
+  });
+
   testWidgets(
     'folding retains both drafts, focus isolation and scroll positions',
     (tester) async {

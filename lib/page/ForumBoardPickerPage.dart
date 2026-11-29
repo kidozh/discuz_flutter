@@ -26,6 +26,22 @@ class _ForumBoardPickerState extends State<ForumBoardPickerPage> {
   List<Map<String, dynamic>>? boards;
   DiscuzError? error;
   Object? _session;
+  bool _openingComposer = false;
+
+  Future<void> _openComposer(Map<String, dynamic> board) async {
+    if (_openingComposer) return;
+    _openingComposer = true;
+    try {
+      await openForumPostComposer(
+        context,
+        widget.discuz,
+        discuzInt(board['fid']),
+        navigationTypes: discuzMap(board['threadtypes']),
+      );
+    } finally {
+      _openingComposer = false;
+    }
+  }
 
   @override
   void initState() {
@@ -89,18 +105,7 @@ class _ForumBoardPickerState extends State<ForumBoardPickerPage> {
                   ),
                   child: Text(discuzString(board['name'])),
                 ),
-                onTap: () => Navigator.push(
-                  context,
-                  platformPageRoute(
-                    context: context,
-                    builder: (_) => PostThreadPage(
-                      widget.discuz,
-                      discuzInt(board['fid']),
-                      0,
-                      navigationTypes: discuzMap(board['threadtypes']),
-                    ),
-                  ),
-                ),
+                onTap: () => _openComposer(board),
               ),
           ],
         ),

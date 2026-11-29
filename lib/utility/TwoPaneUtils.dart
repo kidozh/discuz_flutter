@@ -129,13 +129,17 @@ MediaQueryData mediaQueryForPane(MediaQueryData media, Rect pane) {
   for (final feature in features) {
     if (feature.type != DisplayFeatureType.cutout) continue;
     final bounds = feature.bounds;
-    // Edge-connected camera occlusions become local safe insets. Retain the
-    // feature as well so region-aware content still has its exact geometry.
+    // A status or navigation strip spans an axis without obstructing either
+    // edge on that axis. Keep the feature for precise, region-aware layout.
+    final atLeft = bounds.left <= 0;
+    final atTop = bounds.top <= 0;
+    final atRight = bounds.right >= pane.width;
+    final atBottom = bounds.bottom >= pane.height;
     final cutout = EdgeInsets.fromLTRB(
-      bounds.left <= 0 ? bounds.right : 0,
-      bounds.top <= 0 ? bounds.bottom : 0,
-      bounds.right >= pane.width ? pane.width - bounds.left : 0,
-      bounds.bottom >= pane.height ? pane.height - bounds.top : 0,
+      atLeft && !atRight ? bounds.right : 0,
+      atTop && !atBottom ? bounds.bottom : 0,
+      atRight && !atLeft ? pane.width - bounds.left : 0,
+      atBottom && !atTop ? pane.height - bounds.top : 0,
     );
     EdgeInsets protect(EdgeInsets value) => EdgeInsets.fromLTRB(
       math.max(value.left, cutout.left),

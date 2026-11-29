@@ -2,11 +2,13 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
+import 'package:provider/provider.dart';
 
 import '../JsonResult/BaseResult.dart';
 import '../entity/DiscuzError.dart';
 import '../entity/User.dart';
 import '../generated/l10n.dart';
+import '../provider/DiscuzAndUserNotifier.dart';
 import 'forum_error.dart';
 
 class EasyRefreshUtils {
@@ -16,20 +18,31 @@ class EasyRefreshUtils {
     User? user,
     int memberUid,
   ) {
-    final apiError = forumResponseError(S.of(context), result);
-    if (apiError != null) return apiError;
-    if (user != null && memberUid != user.uid) {
-      return DiscuzError(
-        S.of(context).userExpiredTitle(user.username),
-        S.of(context).userExpiredSubtitle,
-        errorType: ErrorType.userExpired,
-      );
+    final strings = S.of(context);
+    final apiError = forumResponseError(strings, result);
+    if (user != null &&
+        (apiError == null
+            ? memberUid != user.uid
+            : forumRequiresSignIn(apiError.key))) {
+      return _expired(strings, user);
     }
-    return null;
+    return apiError;
   }
 
-  static DiscuzError requestError(BuildContext context, Object error) =>
-      forumRequestError(S.of(context), error);
+  static DiscuzError requestError(BuildContext context, Object error) {
+    final strings = S.of(context);
+    final failure = forumRequestError(strings, error);
+    final user = context.read<DiscuzAndUserNotifier?>()?.user;
+    return user != null && forumRequiresSignIn(failure.key)
+        ? _expired(strings, user)
+        : failure;
+  }
+
+  static DiscuzError _expired(S strings, User user) => DiscuzError(
+    strings.userExpiredTitle(user.username),
+    strings.userExpiredSubtitle,
+    errorType: ErrorType.userExpired,
+  );
 
   static Header i18nClassicHeader(
     BuildContext context, {

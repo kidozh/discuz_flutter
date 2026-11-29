@@ -4,6 +4,8 @@ import 'package:discuz_flutter/converter/StringToIntConverter.dart';
 
 import 'BaseResult.dart';
 import 'ErrorResult.dart';
+import '../client/ForumInteractionClient.dart' show forumRows;
+import '../utility/discuz_json.dart';
 
 part 'PrivateMessageDetailResult.g.dart';
 
@@ -35,7 +37,13 @@ class PrivateMessageDetailVariables extends BaseVariableResult {
 
   PrivateMessageDetailVariables() {}
   factory PrivateMessageDetailVariables.fromJson(Map<String, dynamic> json) =>
-      _$PrivateMessageDetailVariablesFromJson(json);
+      _$PrivateMessageDetailVariablesFromJson({
+        ...json,
+        'list': forumRows(json['list'])
+            .whereType<Map>()
+            .map(discuzMap)
+            .toList(),
+      });
 }
 
 @JsonSerializable()
@@ -63,5 +71,11 @@ class PrivateMessageDetail {
   PrivateMessageDetail();
 
   factory PrivateMessageDetail.fromJson(Map<String, dynamic> json) =>
-      _$PrivateMessageDetailFromJson(json);
+      _$PrivateMessageDetailFromJson({
+        ...json,
+        'subject': discuzString(json['subject']),
+        'msgfrom': discuzString(json['msgfrom']),
+        'message': discuzString(json['message']),
+        'vdateline': discuzString(json['vdateline']),
+      });
 }

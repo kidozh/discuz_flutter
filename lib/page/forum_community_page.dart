@@ -4,6 +4,9 @@ import '../client/forum_web_content.dart';
 import 'forum_web_content_page.dart';
 
 import 'package:easy_refresh/easy_refresh.dart';
+
+import '../utility/forum_account_permissions.dart';
+
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -379,12 +382,26 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
           _section(CommunitySection.managedGroups),
           ForumCommunityEntry(widget.forum, CommunitySection.groupSearch),
         ],
-        if (page?.canCreate == true)
-          PlatformListTile(
-            title: Text(s.communityCreateGroup),
-            onTap: () => _web(
-              _website('forum.php', {'mod': 'group', 'action': 'create'}),
+        if (user != null && page != null)
+          FutureBuilder<ForumAccountPermissions?>(
+            future: loadForumAccountPermissions(
+              context.read<DiscuzAndUserNotifier>(),
+              widget.forum,
             ),
+            builder: (context, snapshot) {
+              final denied = snapshot.data?.createGroup == false;
+              if (!denied && !page.canCreate) return const SizedBox.shrink();
+              return PlatformListTile(
+                title: Text(s.communityCreateGroup),
+                subtitle: denied
+                    ? Text(s.forumCreateGroupPermissionDenied)
+                    : null,
+                enabled: !denied,
+                onTap: () => _web(
+                  _website('forum.php', {'mod': 'group', 'action': 'create'}),
+                ),
+              );
+            },
           ),
       ],
       if (widget.section == CommunitySection.group &&

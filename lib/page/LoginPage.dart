@@ -304,23 +304,33 @@ class _LoginFormFieldState extends State<LoginForumFieldStatefulWidget> {
       final fields = _captchaController.value;
       final hash = fields?.captchaFormHash ?? '';
       final verification = fields?.verification.trim() ?? '';
+      final answer = fields?.answer.trim() ?? '';
       if (_captchaController.requiresVerification && hash.isEmpty) {
         _requireBrowserVerification('forum_security_challenge');
         return;
       }
-      if (hash.isNotEmpty && verification.isEmpty) {
+      if (hash.isNotEmpty &&
+          fields?.requiresImage == true &&
+          verification.isEmpty) {
         EasyLoading.showError(S.of(context).captchaRequired);
+        return;
+      }
+      if (fields?.requiresAnswer == true && answer.isEmpty) {
+        EasyLoading.showError(S.of(context).forumSecurityAnswer);
         return;
       }
 
       submittedCaptcha = hash.isNotEmpty;
+      final imageHash = fields?.requiresImage == true ? hash : '';
       final result = await MobileApiClient(_dio, baseUrl: discuz.baseURL)
           .sendLoginRequest(
             account,
             password,
-            hash,
-            submittedCaptcha ? 'member::logging' : '',
+            imageHash,
+            imageHash.isNotEmpty ? 'member::logging' : '',
             verification,
+            questionHash: fields?.requiresAnswer == true ? hash : null,
+            answer: fields?.requiresAnswer == true ? answer : null,
           );
       if (!mounted) return;
       if (forumMessageKey(result.errorResult?.key ?? '') != 'login_succeed') {
@@ -388,14 +398,17 @@ class _LoginFormFieldState extends State<LoginForumFieldStatefulWidget> {
       'login_seccheck2',
       'login_question_empty',
       'login_question_invalid',
-      'submit_secqaa_invalid',
       'forum_security_challenge',
     }.contains(failure.key);
     if (needsBrowser) {
       _requireBrowserVerification(failure.key);
       return;
     }
-    if (submittedCaptcha || failure.key == 'submit_seccode_invalid') {
+    if (submittedCaptcha ||
+        const {
+          'submit_seccode_invalid',
+          'submit_secqaa_invalid',
+        }.contains(failure.key)) {
       _captchaController.reloadCaptcha(requiredByServer: true);
     }
     setState(() => error = failure);

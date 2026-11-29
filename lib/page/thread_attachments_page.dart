@@ -39,7 +39,7 @@ class ThreadAttachmentsPage extends StatefulWidget {
 class _ThreadAttachmentsPageState extends State<ThreadAttachmentsPage> {
   final _controller = EasyRefreshController();
   final _attachments = <String, (ThreadAttachment, int)>{};
-  late final Object _session;
+  late Object _session;
   int _page = 1;
   bool _loading = false;
   bool _more = true;
@@ -55,6 +55,24 @@ class _ThreadAttachmentsPageState extends State<ThreadAttachmentsPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final account = context.watch<DiscuzAndUserNotifier>();
+    if (_error?.errorType != ErrorType.userExpired ||
+        widget.user == null ||
+        account.userFor(widget.discuz) != widget.user ||
+        identical(account.sessionIdentity, _session)) {
+      return;
+    }
+    final session = _session = account.sessionIdentity;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && identical(session, account.sessionIdentity)) {
+        unawaited(_load(refresh: true));
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -64,7 +82,8 @@ class _ThreadAttachmentsPageState extends State<ThreadAttachmentsPage> {
     if (_loading) return IndicatorResult.fail;
     if (!refresh && reloadPage == null && !_more) return IndicatorResult.noMore;
     final account = context.read<DiscuzAndUserNotifier>();
-    bool isCurrent() => mounted && identical(account.sessionIdentity, _session);
+    final session = _session;
+    bool isCurrent() => mounted && identical(account.sessionIdentity, session);
     if (!isCurrent()) return IndicatorResult.fail;
     final requestedPage = reloadPage ?? (refresh ? 1 : _page);
     setState(() {

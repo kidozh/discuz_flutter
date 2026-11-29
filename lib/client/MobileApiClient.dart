@@ -57,8 +57,10 @@ abstract class MobileApiClient {
     // for captcha services
     @Field("seccodehash") String captchaHash,
     @Field("seccodemodid") String captchaType,
-    @Field("seccodeverify") String verification,
-  );
+    @Field("seccodeverify") String verification, {
+    @Field("secqaahash") String? questionHash,
+    @Field("secanswer") String? answer,
+  });
 
   @POST(
     "/api/mobile/index.php?version=4"
@@ -220,9 +222,11 @@ abstract class MobileApiClient {
 
   @GET("/api/mobile/index.php?version=4&module=mypm&subop=view")
   Future<PrivateMessageDetailResult> privateMessageDetailResult(
-    @Query("touid") int toUid,
-    @Query("page") int page,
-  );
+    @Query("touid") int? toUid,
+    @Query("page") int page, {
+    @Query("plid") int? groupId,
+    @Query("type") int? type,
+  });
 
   @POST(
     "/api/mobile/index.php?version=4&ac=pm&op=send&daterange=0&module=sendpm&pmsubmit=yes",
@@ -231,8 +235,10 @@ abstract class MobileApiClient {
   Future<ApiResult> sendPrivateMessageResult(
     @Field("formhash") String formHash,
     @Field("message") String message,
-    @Field("touid") int toUid,
-  );
+    @Field("touid") int? toUid, {
+    @Field("pmid") int? replyMessageId,
+    @Field("plid") int? groupId,
+  });
 
   @GET("/api/mobile/index.php?version=4&module=publicpm")
   Future<PublicMessagePortalResult> publicMessagePortalResult(

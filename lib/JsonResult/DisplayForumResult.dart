@@ -68,8 +68,19 @@ class ForumVariables extends BaseVariableResult {
 
   ForumVariables();
 
-  factory ForumVariables.fromJson(Map<String, dynamic> json) =>
-      _$ForumVariablesFromJson(json);
+  factory ForumVariables.fromJson(Map<String, dynamic> json) {
+    final forum = discuzMap(json['forum']);
+    if (discuzString(forum['redirect']).trim().isNotEmpty) {
+      // Redirecting boards return the target without a thread list or group.
+      return _$ForumVariablesFromJson({
+        ...json,
+        'group': const {'groupid': '0'},
+        'forum_threadlist': const [],
+        'tpp': '0',
+      });
+    }
+    return _$ForumVariablesFromJson(json);
+  }
   Map<String, dynamic> toJson() => _$ForumVariablesToJson(this);
 }
 
@@ -166,7 +177,8 @@ class ThreadType {
       discuzPermission(value) == true ? '1' : '0';
 
   static Map<String, String?> _moderators(Object? value) =>
-      discuzMap(value).map((id, flag) => MapEntry(id, flag == null ? null : _flag(flag)));
+      discuzMap(value)
+          .map((id, flag) => MapEntry(id, flag == null ? null : _flag(flag)));
 
   ThreadType();
 

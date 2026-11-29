@@ -94,10 +94,13 @@ class _MobileApiClient implements MobileApiClient {
     String password,
     String captchaHash,
     String captchaType,
-    String verification,
-  ) async {
+    String verification, {
+    String? questionHash,
+    String? answer,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final _data = {
       'username': username,
@@ -105,7 +108,10 @@ class _MobileApiClient implements MobileApiClient {
       'seccodehash': captchaHash,
       'seccodemodid': captchaType,
       'seccodeverify': verification,
+      'secqaahash': questionHash,
+      'secanswer': answer,
     };
+    _data.removeWhere((k, v) => v == null);
     final _options = _setStreamType<LoginResult>(
       Options(
             method: 'POST',
@@ -861,11 +867,19 @@ class _MobileApiClient implements MobileApiClient {
 
   @override
   Future<PrivateMessageDetailResult> privateMessageDetailResult(
-    int toUid,
-    int page,
-  ) async {
+    int? toUid,
+    int page, {
+    int? groupId,
+    int? type,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'touid': toUid, r'page': page};
+    final queryParameters = <String, dynamic>{
+      r'touid': toUid,
+      r'page': page,
+      r'plid': groupId,
+      r'type': type,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<PrivateMessageDetailResult>(
@@ -893,12 +907,22 @@ class _MobileApiClient implements MobileApiClient {
   Future<ApiResult> sendPrivateMessageResult(
     String formHash,
     String message,
-    int toUid,
-  ) async {
+    int? toUid, {
+    int? replyMessageId,
+    int? groupId,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
-    final _data = {'formhash': formHash, 'message': message, 'touid': toUid};
+    final _data = {
+      'formhash': formHash,
+      'message': message,
+      'touid': toUid,
+      'pmid': replyMessageId,
+      'plid': groupId,
+    };
+    _data.removeWhere((k, v) => v == null);
     final _options = _setStreamType<ApiResult>(
       Options(
             method: 'POST',

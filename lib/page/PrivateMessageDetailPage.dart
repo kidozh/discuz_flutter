@@ -1,4 +1,5 @@
 import 'forum_account_actions.dart';
+import 'group_private_message_members_page.dart';
 import '../client/ForumInteractionClient.dart';
 import '../client/private_message_management.dart';
 import '../utility/UserPreferencesUtils.dart';
@@ -35,8 +36,11 @@ import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:discuz_flutter/widget/PrivateMessageDetailWidget.dart';
 import 'package:discuz_flutter/widget/thread_reply_composer.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../utility/forum_account_permissions.dart';
 
 import 'UserProfilePage.dart';
 
@@ -44,11 +48,13 @@ class PrivateMessageDetailScreen extends StatelessWidget {
   final int toUid;
   final String toUsername;
   final Discuz? forum;
+  final int? groupId;
 
   const PrivateMessageDetailScreen(
     this.toUid,
     this.toUsername, {
     this.forum,
+    this.groupId,
     super.key,
   });
 
@@ -57,6 +63,7 @@ class PrivateMessageDetailScreen extends StatelessWidget {
     toUid: toUid,
     toUsername: toUsername,
     forum: forum,
+    groupId: groupId,
   );
 }
 
@@ -64,11 +71,13 @@ class PrivateMessageDetailPage extends StatefulWidget {
   final int toUid;
   final String toUsername;
   final Discuz? forum;
+  final int? groupId;
 
   const PrivateMessageDetailPage({
     required this.toUid,
     required this.toUsername,
     this.forum,
+    this.groupId,
     super.key,
   });
 
@@ -103,10 +112,24 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
   final Set<int> _pendingMessageIds = <int>{};
   final Map<int, String> _failedMessages = <int, String>{};
 
+  // Group conversation IDs and peer UIDs occupy separate cache namespaces.
+  int get _conversationId =>
+      widget.groupId == null ? widget.toUid : -widget.groupId!;
+
+  int? get _groupReplyMessage => widget.groupId == null
+      ? null
+      : _messages
+            .where(
+              (message) => message.plid == widget.groupId && message.pmId > 0,
+            )
+            .firstOrNull
+            ?.pmId;
+
   bool get _canSend =>
       _hasLoaded &&
       !_sending &&
       !_deleting &&
+      (widget.groupId == null || _groupReplyMessage != null) &&
       _textController.text.trim().isNotEmpty;
 
   @override
@@ -153,7 +176,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
   }
 
   void _ensureInitialized(Discuz discuz, User user, Object session) {
-    final identity = (session, widget.toUid);
+    final identity = (session, _conversationId);
     if (_accountIdentity == identity) return;
     _accountIdentity = identity;
     final generation = ++_generation;
@@ -162,13 +185,30 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
     _error = null;
     _hasLoaded = false;
     _sending = false;
+    _canSendPrivateMessage = null;
     _pendingMessageIds.clear();
     _failedMessages.clear();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || generation != _generation) return;
+      _loadSendPermission(discuz, identity);
       await _loadCachedMessages(discuz, user, generation);
       if (!mounted || generation != _generation) return;
       await _refreshMessages(discuz, generation: generation);
+    });
+  }
+
+  bool? _canSendPrivateMessage;
+
+  Future<void> _loadSendPermission(Discuz forum, (Object, int) identity) async {
+    final account = context.read<DiscuzAndUserNotifier>();
+    final permission = await loadForumAccountPermissions(account, forum);
+    if (!mounted ||
+        _accountIdentity != identity ||
+        !identical(account.sessionIdentity, identity.$1))
+      return;
+    setState(() {
+      _canSendPrivateMessage = permission?.sendPrivateMessage;
+      if (_canSendPrivateMessage == false) _showSmiley = false;
     });
   }
 
@@ -184,7 +224,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
               .findConversation(
                 siteKey: discuz.baseURL,
                 ownerUid: user.uid,
-                peerUid: widget.toUid,
+                peerUid: _conversationId,
               )
               .map((entry) => entry.toMessage())
               .toList()
@@ -195,7 +235,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
           _accountIdentity !=
               (
                 context.read<DiscuzAndUserNotifier>().sessionIdentity,
-                widget.toUid,
+                _conversationId,
               ) ||
           cached.isEmpty)
         return;
@@ -219,7 +259,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
           PrivateMessageCache.fromMessage(
             siteKey: discuz.baseURL,
             ownerUid: user.uid,
-            peerUid: widget.toUid,
+            peerUid: _conversationId,
             message: message,
           ),
       ]);
@@ -252,7 +292,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
     if (user == null ||
         _deleting ||
         generation != _generation ||
-        _accountIdentity != (account.sessionIdentity, widget.toUid) ||
+        _accountIdentity != (account.sessionIdentity, _conversationId) ||
         (!supersede && _requestGeneration == generation)) {
       return IndicatorResult.fail;
     }
@@ -263,7 +303,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
         mounted &&
         generation == _generation &&
         request == _requestId &&
-        _accountIdentity == (account.sessionIdentity, widget.toUid);
+        _accountIdentity == (account.sessionIdentity, _conversationId);
     final requestPage = _pagination.pageFor(latest: replace);
     final showLatest = !_hasLoaded;
     try {
@@ -271,8 +311,10 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
       if (!isCurrent()) return IndicatorResult.fail;
       final client = MobileApiClient(dio, baseUrl: discuz.baseURL);
       final value = await client.privateMessageDetailResult(
-        widget.toUid,
+        widget.groupId == null ? widget.toUid : null,
         requestPage,
+        groupId: widget.groupId,
+        type: widget.groupId == null ? null : 1,
       );
       if (!isCurrent()) return IndicatorResult.fail;
       final error = EasyRefreshUtils.responseError(
@@ -284,6 +326,13 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
       if (error != null) {
         setState(() => _error = error);
         return IndicatorResult.fail;
+      }
+      if (widget.groupId case final id?) {
+        if (value.variables.pmList.any((message) => message.plid != id)) {
+          throw const FormatException(
+            'Unexpected private message conversation',
+          );
+        }
       }
 
       if (_deleting) return IndicatorResult.fail;
@@ -409,14 +458,21 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
 
   Future<void> _sendMessage(Discuz discuz, {String? retryMessage}) async {
     final message = (retryMessage ?? _textController.text).trim();
-    if (_sending || _deleting || !_hasLoaded || message.isEmpty) return;
+    if (_sending ||
+        _deleting ||
+        !_hasLoaded ||
+        message.isEmpty ||
+        _canSendPrivateMessage == false)
+      return;
     final account = context.read<DiscuzAndUserNotifier>();
     final user = account.userFor(discuz);
-    final identity = (account.sessionIdentity, widget.toUid);
+    final identity = (account.sessionIdentity, _conversationId);
     bool isCurrent() =>
-        mounted && identity == (account.sessionIdentity, widget.toUid);
+        mounted && identity == (account.sessionIdentity, _conversationId);
     if (user == null || _accountIdentity != identity) return;
     final formHash = result.variables.formHash;
+    final replyTo = _groupReplyMessage;
+    if (widget.groupId != null && (replyTo == null || formHash.isEmpty)) return;
     final localId = -DateTime.now().microsecondsSinceEpoch;
     final optimisticMessage = PrivateMessageDetail()
       ..plid = localId
@@ -441,7 +497,9 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
       final value = await client.sendPrivateMessageResult(
         formHash,
         message,
-        identity.$2,
+        widget.groupId == null ? widget.toUid : null,
+        replyMessageId: replyTo,
+        groupId: widget.groupId,
       );
       if (!isCurrent()) return;
       if (forumMessageKey(value.errorResult?.key ?? '') == 'do_success') {
@@ -532,14 +590,19 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
             title: Text(s.manageConversation),
             onTap: () => Navigator.pop(sheet, (delete: false, report: null)),
           ),
-          if (_hasLoaded && _messages.any((message) => message.pmId > 0))
+          if (widget.groupId == null &&
+              _hasLoaded &&
+              _messages.any((message) => message.pmId > 0))
             PlatformListTile(
               leading: Icon(PlatformIcons(sheet).delete),
               title: Text(s.deletePrivateConversation),
               onTap: () => Navigator.pop(sheet, (delete: true, report: null)),
             ),
           for (final message in _messages)
-            if (message.pmId > 0 && message.msgFromId == widget.toUid)
+            if (message.pmId > 0 &&
+                (widget.groupId == null
+                    ? message.msgFromId == widget.toUid
+                    : message.msgFromId > 0 && message.msgFromId != user.uid))
               PlatformListTile(
                 title: Text(s.reportPrivateMessage),
                 subtitle: Text(
@@ -570,7 +633,12 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
               'mod': 'space',
               'do': 'pm',
               'subop': 'view',
-              'touid': '${widget.toUid}',
+              if (widget.groupId case final id?) ...{
+                'plid': '$id',
+                'type': '1',
+                'daterange': '1',
+              } else
+                'touid': '${widget.toUid}',
             }
           : {
               'mod': 'spacecp',
@@ -627,7 +695,7 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
       await dao.removeConversation(
         siteKey: discuz.baseURL,
         ownerUid: user.uid,
-        peerUid: widget.toUid,
+        peerUid: _conversationId,
       );
       await UserPreferencesUtils.putDiscuzPrivateMessageResultCacheJson(
         discuz,
@@ -679,24 +747,43 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
                     : () => _showForumActions(discuz, user),
               ),
 
-              PlatformIconButton(
-                liquidGlassSymbol: 'person.crop.circle',
-                icon: Icon(
-                  AppPlatformIcons(context).userProfileSolid,
-                  semanticLabel: S.of(context).userProfile,
-                ),
-                onPressed: () {
-                  pushDetailPage(
+              if (widget.groupId case final id?)
+                PlatformIconButton(
+                  liquidGlassSymbol: 'person.2',
+                  icon: Icon(
+                    PlatformIcons(context)
+                        .pick(Icons.group_outlined, CupertinoIcons.person_2),
+                    semanticLabel: S.of(context).groupChatMembers,
+                  ),
+                  onPressed: () => pushDetailPage(
                     context,
                     platformPageRoute(
                       context: context,
-                      iosTitle: S.of(context).userProfile,
-                      builder: (context) =>
-                          UserProfilePage(discuz, user, widget.toUid),
+                      iosTitle: S.of(context).groupChatMembers,
+                      builder: (_) =>
+                          GroupPrivateMessageMembersPage(discuz, user, id),
                     ),
-                  );
-                },
-              ),
+                  ),
+                )
+              else
+                PlatformIconButton(
+                  liquidGlassSymbol: 'person.crop.circle',
+                  icon: Icon(
+                    AppPlatformIcons(context).userProfileSolid,
+                    semanticLabel: S.of(context).userProfile,
+                  ),
+                  onPressed: () {
+                    pushDetailPage(
+                      context,
+                      platformPageRoute(
+                        context: context,
+                        iosTitle: S.of(context).userProfile,
+                        builder: (context) =>
+                            UserProfilePage(discuz, user, widget.toUid),
+                      ),
+                    );
+                  },
+                ),
             ],
           ),
           body: PlatformLiquidGlassPageBackdrop(
@@ -763,7 +850,17 @@ class _PrivateMessageDetailState extends State<PrivateMessageDetailPage> {
                       ),
                     ),
                   ),
-                  if (visualStyle(context) == AppVisualStyle.cupertino)
+                  if (_canSendPrivateMessage == false)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          S.of(context).forumPrivateMessagePermissionDenied,
+                        ),
+                      ),
+                    )
+                  else if (visualStyle(context) == AppVisualStyle.cupertino)
                     CupertinoPrivateMessageComposer(
                       controller: _textController,
                       focusNode: _composerFocus,

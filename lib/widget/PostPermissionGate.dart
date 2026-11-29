@@ -16,6 +16,7 @@ class PostPermissionGate extends StatefulWidget {
   final bool reply;
   final Widget child;
   final bool fullPage;
+  final CheckPostResult? initialPermission;
   final ({String site, int uid, int fid})? voiceScope;
   const PostPermissionGate({
     super.key,
@@ -23,6 +24,7 @@ class PostPermissionGate extends StatefulWidget {
     required this.reply,
     required this.child,
     this.fullPage = false,
+    this.initialPermission,
     this.voiceScope,
   });
   static ForumVoiceOptions? voiceOptionsOf(BuildContext context) =>
@@ -50,7 +52,8 @@ class _PostPermissionGateState extends State<PostPermissionGate> {
     });
     try {
       final scope = widget.voiceScope;
-      if (useCache && scope != null) {
+      final initial = useCache ? widget.initialPermission : null;
+      if (initial == null && useCache && scope != null) {
         final cached = await ForumComposerCapabilityCache.read(scope);
         if (!mounted) return;
         if (cached != null) {
@@ -63,7 +66,9 @@ class _PostPermissionGateState extends State<PostPermissionGate> {
           return;
         }
       }
-      final result = await widget.load();
+      final result = await (initial == null
+          ? widget.load()
+          : Future.value(initial));
       if (!mounted) return;
       final error = forumResponseError(S.of(context), result);
       if (scope != null) {
@@ -104,7 +109,14 @@ class _PostPermissionGateState extends State<PostPermissionGate> {
       return _VoiceOptions(_voice, child: widget.child);
     }
     if (!_loading && widget.reply && _allowed == false) {
-      return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: Text(
+          S.of(context).replyPermissionDenied,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      );
     }
     final s = S.of(context);
     final content = Padding(

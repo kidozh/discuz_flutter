@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart'
+    show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,11 +17,25 @@ import '../utility/forum_navigation.dart';
 import '../widget/ErrorCard.dart';
 import '../widget/post_settings_sheet.dart';
 
+const _highlightColors = [
+  Color(0xffee1b2e),
+  Color(0xffee5023),
+  Color(0xff996600),
+  Color(0xff3c9d40),
+  Color(0xff2897c5),
+  Color(0xff2b65b7),
+  Color(0xff8f2a90),
+  Color(0xffec1282),
+];
+
 Map<String, dynamic> moderationFields(
   String action,
   String reason, {
   int? destination,
   String type = '0',
+  int level = 1,
+  int highlightColor = 1,
+  DateTime? expires,
 }) {
   final operations = {
     'stick': 'stick',
@@ -32,28 +48,52 @@ Map<String, dynamic> moderationFields(
     'highlight': 'highlight',
     'unhighlight': 'highlight',
     'type': 'type',
+    'bump': 'bump',
+    'down': 'down',
+    'recommend': 'recommend',
+    'unrecommend': 'recommend',
   };
   final operation = operations[action];
   if (operation == null ||
       reason.trim().isEmpty ||
       (action == 'move' && (destination == null || destination <= 0)) ||
+      ((action == 'stick' || action == 'digest') &&
+          !(level >= 1 && level <= 3)) ||
+      (action == 'highlight' &&
+          !(highlightColor >= 1 && highlightColor <= 8)) ||
       (action == 'type' && (int.tryParse(type) ?? -1) < 0)) {
     throw const FormatException('Invalid moderation');
   }
+  final expirationField = moderationExpirationField(action);
   return {
     'operations[]': operation,
     'modsubmit': 'yes',
     'reason': reason.trim(),
-    if (operation == 'stick') 'sticklevel': action == 'stick' ? '1' : '0',
-    if (operation == 'digest') 'digestlevel': action == 'digest' ? '1' : '0',
+    if (operation == 'stick') 'sticklevel': action == 'stick' ? '$level' : '0',
+    if (operation == 'digest')
+      'digestlevel': action == 'digest' ? '$level' : '0',
     if (operation == 'highlight') ...{
-      'highlight_color': action == 'highlight' ? '1' : '0',
+      'highlight_color': action == 'highlight' ? '$highlightColor' : '0',
       'highlight_style[1]': action == 'highlight' ? '1' : '0',
     },
+    if (operation == 'recommend')
+      'isrecommend': action == 'recommend' ? '1' : '0',
+    if (expirationField != null && expires != null)
+      expirationField: expires.toIso8601String().split('T').first,
     if (action == 'move') ...{'moveto': '$destination', 'threadtypeid': type},
     if (action == 'type') 'typeid': type,
   };
 }
+
+String? moderationExpirationField(String action) => switch (action) {
+  'stick' ||
+  'digest' ||
+  'highlight' ||
+  'recommend' ||
+  'bump' => 'expiration$action',
+  'close' || 'open' => 'expirationclose',
+  _ => null,
+};
 
 Future<({int fid, String hash})> loadModerationScope(
   ForumInteractionClient api, {
@@ -71,9 +111,8 @@ Future<({int fid, String hash})> loadModerationScope(
           discuzInt(variables['ismoderator']) <= 0) ||
       hash.isEmpty ||
       fid <= 0 ||
-      (expectedForum != null &&
-          (expectedForum != fid ||
-              discuzInt(discuzMap(variables['thread'])['tid']) != tid))) {
+      discuzInt(discuzMap(variables['thread'])['tid']) != tid ||
+      (expectedForum != null && expectedForum != fid)) {
     throw const ForumApiException('no_privilege', '');
   }
   return (fid: fid, hash: hash);
@@ -121,6 +160,10 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
   late String action = batch ? 'close' : 'stick';
   String type = '0';
   int? destination;
+  int level = 1;
+  int highlightColor = 1;
+  DateTime? expiration;
+  Map<String, dynamic>? moderatorGroup;
   bool busy = false;
   late bool typeRequired = widget.boardTypeRequired;
   DiscuzError? error;
@@ -198,6 +241,9 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
         reason.text,
         destination: destination,
         type: type,
+        level: level,
+        highlightColor: highlightColor,
+        expires: expiration,
       );
     } catch (_) {
       setState(
@@ -221,9 +267,13 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
       await showPlatformAlert(
         context: context,
         title: label,
-        message: batch
-            ? '${s.modSelected(ids.length)}\n${reason.text.trim()}'
-            : reason.text.trim(),
+        message: [
+          if (batch) s.modSelected(ids.length),
+          if (action == 'stick' || action == 'digest') '${s.modLevel} $level',
+          if (expiration case final date?)
+            '${s.modExpiration} ${MaterialLocalizations.of(context).formatMediumDate(date)}',
+          reason.text.trim(),
+        ].join('\n'),
         actions: [
           PlatformAlertAction(label: s.cancel, isCancelAction: true),
           PlatformAlertAction(
@@ -292,6 +342,124 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
         ),
       );
 
+  Future<void> _chooseLevel() async {
+    if (moderatorGroup == null) {
+      ForumInteractionClient? api;
+      setState(() => busy = true);
+      try {
+        api = await client();
+        final result = await api.request('forumindex', const {});
+        if (!mounted || !sameAccount) return;
+        if (discuzInt(result.variables['member_uid']) != widget.user.uid) {
+          throw const ForumApiException('account_changed', '');
+        }
+        result.requireData('group');
+        moderatorGroup = discuzMap(result.variables['group']);
+      } catch (failure) {
+        if (mounted && sameAccount) {
+          setState(() => error = forumRequestError(S.of(context), failure));
+        }
+        return;
+      } finally {
+        if (widget.createClient == null) api?.dio.close();
+        if (mounted) setState(() => busy = false);
+      }
+    }
+    if (!mounted || !sameAccount) return;
+    final s = S.of(context);
+    final field = action == 'stick' ? 'allowstickthread' : 'allowdigestthread';
+    final rawLimit = moderatorGroup?[field];
+    final maxLevel = rawLimit == null ? 1 : discuzInt(rawLimit).clamp(0, 3);
+    if (maxLevel == 0) {
+      setState(
+        () => error = DiscuzError('no_privilege', s.forumPermissionDenied),
+      );
+      return;
+    }
+    final picked = await _choose(s.modLevel, {
+      for (var i = 1; i <= maxLevel; i++) i: '$i',
+    }, level);
+    if (mounted && sameAccount && picked != null) {
+      setState(() => level = picked);
+    }
+  }
+
+  Future<void> _chooseExpiration() async {
+    final now = DateTime.now();
+    final first = DateTime(now.year, now.month, now.day + 1);
+    final last = DateTime(now.year, now.month, now.day + 180);
+    final initial = switch (expiration) {
+      final date? when !date.isBefore(first) && !date.isAfter(last) => date,
+      _ => first,
+    };
+    DateTime? result;
+    if (isCupertino(context)) {
+      var selected = initial;
+      result = await showPostSettingsSheet<DateTime>(
+        context,
+        (sheet) => PostSettingsSheet(
+          title: S.of(sheet).modExpiration,
+          children: [
+            SizedBox(
+              height: 220,
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.date,
+                minimumDate: first,
+                maximumDate: last,
+                initialDateTime: initial,
+                onDateTimeChanged: (date) => selected = date,
+              ),
+            ),
+            PlatformTextButton(
+              onPressed: () => Navigator.pop(sheet, selected),
+              child: Text(S.of(sheet).forumConfirm),
+            ),
+          ],
+        ),
+      );
+    } else {
+      result = await showDatePicker(
+        context: context,
+        initialDate: initial,
+        firstDate: first,
+        lastDate: last,
+      );
+    }
+    if (mounted && sameAccount && result != null) {
+      setState(() => expiration = result);
+    }
+  }
+
+  Widget _swatch(int color) => Icon(
+    Icons.circle,
+    size: 20,
+    color: _highlightColors[color - 1],
+    semanticLabel: '${S.of(context).modHighlightColor} $color',
+  );
+
+  Future<void> _chooseHighlightColor() async {
+    final selected = await showPostSettingsSheet<int>(
+      context,
+      (sheet) => PostSettingsSheet(
+        title: S.of(sheet).modHighlightColor,
+        children: [
+          Wrap(
+            children: [
+              for (var color = 1; color <= _highlightColors.length; color++)
+                PlatformIconButton(
+                  icon: _swatch(color),
+                  onPressed: () => Navigator.pop(sheet, color),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (mounted && sameAccount && selected != null) {
+      setState(() => highlightColor = selected);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<DiscuzAndUserNotifier>();
@@ -312,6 +480,10 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
             'move': s.modMove,
             'highlight': s.modHighlight,
             'unhighlight': s.modUnhighlight,
+            'bump': s.modBump,
+            'down': s.modDown,
+            'recommend': s.modBoardRecommend,
+            'unrecommend': s.modBoardUnrecommend,
           };
     final typeOptions = {
       if (!typeRequired) '0': s.directoryNoType,
@@ -359,6 +531,8 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
                                     return;
                                   setState(() {
                                     action = selected;
+                                    level = 1;
+                                    expiration = null;
                                     if (selected == 'type' &&
                                         typeRequired &&
                                         type == '0') {
@@ -370,6 +544,44 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
                                     await loadForums();
                                 },
                         ),
+                        if (action == 'stick' || action == 'digest')
+                          PlatformListTile(
+                            title: Text(s.modLevel),
+                            subtitle: Text('$level'),
+                            trailing: Icon(PlatformIcons(context).forward),
+                            onTap: busy ? null : _chooseLevel,
+                          ),
+                        if (action == 'highlight')
+                          PlatformListTile(
+                            title: Text(s.modHighlightColor),
+                            trailing: _swatch(highlightColor),
+                            onTap: busy ? null : _chooseHighlightColor,
+                          ),
+                        if (moderationExpirationField(action) != null)
+                          PlatformListTile(
+                            title: Text(s.modExpiration),
+                            subtitle: Text(
+                              expiration == null
+                                  ? (action == 'bump'
+                                        ? s.modBumpNow
+                                        : s.modNoExpiration)
+                                  : MaterialLocalizations.of(context)
+                                        .formatMediumDate(expiration!),
+                            ),
+                            trailing: expiration == null
+                                ? Icon(PlatformIcons(context).forward)
+                                : PlatformIconButton(
+                                    icon: Icon(
+                                      PlatformIcons(context).closeCircled,
+                                      semanticLabel: s.modClearExpiration,
+                                    ),
+                                    onPressed: busy
+                                        ? null
+                                        : () =>
+                                              setState(() => expiration = null),
+                                  ),
+                            onTap: busy ? null : _chooseExpiration,
+                          ),
                         if (action == 'move')
                           PlatformListTile(
                             title: Text(s.moveDestination),

@@ -13,7 +13,7 @@ Widget host(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 void main() {
-  testWidgets('denied reply silently hides editor and permission notice', (
+  testWidgets('denied reply explains why the editor is unavailable', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -31,9 +31,29 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('editor'), findsNothing);
-    expect(find.text(S.current.replyPermissionDenied), findsNothing);
+    expect(find.text(S.current.replyPermissionDenied), findsOneWidget);
     expect(find.text(S.current.refresh), findsNothing);
-    expect(tester.getSize(find.byType(PostPermissionGate)), Size.zero);
+  });
+  testWidgets('a checked posting permission opens the composer directly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        PostPermissionGate(
+          reply: false,
+          initialPermission: CheckPostResult.fromJson({
+            'Variables': {
+              'allowperm': {'allowpost': '1'},
+            },
+          }),
+          load: () => throw StateError('Permission was already checked'),
+          child: const Text('editor'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('editor'), findsOneWidget);
   });
   testWidgets(
     'missing permission and network errors do not grant editing access',

@@ -74,11 +74,14 @@ class SecureStorageUtils {
     }
   }
 
-  static Future<bool> authenticateWithSystem(BuildContext context) async {
+  static Future<bool> authenticateWithSystem(BuildContext context) =>
+      authenticate(S.of(context).authenticateBySystem);
+
+  static Future<bool> authenticate(String reason) async {
     final LocalAuthentication auth = LocalAuthentication();
     try {
       final bool didAuthenticate = await auth.authenticate(
-        localizedReason: S.of(context).authenticateBySystem,
+        localizedReason: reason,
       );
       return didAuthenticate;
     } on PlatformException catch (e) {
@@ -113,6 +116,16 @@ class SecureStorageUtils {
 
   static const _passwordStoreSelection = 'active_password_store';
 
+  static Future<bool> hasPasswordStore() async {
+    final prefs = await SharedPreferences.getInstance();
+    return Hive.boxExists(
+      _passwordStoreBoxName(prefs.getString(_passwordStoreSelection)),
+    );
+  }
+
+  static String _passwordStoreBoxName(String? store) =>
+      '${discuzAuthentificationKey}_${store ?? 'password'}';
+
   static Future<Box<DiscuzAuthentication>> _openAuthenticationBox() async {
     final prefs = await SharedPreferences.getInstance();
     return _openPasswordStore(prefs.getString(_passwordStoreSelection));
@@ -120,7 +133,7 @@ class SecureStorageUtils {
 
   static Future<Box<DiscuzAuthentication>> _openPasswordStore(String? store) =>
       openEncryptedBox<DiscuzAuthentication>(
-        boxName: '${discuzAuthentificationKey}_${store ?? 'password'}',
+        boxName: _passwordStoreBoxName(store),
         keyName: discuz_password_storage_key,
         store: store,
       );

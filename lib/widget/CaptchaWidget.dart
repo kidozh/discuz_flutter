@@ -8,6 +8,7 @@ import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:flutter/material.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
+import 'package:html/parser.dart' show parseFragment;
 
 class CaptchaWidget extends StatelessWidget {
   Discuz _discuz;
@@ -69,6 +70,8 @@ class CaptchaStatefulWidget extends StatefulWidget {
 class CaptchaState extends State<CaptchaStatefulWidget> {
   Uint8List? _imageBytes;
   final _textEditingController = TextEditingController();
+  final _answerController = TextEditingController();
+  String _question = '';
   bool _loading = false;
   bool _loadFailed = false;
   bool _captchaRequired = false;
@@ -78,6 +81,7 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
   void initState() {
     super.initState();
     _textEditingController.addListener(_updateVerification);
+    _answerController.addListener(_updateVerification);
     widget.captchaController?.addListener(_onCaptchaChanged);
     if (widget.checkOnMount ||
         widget.captchaController?.requiredByServer == true) {
@@ -89,6 +93,7 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
   void dispose() {
     widget.captchaController?.removeListener(_onCaptchaChanged);
     _textEditingController.dispose();
+    _answerController.dispose();
     super.dispose();
   }
 
@@ -100,6 +105,9 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
       fields.captchaFormHash,
       fields.fieldType,
       _textEditingController.text,
+      requiresImage: fields.requiresImage,
+      requiresAnswer: fields.requiresAnswer,
+      answer: _answerController.text,
     );
   }
 
@@ -112,8 +120,10 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
     }
     _request++;
     _textEditingController.clear();
+    _answerController.clear();
     setState(() {
       _imageBytes = null;
+      _question = '';
       _loading = false;
       _loadFailed = false;
       _captchaRequired = false;
@@ -131,10 +141,12 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
     bool isCurrent() => mounted && request == _request;
     setState(() {
       _imageBytes = null;
+      _question = '';
       _loading = true;
       _loadFailed = false;
     });
     _textEditingController.clear();
+    _answerController.clear();
     widget.captchaController?.value = CaptchaFields('', widget.captchaType, '');
     final dio = widget.dio;
     final baseUrl = widget.discuz.getBaseURLWithAfterfix();
@@ -146,7 +158,12 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
       ).captchaResult(type);
       if (!isCurrent()) return;
       final variables = value.variables;
-      if (type == 'login' && variables.securityQuestion.trim().isNotEmpty) {
+      final rawQuestion = type == 'login'
+          ? variables.securityQuestion.trim()
+          : '';
+      final question = parseFragment(rawQuestion).text?.trim() ?? '';
+      if (rawQuestion.isNotEmpty &&
+          (question.isEmpty || variables.secHash.isEmpty)) {
         widget.captchaController?._requiresBrowser = true;
         return;
       }
@@ -161,6 +178,19 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
       }
       setState(() => _captchaRequired = true);
       widget.captchaController?._requiredByCheck = true;
+      final needsImage =
+          question.isEmpty || variables.secCodeURL.trim().isNotEmpty;
+      if (!needsImage) {
+        _question = question;
+        widget.captchaController?.value = CaptchaFields(
+          variables.secHash,
+          type,
+          '',
+          requiresImage: false,
+          requiresAnswer: true,
+        );
+        return;
+      }
       final uri = Uri.parse('${baseUrl}api/mobile/index.php').replace(
         queryParameters: {
           'module': 'seccode',
@@ -185,8 +215,10 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
         variables.secHash,
         type,
         '',
+        requiresAnswer: question.isNotEmpty,
       );
       _imageBytes = image;
+      _question = question;
     } catch (_) {
       if (isCurrent()) _loadFailed = true;
     } finally {
@@ -207,7 +239,7 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
       return required ? _reloadButton(context) : const SizedBox.shrink();
     }
     final image = _imageBytes;
-    if (image == null) {
+    if (image == null && _question.isEmpty) {
       if (!_loading || !required) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
@@ -222,25 +254,41 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
     }
     return Padding(
       padding: const EdgeInsets.all(4),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: PlatformTextField(
-              controller: _textEditingController,
-              hintText: S.of(context).captchaRequired,
+          if (_question.isNotEmpty) ...[
+            Text(_question),
+            PlatformTextField(
+              key: const ValueKey('forum-security-answer'),
+              controller: _answerController,
+              hintText: S.of(context).forumSecurityAnswer,
             ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            child: Image.memory(
-              image,
-              errorBuilder: (context, error, stack) => _reloadButton(context),
+            if (image == null) _reloadButton(context),
+          ],
+          if (image != null)
+            Row(
+              children: [
+                Expanded(
+                  child: PlatformTextField(
+                    controller: _textEditingController,
+                    hintText: S.of(context).captchaRequired,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  child: Image.memory(
+                    image,
+                    errorBuilder: (context, error, stack) =>
+                        _reloadButton(context),
+                  ),
+                  onTap: () {
+                    VibrationUtils.vibrateWithClickIfPossible();
+                    _loadCaptchaInfo();
+                  },
+                ),
+              ],
             ),
-            onTap: () {
-              VibrationUtils.vibrateWithClickIfPossible();
-              _loadCaptchaInfo();
-            },
-          ),
         ],
       ),
     );
@@ -251,8 +299,17 @@ class CaptchaFields {
   String captchaFormHash = "";
   String fieldType = "";
   String verification = "";
+  final bool requiresImage, requiresAnswer;
+  final String answer;
 
-  CaptchaFields(this.captchaFormHash, this.fieldType, this.verification);
+  CaptchaFields(
+    this.captchaFormHash,
+    this.fieldType,
+    this.verification, {
+    this.requiresImage = true,
+    this.requiresAnswer = false,
+    this.answer = '',
+  });
 }
 
 class CaptchaController extends ValueNotifier<CaptchaFields?> {

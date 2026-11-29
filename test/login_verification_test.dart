@@ -170,19 +170,56 @@ void main() {
   );
 
   testWidgets(
-    'a forum verification question offers browser login without sending credentials',
+    'a forum verification question accepts a manual answer with its hash',
     (tester) async {
       final modules = <String>[];
       final dio = _LoginClient((request) {
         modules.add(request.uri.queryParameters['module']!);
-        return {
-          'Variables': {'sechash': 'fixture', 'secqaa': 'A forum question'},
-        };
+        if (request.uri.queryParameters['module'] == 'secure') {
+          return {
+            'Variables': {
+              'sechash': 'fixture',
+              'secqaa': '<b>A forum question</b>',
+            },
+          };
+        }
+        expect(request.data['secqaahash'], 'fixture');
+        expect(request.data['secanswer'], 'my-answer');
+        expect(request.data['seccodehash'], isEmpty);
+        return _loginFailure('submit_secqaa_invalid');
       });
       await _openLogin(tester, dio);
       await _pressLogin(tester);
 
       expect(modules, ['secure']);
+      expect(find.text('A forum question'), findsOneWidget);
+      final answer = find.byKey(const ValueKey('forum-security-answer'));
+      await tester.ensureVisible(answer);
+      await tester.enterText(
+        find.descendant(of: answer, matching: find.byType(EditableText)),
+        'my-answer',
+      );
+      await _pressLogin(tester);
+      expect(modules, ['secure', 'login', 'secure']);
+      expect(find.text(S.current.forumCaptchaIncorrect), findsOneWidget);
+      expect(find.text(S.current.signInViaBrowser), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a question without a readable prompt keeps browser verification',
+    (tester) async {
+      final dio = _LoginClient((request) {
+        expect(request.uri.queryParameters['module'], 'secure');
+        return {
+          'Variables': {
+            'sechash': 'fixture',
+            'secqaa': '<img src="question.png">',
+          },
+        };
+      });
+      await _openLogin(tester, dio);
+      await _pressLogin(tester);
       expect(
         find.text(S.current.loginBrowserVerificationRequired),
         findsOneWidget,

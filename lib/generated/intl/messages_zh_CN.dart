@@ -1008,6 +1008,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumApiUnavailable": MessageLookupByLibrary.simpleMessage(
       "该论坛未提供此功能所需的移动接口。请尝试在浏览器中打开。",
     ),
+    "forumAutoLoginFailed": MessageLookupByLibrary.simpleMessage("自动登录未成功。"),
+    "forumAutoLoginInProgress": MessageLookupByLibrary.simpleMessage(
+      "正在恢复论坛登录…",
+    ),
+    "forumAutoLoginStillExpired": MessageLookupByLibrary.simpleMessage(
+      "论坛会话仍未恢复，请手动登录。",
+    ),
+    "forumAutoLoginUnlock": MessageLookupByLibrary.simpleMessage(
+      "验证身份以使用已保存的密码恢复论坛登录",
+    ),
+    "forumAutoLoginUnlockFailed": MessageLookupByLibrary.simpleMessage(
+      "未能解锁已保存的密码，请手动登录。",
+    ),
+    "forumAutoLoginVerificationRequired": MessageLookupByLibrary.simpleMessage(
+      "论坛要求验证，请手动登录完成验证。",
+    ),
     "forumBalanceAfterPurchase": MessageLookupByLibrary.simpleMessage("购买后余额"),
     "forumBlockedKeywords": MessageLookupByLibrary.simpleMessage("屏蔽关键词"),
     "forumBuyAttachment": MessageLookupByLibrary.simpleMessage("购买附件"),
@@ -1022,6 +1038,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumContentJoined": MessageLookupByLibrary.simpleMessage("我参与的"),
     "forumContentUnavailable": MessageLookupByLibrary.simpleMessage(
       "该内容无法访问，可能已被删除或正在审核。",
+    ),
+    "forumCreateGroupPermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "当前用户组不能创建群组。",
     ),
     "forumCreditsInsufficient": MessageLookupByLibrary.simpleMessage(
       "论坛积分不足，无法完成此操作。",
@@ -1041,6 +1060,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumFilterSortByHeat": MessageLookupByLibrary.simpleMessage("最火人气"),
     "forumFilterSortByLastPost": MessageLookupByLibrary.simpleMessage("最新回复"),
     "forumFilterSortByNewPost": MessageLookupByLibrary.simpleMessage("最新发布"),
+    "forumFilterSortByRecommendations": MessageLookupByLibrary.simpleMessage(
+      "推荐数",
+    ),
+    "forumFilterSortByReplies": MessageLookupByLibrary.simpleMessage("回复数"),
     "forumFilterSortByTitle": MessageLookupByLibrary.simpleMessage("排序方法"),
     "forumFilterSortByView": MessageLookupByLibrary.simpleMessage("最多查看"),
     "forumFilterSpecialTypeActivity": MessageLookupByLibrary.simpleMessage(
@@ -1052,6 +1075,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumFilterStatusAll": MessageLookupByLibrary.simpleMessage("所有"),
     "forumFilterStatusDigest": MessageLookupByLibrary.simpleMessage("精华帖"),
     "forumFilterStatusHot": MessageLookupByLibrary.simpleMessage("热门贴"),
+    "forumFilterStatusRecommended": MessageLookupByLibrary.simpleMessage(
+      "只看推荐帖",
+    ),
     "forumFilterStatusTitle": MessageLookupByLibrary.simpleMessage("主题状态"),
     "forumFilterTimeThisMonth": MessageLookupByLibrary.simpleMessage("这个月"),
     "forumFilterTimeThisQuarter": MessageLookupByLibrary.simpleMessage("本季度"),
@@ -1093,6 +1119,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumMedals": MessageLookupByLibrary.simpleMessage("论坛勋章"),
     "forumMemberContent": MessageLookupByLibrary.simpleMessage("用户帖子"),
+    "forumMentionPermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "当前用户组不能 @ 好友。",
+    ),
     "forumModerationCenter": MessageLookupByLibrary.simpleMessage("版主工作台"),
     "forumModerationRecycleBin": MessageLookupByLibrary.simpleMessage("主题回收站"),
     "forumModerationReplies": MessageLookupByLibrary.simpleMessage("待审核回复"),
@@ -1117,6 +1146,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "论坛未授予当前账号执行此操作的权限。",
     ),
+    "forumPrivateMessagePermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "当前用户组不能发送私信。",
+    ),
     "forumProfileBasic": MessageLookupByLibrary.simpleMessage("基本资料"),
     "forumProfileContact": MessageLookupByLibrary.simpleMessage("联系方式"),
     "forumProfileEducation": MessageLookupByLibrary.simpleMessage("教育经历"),
@@ -1132,6 +1164,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumRecommend": MessageLookupByLibrary.simpleMessage("赞"),
     "forumRecommended": MessageLookupByLibrary.simpleMessage("已赞"),
+    "forumRedirectUnavailable": MessageLookupByLibrary.simpleMessage(
+      "无法打开论坛设置的版块跳转地址。",
+    ),
     "forumRefresh": MessageLookupByLibrary.simpleMessage("刷新"),
     "forumRelatedThreads": MessageLookupByLibrary.simpleMessage("相关帖子"),
     "forumReplies": MessageLookupByLibrary.simpleMessage("回复"),
@@ -1153,6 +1188,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "请在论坛网页完成验证后搜索。",
     ),
     "forumSearchWeb": MessageLookupByLibrary.simpleMessage("搜索论坛"),
+    "forumSecurityAnswer": MessageLookupByLibrary.simpleMessage("请输入安全问答的答案"),
     "forumSecurityChallenge": MessageLookupByLibrary.simpleMessage(
       "站点要求完成浏览器验证。请在浏览器中打开站点后继续。",
     ),
@@ -1222,7 +1258,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "googleTranslationPolicy": MessageLookupByLibrary.simpleMessage(
       "Google 翻译归属规范",
     ),
+    "groupChatAddMember": MessageLookupByLibrary.simpleMessage("添加成员"),
+    "groupChatMembers": MessageLookupByLibrary.simpleMessage("群成员"),
+    "groupChatRemoveMember": MessageLookupByLibrary.simpleMessage("移除成员"),
     "groupInfoDescription": m46,
+    "groupPrivateMessage": MessageLookupByLibrary.simpleMessage("群聊私信"),
+    "groupPrivateMessageUnavailable": MessageLookupByLibrary.simpleMessage(
+      "论坛未能确认群聊访问权限或成员变更。",
+    ),
     "guideDigest": MessageLookupByLibrary.simpleMessage("全站精华"),
     "guidePhotos": MessageLookupByLibrary.simpleMessage("图片帖"),
     "guideRecentReplies": MessageLookupByLibrary.simpleMessage("最近有回复"),
@@ -1357,11 +1400,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "此界面更适合使用网页访问",
     ),
     "modAction": MessageLookupByLibrary.simpleMessage("管理操作"),
+    "modBoardRecommend": MessageLookupByLibrary.simpleMessage("推荐到版块"),
+    "modBoardUnrecommend": MessageLookupByLibrary.simpleMessage("取消版块推荐"),
+    "modBump": MessageLookupByLibrary.simpleMessage("提升主题"),
+    "modBumpNow": MessageLookupByLibrary.simpleMessage("立即提升"),
     "modChangeType": MessageLookupByLibrary.simpleMessage("更改主题分类"),
+    "modClearExpiration": MessageLookupByLibrary.simpleMessage("清除有效期"),
     "modClose": MessageLookupByLibrary.simpleMessage("关闭主题"),
     "modDigest": MessageLookupByLibrary.simpleMessage("设为精华"),
-    "modHighlight": MessageLookupByLibrary.simpleMessage("红色加粗高亮"),
+    "modDown": MessageLookupByLibrary.simpleMessage("下沉主题"),
+    "modExpiration": MessageLookupByLibrary.simpleMessage("有效期（论坛时间）"),
+    "modHighlight": MessageLookupByLibrary.simpleMessage("加粗高亮"),
+    "modHighlightColor": MessageLookupByLibrary.simpleMessage("高亮颜色"),
+    "modLevel": MessageLookupByLibrary.simpleMessage("等级"),
     "modMove": MessageLookupByLibrary.simpleMessage("移动主题"),
+    "modNoExpiration": MessageLookupByLibrary.simpleMessage("长期有效"),
     "modOpen": MessageLookupByLibrary.simpleMessage("开放主题"),
     "modSelected": m54,
     "modSelectionLimit": m55,
@@ -2290,17 +2343,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "websiteNotLogined": MessageLookupByLibrary.simpleMessage(
       "在网页中没有完成登录，请登陆后点击右上方登录按钮完成录入。",
     ),
-    "welcomeDrawerDetail": MessageLookupByLibrary.simpleMessage(
-      "搜索和发帖现在位于菜单顶部，匿名浏览时可从账号卡片登录。",
+    "welcomeBoardDetail": MessageLookupByLibrary.simpleMessage(
+      "按回复数或推荐数排序，也可以只看推荐帖。",
     ),
-    "welcomeForumDraftsDetail": MessageLookupByLibrary.simpleMessage(
-      "在草稿箱编辑、继续保存或发布论坛网页保存的草稿。",
+    "welcomeGroupMessageDetail": MessageLookupByLibrary.simpleMessage(
+      "在私信里打开群聊、收发消息和查看成员。",
     ),
-    "welcomeParticipationDetail": MessageLookupByLibrary.simpleMessage(
-      "在菜单里查看参与的投票、辩论、悬赏和交易。",
+    "welcomeLoginDetail": MessageLookupByLibrary.simpleMessage(
+      "在 App 内回答论坛的安全问答。登录失效时，可使用已保存的密码尝试恢复会话。",
     ),
-    "welcomePortalDetail": MessageLookupByLibrary.simpleMessage(
-      "查看并发表门户文章评论，也可以点开相关文章和帖子标签。",
+    "welcomeModerationDetail": MessageLookupByLibrary.simpleMessage(
+      "版主可设置置顶和精华等级、高亮颜色和有效期，也可提升、下沉和推荐主题。",
     ),
     "welcomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "谈坛是支持Discuz X论坛的第三方客户端，欢迎使用我们的服务。",
