@@ -9,8 +9,14 @@ import '../client/ForumInteractionClient.dart';
 import '../entity/DiscuzError.dart';
 import '../generated/l10n.dart';
 
-String forumMessageKey(String key) =>
-    key.split('//').first.trim().toLowerCase();
+String forumMessageKey(String key) {
+  final code = key.split('//').first.trim().toLowerCase();
+  return switch (code) {
+    '您必须绑定 steam 账户才能访问该版块！' ||
+    '您必须绑定 steam 账户才能访问该版块' => 'forum_steam_binding_required',
+    _ => code,
+  };
+}
 
 bool forumRequiresSignIn(String key) => const {
   'not_loggedin',
@@ -193,11 +199,16 @@ DiscuzError _forumMessage(
         message.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' '),
       ).text?.trim() ??
       '';
+  final echoesKey =
+      plain == rawCode.trim() ||
+      plain.toLowerCase() == code ||
+      plain.toLowerCase() == 'mobile:$code';
+  final identifier = RegExp(
+    r'^[a-z0-9_:.\-]+(?://\d+)?$',
+    caseSensitive: false,
+  );
   final content =
-      plain.isNotEmpty &&
-          plain != rawCode.trim() &&
-          plain.toLowerCase() != code &&
-          plain.toLowerCase() != 'mobile:$code'
+      plain.isNotEmpty && (!echoesKey || !identifier.hasMatch(plain))
       ? plain
       : switch (code) {
           'mobile_template_no_found' => strings.mobileTemplateNotFound,
@@ -211,10 +222,13 @@ DiscuzError _forumMessage(
           'board_closed' ||
           'action_closed' => strings.forumFeatureDisabled,
           'forum_security_challenge' => strings.forumSecurityChallenge,
+          'forum_steam_binding_required' => strings.forumPermissionDenied,
           _ when forumRequiresSignIn(code) => strings.forumSignInRequired,
           'account_changed' => strings.forumAccountChanged,
           'forum_form_changed' => strings.forumSettingsChanged,
           'forum_settings_unconfirmed' => strings.forumSettingsUnconfirmed,
+          'forum_append_too_long' => strings.forumAppendTooLong,
+          'forum_activity_export_invalid' => strings.forumActivityExportInvalid,
           'guide_status_off' ||
           'my_content_unavailable' => strings.myContentUnavailable,
           'favorite_sync_incomplete' => strings.favoriteSyncIncomplete,
@@ -259,6 +273,10 @@ DiscuzError _forumMessage(
           'post_options_changed' => strings.specialPostRulesChanged,
           'post_rushreply_timewrong' => strings.rushSettingsInvalid,
           'activity_is_not_manager' => strings.forumPermissionDenied,
+          'replynotice_error' => strings.forumPermissionDenied,
+          'admin_reason_invalid' => strings.forumActionReasonRequired,
+          'post_not_allow_save' => strings.forumDraftUnavailable,
+          'forum_topic_change_invalid' => strings.forumTopicChangeInvalid,
           'activity_review_changed' => strings.activityReviewChanged,
           'post_edit_timelimit' ||
           'post_edit_nopermission' => strings.forumPermissionDenied,

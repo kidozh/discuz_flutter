@@ -1,3 +1,4 @@
+import '../utility/reply_monitor.dart';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:hive_ce/hive.dart';
 import '../utility/background_new_posts.dart';
@@ -46,6 +47,7 @@ class DiscuzDao{
   }
 
   Future<void> deleteDiscuz(Discuz discuz) async{
+    await ReplyMonitor.remove(discuz.baseURL);
     await BackgroundNewPosts.instance.removeSite(discuz.baseURL);
     await discuzBox.delete(discuz.key);
 

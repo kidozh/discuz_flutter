@@ -16,7 +16,7 @@ import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/utility/WbiSign.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -96,6 +96,9 @@ Future<void> _initRequiredStartupServices() async {
   await Hive.initFlutter();
   await AppDatabase.initBoxes();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (Platform.isAndroid) {
+    FirebaseMessaging.onBackgroundMessage(androidPushBackground);
+  }
   await GStrorage.init();
 }
 
@@ -134,17 +137,6 @@ Future<void> _initDeferredStartupServices() async {
   }
 
   try {
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
-    if (Platform.isIOS) {
-      String? apnsToken = await messaging.getAPNSToken();
-      log("Get APNS token $apnsToken");
-    }
-    await PushServiceUtils.initFirebaseLocalNotification();
-  } catch (error, stackTrace) {
-    log("Push initialization failed", error: error, stackTrace: stackTrace);
-  }
-
-  try {
     await AppDatabase.removeAllExpiredRecord();
   } catch (error, stackTrace) {
     log("Expired record cleanup failed", error: error, stackTrace: stackTrace);
@@ -173,17 +165,20 @@ Widget _buildRootApp({
       )
     ],
     child: startupError == null
-        ? BackgroundNewPostsHost(
+        ? ReplyNotificationHost(
             navigatorKey: navigatorKey,
-            child: AppleWatchCompanionHost(
+            child: BackgroundNewPostsHost(
               navigatorKey: navigatorKey,
-              child: isExclusiveDiscuz
-                  ? ExclusiveDiscuzApp(
-                      initialPlatform,
-                      discuz,
-                      navigatorKey: navigatorKey,
-                    )
-                  : MyApp(initialPlatform, navigatorKey),
+              child: AppleWatchCompanionHost(
+                navigatorKey: navigatorKey,
+                child: isExclusiveDiscuz
+                    ? ExclusiveDiscuzApp(
+                        initialPlatform,
+                        discuz,
+                        navigatorKey: navigatorKey,
+                      )
+                    : MyApp(initialPlatform, navigatorKey),
+              ),
             ),
           )
         : StartupErrorApp(

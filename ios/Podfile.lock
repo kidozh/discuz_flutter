@@ -81,11 +81,11 @@ PODS:
     - Flutter
   - foundation_models_framework (0.2.1):
     - Flutter
-  - Google-Mobile-Ads-SDK (13.11.0):
+  - Google-Mobile-Ads-SDK (13.13.0):
     - GoogleUserMessagingPlatform (>= 1.1)
-  - google_mobile_ads (9.2.0):
+  - google_mobile_ads (9.3.0):
     - Flutter
-    - Google-Mobile-Ads-SDK (~> 13.11)
+    - Google-Mobile-Ads-SDK (~> 13.13)
     - webview_flutter_wkwebview
   - GoogleAdsOnDeviceConversion (3.7.0):
     - GoogleUtilities/Environment (~> 8.1)
@@ -145,7 +145,7 @@ PODS:
   - GoogleUtilities/UserDefaults (8.1.5):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - haptic_feedback (0.7.0):
+  - "haptic_feedback (0.9.0+2)":
     - Flutter
   - image_picker_ios (0.0.1):
     - Flutter
@@ -215,6 +215,8 @@ PODS:
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
+  - workmanager_apple (0.0.1):
+    - Flutter
 
 DEPENDENCIES:
   - adaptive_platform_ui (from `.symlinks/plugins/adaptive_platform_ui/ios`)
@@ -252,6 +254,7 @@ DEPENDENCIES:
   - video_player_avfoundation (from `.symlinks/plugins/video_player_avfoundation/darwin`)
   - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
+  - workmanager_apple (from `.symlinks/plugins/workmanager_apple/ios`)
 
 SPEC REPOS:
   trunk:
@@ -344,6 +347,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/wakelock_plus/ios"
   webview_flutter_wkwebview:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
+  workmanager_apple:
+    :path: ".symlinks/plugins/workmanager_apple/ios"
 
 SPEC CHECKSUMS:
   adaptive_platform_ui: ab03506952565d36830bd5b41746bb94a4e9f25b
@@ -367,14 +372,14 @@ SPEC CHECKSUMS:
   flutter_secure_storage_darwin: 557817588b80e60213cbecb573c45c76b788018d
   foldable: 4c03431f75f6856d39a17f511b0539726f60538d
   foundation_models_framework: cd23b9972b415c5f5e6fb7a09498f72a6bd65ddc
-  Google-Mobile-Ads-SDK: 09d0868abe43b9f851b7b340a245679f0eafc96c
-  google_mobile_ads: c8f164ff415b8440e50b0102508d148c7fbea07f
+  Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
+  google_mobile_ads: 288c947ebe5daefc98312b284957dc2deb1179fe
   GoogleAdsOnDeviceConversion: 41f168313b305040f4af27093d3c0af5ba46a9a3
   GoogleAppMeasurement: f2f676480e4c97936df934aa181bc29caea46975
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
-  haptic_feedback: f2ca6114896f9cd6ff2f969934b43bfb5943908b
+  haptic_feedback: a8ee84248f70aae6ded76bbb1f7252029377c867
   image_picker_ios: 3b5c3761ec7755e83b659fd65c7f03c9c7f25d6c
   integration_test: 252f60fa39af5e17c3aa9899d35d908a0721b573
   just_audio: a42c63806f16995daf5b219ae1d679deb76e6a79
@@ -395,9 +400,10 @@ SPEC CHECKSUMS:
   sqflite_darwin: 5a7236e3b501866c1c9befc6771dfd73ffb8702d
   ua_client_hints: 1133b367920a3c80ed2f84afde2d106b26a728d5
   url_launcher_ios: bb13df5870e8c4234ca12609d04010a21be43dfa
-  video_player_avfoundation: 083b698055ffef969fbd8b70f2952858b9afe21f
+  video_player_avfoundation: 0803e6ee514cb36b692b87fdac8020142ee6eef8
   wakelock_plus: 4d70a9769dc8dad95ca6131e70c46b2d5a5de261
   webview_flutter_wkwebview: 29eb20d43355b48fe7d07113835b9128f84e3af4
+  workmanager_apple: 4cb452c58500fede6fb2f099faf7ebc5fcf2d034
 
 PODFILE CHECKSUM: f263060bee42e5bde889b2ff4ded180bb9737528
 

@@ -5,9 +5,8 @@ import 'package:discuz_flutter/utility/DashboardPreferences.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/widget/dashboard_tabs.dart';
 import 'package:discuz_flutter/widget/forum_home_title.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Discuz forum(String url) => Discuz(

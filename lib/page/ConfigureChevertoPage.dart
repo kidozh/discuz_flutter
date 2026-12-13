@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:discuz_flutter/JsonResult/ChevertoUploadResult.dart';
 import 'package:discuz_flutter/client/CheveretoApiClient.dart';
 import 'package:discuz_flutter/utility/PictureBedUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:settings_ui/settings_ui.dart';

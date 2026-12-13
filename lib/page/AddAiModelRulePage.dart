@@ -1,6 +1,6 @@
 import 'package:discuz_flutter/entity/AiRule.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 
 import '../dao/AiRuleDao.dart';

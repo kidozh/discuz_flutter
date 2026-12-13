@@ -98,21 +98,21 @@ abstract class MobileApiClient {
     @Queries() Map<String, dynamic> queries,
   );
 
-  @GET("/api/mobile/index.php?version=4&module=viewthread&ppp=15")
+  @GET("/api/mobile/index.php?version=$threadApiVersion&module=viewthread&ppp=15")
   Future<ViewThreadResult> viewThreadResult(
     @Query("tid") int tid,
     @Query("page") int page,
     @Queries() Map<String, dynamic> queries,
   );
 
-  @GET("/api/mobile/index.php?version=4&module=viewthread&ppp=15")
+  @GET("/api/mobile/index.php?version=$threadApiVersion&module=viewthread&ppp=15")
   Future<String> viewThreadRaw(
     @Query("tid") int tid,
     @Query("page") int page,
     @Queries() Map<String, dynamic> queries,
   );
 
-  @GET("/api/mobile/index.php?version=4&module=viewthread")
+  @GET("/api/mobile/index.php?version=$threadApiVersion&module=viewthread")
   Future<ViewThreadResult> viewThreadPage(
     @Query("tid") int tid,
     @Query("page") int page,
@@ -126,7 +126,7 @@ abstract class MobileApiClient {
   // "seccodeverify", CAPTCHA_CODE
   // }
   @POST(
-    "/api/mobile/index.php?version=4&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread",
+    "/api/mobile/index.php?version=$threadApiVersion&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread",
   )
   @FormUrlEncoded()
   Future<String> sendReplyRaw(
@@ -143,7 +143,7 @@ abstract class MobileApiClient {
   );
 
   @POST(
-    "/api/mobile/index.php?version=4&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread",
+    "/api/mobile/index.php?version=$threadApiVersion&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread",
   )
   @FormUrlEncoded()
   Future<ApiResult> sendReplyResult(
@@ -158,8 +158,11 @@ abstract class MobileApiClient {
     @Field("seccodehash") String captchaHash,
     @Field("seccodemodid") String captchaType,
     @Field("seccodeverify") String verification,
-    @Queries() Map<String, dynamic> queries,
-  );
+    @Queries() Map<String, dynamic> queries, {
+    @Field("noticeauthor") String? noticeAuthor,
+    @Field("secqaahash") String? questionHash,
+    @Field("secanswer") String? answer,
+  });
 
   @GET("/api/mobile/index.php?version=4&module=mynotelist")
   Future<String> userNotificationRaw(@Query("page") int page);
@@ -272,18 +275,6 @@ abstract class MobileApiClient {
   );
 
   @POST(
-    "/misc.php?mod=report&inajax=1&handlekey=miscreport120&reportsubmit=true",
-  )
-  @FormUrlEncoded()
-  Future<String> reportContent(
-    @Field("formhash") String formHash,
-    @Field("report_select") String report_select,
-    @Field("message") String message,
-    @Field("rtype") String rtype,
-    @Field("rid") int rid,
-  );
-
-  @POST(
     "/api/mobile/index.php?version=4&module=favthread&type=thread&ac=favorite&favoritesubmit=true",
   )
   @FormUrlEncoded()
@@ -305,7 +296,7 @@ abstract class MobileApiClient {
   Future<FavoriteForumResult> favoriteForumResult(@Query("page") int page);
 
   @POST(
-    "/api/mobile/index.php?version=4&module=favforum&type=thread&ac=favorite&favoritesubmit=true",
+    "/api/mobile/index.php?version=4&module=favforum&type=forum&ac=favorite&favoritesubmit=true",
   )
   @FormUrlEncoded()
   Future<ApiResult> favoriteForumActionResult(
@@ -314,7 +305,7 @@ abstract class MobileApiClient {
   );
 
   @POST(
-    "/api/mobile/index.php?version=4&module=favforum&type=thread&ac=favorite&deletesubmit=true&op=delete",
+    "/api/mobile/index.php?version=4&module=favforum&type=forum&ac=favorite&deletesubmit=true&op=delete",
   )
   @FormUrlEncoded()
   Future<ApiResult> unfavoriteForumActionResult(
@@ -351,7 +342,7 @@ abstract class MobileApiClient {
   Future<ApiResult> postNewThread(@Body() Map<String, dynamic> fields);
 
   @POST(
-    "/api/mobile/index.php?version=4&module=mobilesign&type=thread&ac=favorite&deletesubmit=true&op=delete",
+    "/api/mobile/index.php?version=4&module=mobilesign",
   )
   @FormUrlEncoded()
   Future<ApiResult> mobileSignResult(@Field("hash") String formhash);

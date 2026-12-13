@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoButton, CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton, CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 

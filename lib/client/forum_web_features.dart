@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 
+import '../utility/discuz_json.dart';
 import 'ForumInteractionClient.dart';
+import 'mobile_directory.dart';
 import 'discuz_web_client.dart';
 
 typedef ForumSearchHit = ({
@@ -143,18 +146,31 @@ class ForumSearchClient {
     String keyword,
     int? fid, {
     Uri? next,
+    bool mobile = false,
     ForumSearchOptions options = const ForumSearchOptions(),
   }) async {
     final query = keyword.trim();
     final start = web.page('search.php', {'mod': 'forum'});
-    if (next != null && !_resultsLink(next)) {
+    final cursor = MobilePage(web.api, 'search');
+    final mobilePage = mobile ? cursor.number(next) : null;
+    // The v5 module ignores srchfid and never returns a reusable searchid.
+    // Keep scoped queries on the existing web path, and require an explicit
+    // action for every new API page.
+    if (mobile && (fid != null || mobilePage == null)) {
+      throw const ForumApiException(
+        'search_forum_invalid',
+        '',
+        fromForum: true,
+      );
+    }
+    if (!mobile && next != null && !_resultsLink(next)) {
       throw const ForumApiException(
         'forum_webpage_redirect',
         '',
         fromForum: true,
       );
     }
-    final form = next == null ? await loadForm() : null;
+    final form = next == null || mobile ? await loadForm() : null;
     if (form != null &&
         ((options.fullText && !form.fullText) ||
             (options.since != '0' && !form.times.containsKey(options.since)) ||
@@ -164,6 +180,40 @@ class ForumSearchClient {
         'search_forum_invalid',
         '',
         fromForum: true,
+      );
+    }
+    if (mobilePage != null) {
+      final result = await web.api.requestV5(
+        'search',
+        {'mod': 'forum', 'page': mobilePage},
+        body: {'formhash': form!.hash, ...options.fields, 'srchtxt': query},
+      );
+      result.requireData('threadlist');
+      final data = result.variables;
+      final hits = <ForumSearchHit>[];
+      final seen = <int>{};
+      for (final row in MobilePage.rows(data['threadlist'])) {
+        final tid = discuzInt(row['tid']);
+        final title = MobilePage.text(row['subject']);
+        if (tid <= 0 || title.isEmpty || !seen.add(tid)) continue;
+        final boardId = discuzInt(row['fid']);
+        hits.add((
+          tid: tid,
+          title: title,
+          board: MobilePage.text(row['forumname']),
+          fid: boardId > 0 ? boardId : null,
+          details: MobilePage.text(row['dateline']),
+          excerpt: MobilePage.text(row['message']),
+          attribution: MobilePage.text(row['author']),
+        ));
+      }
+      final tpp = discuzInt(data['tpp']);
+      final total = discuzInt(data['total']);
+      return (
+        hits: hits,
+        next: hits.isNotEmpty && tpp > 0 && mobilePage * tpp < total
+            ? cursor.cursor(mobilePage + 1)
+            : null,
       );
     }
     final response = await web.read(
@@ -348,6 +398,46 @@ class ActivityReviewClient {
       ));
     }
     return (hash: hash, applicants: applicants);
+  }
+
+  Future<List<int>> exportCsv(void Function() requireCurrent) async {
+    await load();
+    requireCurrent();
+    final uri = web.page('forum.php', {
+      'mod': 'misc',
+      'action': 'activityexport',
+      'tid': '$tid',
+    });
+    final response = await web.api.dio.getUri<List<int>>(
+      uri,
+      options: Options(
+        responseType: ResponseType.bytes,
+        followRedirects: false,
+      ),
+    );
+    requireCurrent();
+    final disposition = response.headers.value('content-disposition') ?? '';
+    final mime = response.headers
+        .value('content-type')
+        ?.split(';')
+        .first
+        .trim();
+    final filename = RegExp(
+      r'(?:^|;)\s*filename\s*=\s*"?([^";]+)"?(?:;|$)',
+      caseSensitive: false,
+    ).firstMatch(disposition)?[1]?.trim();
+    final body = response.data;
+    if (filename != 'activity_$tid.csv' ||
+        !{'application/octet-stream', 'text/csv'}.contains(mime) ||
+        body == null ||
+        body.isEmpty) {
+      throw const ForumApiException(
+        'forum_activity_export_invalid',
+        '',
+        fromForum: true,
+      );
+    }
+    return body;
   }
 
   Future<void> review({

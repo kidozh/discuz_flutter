@@ -9,9 +9,11 @@ import 'package:discuz_flutter/widget/ThreadReplyTargetBanner.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
 import 'package:discuz_flutter/widget/thread_reply_composer.dart';
 import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// ExtendedTextField still uses Flutter's built-in decorator.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show InputDecorator;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -30,9 +32,7 @@ Widget host(
         theme: ThemeData(brightness: brightness),
         localizationsDelegates: const [
           S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate
+          ...GlobalMaterialLocalizations.delegates
         ],
         supportedLocales: S.delegate.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -269,7 +269,7 @@ void main() {
     await tester.pumpWidget(composer(panel: true));
     expect(find.byIcon(CupertinoIcons.keyboard), findsOneWidget);
     expect(controller.value, draft);
-    expect(find.byType(InputDecorator), findsNothing);
+    expect(find.byType(legacy.InputDecorator), findsNothing);
     await tester.tap(send);
     expect(sent, 1);
     await tester.pumpWidget(const SizedBox.shrink());

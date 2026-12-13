@@ -3,7 +3,7 @@ import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/utility/encrypted_box_key.dart';
 import 'package:discuz_flutter/utility/password_store_recovery.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeDao implements DiscuzAuthenticationDao {

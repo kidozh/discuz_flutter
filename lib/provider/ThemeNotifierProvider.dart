@@ -1,7 +1,7 @@
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/app_visual_style.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Map<String, MaterialColor> themeColorMap = {
   'grey': Colors.grey,

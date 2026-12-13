@@ -12,9 +12,8 @@ import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/widget/KeylolMobileTopicWidget.dart';
 import 'package:discuz_flutter/widget/KeylolTopicTabs.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:integration_test/integration_test.dart';
@@ -131,9 +130,7 @@ void main() {
             locale: const Locale('zh'),
             localizationsDelegates: const [
               S.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate
+              ...GlobalMaterialLocalizations.delegates
             ],
             supportedLocales: S.delegate.supportedLocales,
             theme: ThemeData(

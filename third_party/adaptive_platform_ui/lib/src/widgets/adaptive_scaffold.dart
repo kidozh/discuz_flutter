@@ -1,6 +1,6 @@
 import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_native_tab_bar.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../platform/platform_info.dart';
 import '../style/sf_symbol.dart';
@@ -551,7 +551,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                       return Builder(
                         builder: (context) => CupertinoButton(
                           padding: EdgeInsets.zero,
-                          onPressed: () => action.press(context),
+                          onPressed: action.enabled ? () => action.press(context) : null,
                           child: actionChild,
                         ),
                       );
@@ -754,7 +754,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                     return Builder(
                       builder: (context) => CupertinoButton(
                         padding: EdgeInsets.zero,
-                        onPressed: () => action.press(context),
+                        onPressed: action.enabled ? () => action.press(context) : null,
                         child: actionChild,
                       ),
                     );
@@ -838,7 +838,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
             if (action.title != null) {
               return Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => action.press(context),
+                  onPressed: action.enabled ? () => action.press(context) : null,
                   child: Text(action.title!),
                 ),
               );
@@ -851,7 +851,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                         ? Icon(action.icon!)
                         : const Icon(Icons.circle)),
                 tooltip: action.effectiveLabel,
-                onPressed: () => action.press(context),
+                onPressed: action.enabled ? () => action.press(context) : null,
               ),
             );
           }).toList(),
@@ -941,7 +941,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
           if (action.title != null) {
             return Builder(
               builder: (context) => TextButton(
-                onPressed: () => action.press(context),
+                onPressed: action.enabled ? () => action.press(context) : null,
                 child: Text(action.title!),
               ),
             );
@@ -954,7 +954,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                       ? Icon(action.icon!)
                       : const Icon(Icons.circle)),
               tooltip: action.effectiveLabel,
-              onPressed: () => action.press(context),
+              onPressed: action.enabled ? () => action.press(context) : null,
             ),
           );
         }).toList(),

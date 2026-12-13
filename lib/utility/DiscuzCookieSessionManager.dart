@@ -122,7 +122,11 @@ class DiscuzCookieSessionManager {
 
   String _storagePath(Directory directory, User user) {
     // Keep the historical base path so existing sessions can be migrated.
-    return '${directory.path}/v_cookie_${user.discuz.baseURL}_${user.uid}';
+    return cookieDirectory(directory, user.discuz.baseURL, user.uid);
+  }
+
+  static String cookieDirectory(Directory directory, String url, int uid) {
+    return '${directory.path}/v_cookie_${url}_$uid';
   }
 
   bool _canMigrate(Cookie cookie) {

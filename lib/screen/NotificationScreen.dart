@@ -1,3 +1,5 @@
+import '../utility/reply_alert.dart';
+import '../utility/reply_monitor.dart';
 import '../utility/forum_feed_filters.dart';
 import '../client/forum_community.dart';
 import '../page/forum_community_page.dart';
@@ -18,14 +20,19 @@ import 'package:discuz_flutter/widget/DiscuzNotificationWidget.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:discuz_flutter/widget/LoadingStateWidget.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../utility/EasyRefreshUtils.dart';
 import '../utility/MobileSignUtils.dart';
+import '../utility/forum_error.dart';
+import '../client/ForumInteractionClient.dart';
 import '../client/MobileApiClient.dart';
+import '../JsonResult/BaseVariableResult.dart';
 import '../JsonResult/UserDiscuzNotificationResult.dart';
+import '../provider/DiscuzNotificationProvider.dart';
 import '../page/ViewThreadSliverPage.dart';
+import '../page/forum_native_form_page.dart';
 import 'EmptyListScreen.dart';
 
 enum _NoticeFilter {
@@ -36,12 +43,12 @@ enum _NoticeFilter {
   rating('mypost', 'rate'),
   activity('mypost', 'activity'),
   friend('interactive', 'friend'),
-  group('interactive', 'group'),
+  group('system', null, 'group'),
   system('system');
 
-  const _NoticeFilter(this.view, [this.type]);
+  const _NoticeFilter(this.view, [this.type, this.localType]);
   final String view;
-  final String? type;
+  final String? type, localType;
   String label(S s) => switch (this) {
     all => s.forumAll,
     reply => s.noticeReplies,
@@ -83,12 +90,14 @@ class _NotificationState extends State<NotificationStatefulWidget> {
   final _controller = EasyRefreshController();
   DiscuzError? _error;
   int _page = 1;
+  int _rawCount = 0;
   bool _hasMore = true;
   int _generation = 0;
   int? _loading;
   _NoticeFilter _filter = _NoticeFilter.all;
   List<DiscuzNotification> _noteList = [];
   bool _isFirstLoading = true;
+  bool _markingRead = false;
 
   @override
   void dispose() {
@@ -103,7 +112,7 @@ class _NotificationState extends State<NotificationStatefulWidget> {
   }) async {
     final generation = _generation;
     final filter = _filter;
-    if (_loading == generation) return IndicatorResult.fail;
+    if (_loading == generation || _markingRead) return IndicatorResult.fail;
     if (!refresh && !_hasMore) return IndicatorResult.noMore;
     final account = context.read<DiscuzAndUserNotifier>();
     final session = account.sessionIdentity;
@@ -113,39 +122,73 @@ class _NotificationState extends State<NotificationStatefulWidget> {
         identical(session, account.sessionIdentity);
     if (!identical(user, account.user)) return IndicatorResult.fail;
     _loading = generation;
-    final page = refresh ? 1 : _page;
+    var page = refresh ? 1 : _page;
+    var rawCount = refresh ? 0 : _rawCount;
     try {
       final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
-      final UserDiscuzNotificationResult response;
+      final rows = <DiscuzNotification>[];
+      late UserDiscuzNotificationResult response;
+      late bool hasMore;
+      DiscuzError? error;
       try {
-        response = await MobileApiClient(dio, baseUrl: discuz.baseURL)
-            .userNotificationResult(
-              page,
-              view: filter == _NoticeFilter.all ? null : filter.view,
-              type: filter.type,
-            );
+        final client = MobileApiClient(dio, baseUrl: discuz.baseURL);
+        do {
+          if (!isCurrent()) return IndicatorResult.fail;
+          response = await client.userNotificationResult(
+            page,
+            view: filter == _NoticeFilter.all ? null : filter.view,
+            type: filter.type,
+          );
+          if (!isCurrent()) return IndicatorResult.fail;
+          final variables = response.variables;
+          error = EasyRefreshUtils.responseError(
+            context,
+            response,
+            user,
+            variables.member_uid,
+          );
+          if (error != null) break;
+          final batch = variables.notificationList;
+          rawCount += batch.length;
+          final consumed = variables.perPage > 0
+              ? page * variables.perPage
+              : rawCount;
+          hasMore =
+              batch.isNotEmpty &&
+              (variables.page == 0 || variables.page == page) &&
+              consumed < variables.count;
+          page++;
+          rows.addAll(
+            filter.localType == null
+                ? batch
+                : batch.where((item) => item.type == filter.localType),
+          );
+        } while (hasMore && rows.isEmpty && filter.localType != null);
       } finally {
         dio.close();
       }
       if (!isCurrent()) return IndicatorResult.fail;
       final variables = response.variables;
-      final error = EasyRefreshUtils.responseError(
-        context,
-        response,
-        user,
-        variables.member_uid,
-      );
       setState(() {
         _error = error;
         _isFirstLoading = false;
         if (error == null) {
-          final rows = variables.notificationList;
-          _noteList = page == 1 ? rows : [..._noteList, ...rows];
-          _page = page + 1;
-          _hasMore = rows.isNotEmpty && _noteList.length < variables.count;
+          final seen = refresh
+              ? <int>{}
+              : _noteList.map((row) => row.id).toSet();
+          _noteList = [
+            if (!refresh) ..._noteList,
+            ...rows.where((row) => row.id <= 0 || seen.add(row.id)),
+          ];
+          _page = page;
+          _rawCount = rawCount;
+          _hasMore = hasMore;
         }
       });
       if (error != null) return IndicatorResult.fail;
+      if (refresh && filter == _NoticeFilter.all && variables.member_uid == user.uid) {
+        unawaited(ReplyMonitor.onRead(ReplyAlert(discuz.baseURL, user.uid)));
+      }
       unawaited(
         MobileSignUtils.conductMobileSign(
           context,
@@ -170,6 +213,51 @@ class _NotificationState extends State<NotificationStatefulWidget> {
     }
   }
 
+  Future<void> _markAllRead(Discuz discuz, User user) async {
+    if (_markingRead) return;
+    final account = context.read<DiscuzAndUserNotifier>();
+    final session = account.sessionIdentity;
+    bool current() => mounted && identical(session, account.sessionIdentity);
+    final s = S.of(context);
+    if (!await confirmForumChange(context, s.markAllNoticesRead, null) ||
+        !current() ||
+        _markingRead)
+      return;
+    setState(() {
+      _markingRead = true;
+      _generation++;
+      _error = null;
+    });
+    try {
+      final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
+      try {
+        final counts = await ForumInteractionClient(dio, discuz.baseURL)
+            .markAllNoticesRead(user.uid, () {
+              if (!current())
+                throw const ForumApiException('account_changed', '');
+            });
+        if (!mounted || !current()) return;
+        unawaited(ReplyMonitor.onRead(ReplyAlert(discuz.baseURL, user.uid)));
+        context.read<DiscuzNotificationProvider>().setNotificationCount(
+          noticeFromJson(counts),
+        );
+        setState(() {
+          for (final row in _noteList) {
+            row.isNew = '0';
+          }
+          _isFirstLoading = false;
+        });
+      } finally {
+        dio.close();
+      }
+    } catch (error) {
+      if (current())
+        setState(() => _error = forumRequestError(s, error, submitted: true));
+    } finally {
+      if (mounted) setState(() => _markingRead = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DiscuzAndUserNotifier>(
@@ -184,38 +272,58 @@ class _NotificationState extends State<NotificationStatefulWidget> {
               children: [
                 SafeArea(
                   bottom: false,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      spacing: 8,
-                      children: [
-                        for (final item in _NoticeFilter.values)
-                          PlatformChoiceChip(
-                            label: Text(item.label(S.of(context))),
-                            selected: item == _filter,
-                            onSelected: (_) {
-                              if (item == _filter) return;
-                              setState(() {
-                                _generation++;
-                                _filter = item;
-                                _page = 1;
-                                _hasMore = true;
-                                _isFirstLoading = true;
-                                _error = null;
-                                _noteList = [];
-                              });
-                              unawaited(
-                                _loadPage(
-                                  discuzAndUser.discuz!,
-                                  discuzAndUser.user!,
-                                  refresh: true,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              for (final item in _NoticeFilter.values)
+                                PlatformChoiceChip(
+                                  label: Text(item.label(S.of(context))),
+                                  selected: item == _filter,
+                                  onSelected: (_) {
+                                    if (item == _filter || _markingRead) return;
+                                    setState(() {
+                                      _generation++;
+                                      _filter = item;
+                                      _page = 1;
+                                      _rawCount = 0;
+                                      _hasMore = true;
+                                      _isFirstLoading = true;
+                                      _error = null;
+                                      _noteList = [];
+                                    });
+                                    unawaited(
+                                      _loadPage(
+                                        discuzAndUser.discuz!,
+                                        discuzAndUser.user!,
+                                        refresh: true,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              );
-                            },
+                            ],
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                      PlatformIconButton(
+                        liquidGlassSymbol: 'checkmark.circle',
+                        icon: Icon(
+                          PlatformIcons(context).checkMarkCircled,
+                          semanticLabel: S.of(context).markAllNoticesRead,
+                        ),
+                        onPressed: _markingRead
+                            ? null
+                            : () => _markAllRead(
+                                discuzAndUser.discuz!,
+                                discuzAndUser.user!,
+                              ),
+                      ),
+                    ],
                   ),
                 ),
                 if (_error != null)

@@ -55,6 +55,66 @@ class S {
     return Localizations.of<S>(context, S);
   }
 
+  /// `Reply alerts are off for this topic. Enable them to get forum notices for new replies without quotes.`
+  String get ownerReplyNoticesOff {
+    return Intl.message(
+      'Reply alerts are off for this topic. Enable them to get forum notices for new replies without quotes.',
+      name: 'ownerReplyNoticesOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check for replies and activity on this device`
+  String get replyMonitorTitle {
+    return Intl.message(
+      'Check for replies and activity on this device',
+      name: 'replyMonitorTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checks this account without marking notices read. Background alerts may be delayed.`
+  String get replyMonitorHelp {
+    return Intl.message(
+      'Checks this account without marking notices read. Background alerts may be delayed.',
+      name: 'replyMonitorHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Register for live forum notifications`
+  String get replyRemoteTitle {
+    return Intl.message(
+      'Register for live forum notifications',
+      name: 'replyRemoteTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Requires dhpush. Registration sends your device token, model and app ID to the current forum.`
+  String get replyRemoteHelp {
+    return Intl.message(
+      'Requires dhpush. Registration sends your device token, model and app ID to the current forum.',
+      name: 'replyRemoteHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not schedule checks. Check background refresh permissions.`
+  String get replyMonitorFailure {
+    return Intl.message(
+      'Could not schedule checks. Check background refresh permissions.',
+      name: 'replyMonitorFailure',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Replies`
   String get noticeReplies {
     return Intl.message('Replies', name: 'noticeReplies', desc: '', args: []);
@@ -990,6 +1050,16 @@ class S {
     return Intl.message(
       'Sign in by web',
       name: 'signInViaBrowser',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Register on the forum website`
+  String get forumRegisterViaBrowser {
+    return Intl.message(
+      'Register on the forum website',
+      name: 'forumRegisterViaBrowser',
       desc: '',
       args: [],
     );
@@ -2996,41 +3066,41 @@ class S {
     );
   }
 
-  /// `Sort by replies or recommendations, or show only recommended threads.`
-  String get welcomeBoardDetail {
+  /// `New topics have reply notices on by default. Reply to a specific post to request a notice for its author.`
+  String get welcomeReplyDetail {
     return Intl.message(
-      'Sort by replies or recommendations, or show only recommended threads.',
-      name: 'welcomeBoardDetail',
+      'New topics have reply notices on by default. Reply to a specific post to request a notice for its author.',
+      name: 'welcomeReplyDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Answer forum verification questions in the app. Use your saved password to try to restore an expired session.`
-  String get welcomeLoginDetail {
+  /// `Enable local checks for your account in Settings. No forum plugin is required. Background notifications may be delayed.`
+  String get welcomePushDetail {
     return Intl.message(
-      'Answer forum verification questions in the app. Use your saved password to try to restore an expired session.',
-      name: 'welcomeLoginDetail',
+      'Enable local checks for your account in Settings. No forum plugin is required. Background notifications may be delayed.',
+      name: 'welcomePushDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Open group conversations in Messages to send messages and see members.`
-  String get welcomeGroupMessageDetail {
+  /// `Check your progress, apply for tasks and claim rewards.`
+  String get welcomeTaskDetail {
     return Intl.message(
-      'Open group conversations in Messages to send messages and see members.',
-      name: 'welcomeGroupMessageDetail',
+      'Check your progress, apply for tasks and claim rewards.',
+      name: 'welcomeTaskDetail',
       desc: '',
       args: [],
     );
   }
 
-  /// `Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.`
-  String get welcomeModerationDetail {
+  /// `Choose who can see your profile information on supported forums.`
+  String get welcomePrivacyDetail {
     return Intl.message(
-      'Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.',
-      name: 'welcomeModerationDetail',
+      'Choose who can see your profile information on supported forums.',
+      name: 'welcomePrivacyDetail',
       desc: '',
       args: [],
     );
@@ -3886,10 +3956,10 @@ class S {
     );
   }
 
-  /// `Push notification is only enabled when dhpush is enabled in the Discuz site.`
+  /// `Allow system notifications. Local checks work without a push plugin.`
   String get pushNotificationDescription {
     return Intl.message(
-      'Push notification is only enabled when dhpush is enabled in the Discuz site.',
+      'Allow system notifications. Local checks work without a push plugin.',
       name: 'pushNotificationDescription',
       desc: '',
       args: [],
@@ -3906,10 +3976,10 @@ class S {
     );
   }
 
-  /// `Push service relies on Firebase and APNs, which needs token, device information. You should agree with terms of service and privacy policy of push service to use it.`
+  /// `Allow notifications and enable local checks for each account. Device information is shared with a forum only if you register for live push.`
   String get pushNotificationSubmittedContent {
     return Intl.message(
-      'Push service relies on Firebase and APNs, which needs token, device information. You should agree with terms of service and privacy policy of push service to use it.',
+      'Allow notifications and enable local checks for each account. Device information is shared with a forum only if you register for live push.',
       name: 'pushNotificationSubmittedContent',
       desc: '',
       args: [],
@@ -4881,6 +4951,166 @@ class S {
     return Intl.message(
       'Clear date',
       name: 'clearActivityDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subforums`
+  String get forumSubBoards {
+    return Intl.message(
+      'Subforums',
+      name: 'forumSubBoards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unanswered topics`
+  String get forumGuideSofa {
+    return Intl.message(
+      'Unanswered topics',
+      name: 'forumGuideSofa',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Micro community`
+  String get forumMicroCommunity {
+    return Intl.message(
+      'Micro community',
+      name: 'forumMicroCommunity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Site information`
+  String get forumSiteInfo {
+    return Intl.message(
+      'Site information',
+      name: 'forumSiteInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forum version`
+  String get forumSiteSoftware {
+    return Intl.message(
+      'Forum version',
+      name: 'forumSiteSoftware',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mobile plugin`
+  String get forumSiteMobileVersion {
+    return Intl.message(
+      'Mobile plugin',
+      name: 'forumSiteMobileVersion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total topics`
+  String get forumSiteTopics {
+    return Intl.message(
+      'Total topics',
+      name: 'forumSiteTopics',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total posts`
+  String get forumSitePosts {
+    return Intl.message(
+      'Total posts',
+      name: 'forumSitePosts',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total forums`
+  String get forumSiteBoards {
+    return Intl.message(
+      'Total forums',
+      name: 'forumSiteBoards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total members`
+  String get forumSiteMembers {
+    return Intl.message(
+      'Total members',
+      name: 'forumSiteMembers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test forum cookies`
+  String get forumSiteCookieCheck {
+    return Intl.message(
+      'Test forum cookies',
+      name: 'forumSiteCookieCheck',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum returned the test cookie.`
+  String get forumSiteCookieOk {
+    return Intl.message(
+      'The forum returned the test cookie.',
+      name: 'forumSiteCookieOk',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum did not return the test cookie.`
+  String get forumSiteCookieMissing {
+    return Intl.message(
+      'The forum did not return the test cookie.',
+      name: 'forumSiteCookieMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Character encoding`
+  String get forumSiteCharset {
+    return Intl.message(
+      'Character encoding',
+      name: 'forumSiteCharset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search with the forum API`
+  String get forumMobileSearch {
+    return Intl.message(
+      'Search with the forum API',
+      name: 'forumMobileSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum may charge search credits again when loading another page.`
+  String get forumMobileSearchCost {
+    return Intl.message(
+      'The forum may charge search credits again when loading another page.',
+      name: 'forumMobileSearchCost',
       desc: '',
       args: [],
     );
@@ -9688,6 +9918,46 @@ class S {
     );
   }
 
+  /// `Revoke ratings`
+  String get postRemoveRatings {
+    return Intl.message(
+      'Revoke ratings',
+      name: 'postRemoveRatings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum will reverse the credit changes from the selected ratings.`
+  String get postRemoveRatingsDetail {
+    return Intl.message(
+      'The forum will reverse the credit changes from the selected ratings.',
+      name: 'postRemoveRatingsDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notify the post author`
+  String get postRemoveRatingsNotify {
+    return Intl.message(
+      'Notify the post author',
+      name: 'postRemoveRatingsNotify',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum requires a reason for this action.`
+  String get forumActionReasonRequired {
+    return Intl.message(
+      'The forum requires a reason for this action.',
+      name: 'forumActionReasonRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `No rating records could be displayed, or this site uses an unsupported format. Use the browser button to view them on the website.`
   String get postRatingsUnavailable {
     return Intl.message(
@@ -11840,6 +12110,76 @@ class S {
     );
   }
 
+  /// `Group access and categories`
+  String get communityGroupInfo {
+    return Intl.message(
+      'Group access and categories',
+      name: 'communityGroupInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Closed to new members`
+  String get communityGroupClosed {
+    return Intl.message(
+      'Closed to new members',
+      name: 'communityGroupClosed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open membership`
+  String get communityGroupOpen {
+    return Intl.message(
+      'Open membership',
+      name: 'communityGroupOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Invitation required`
+  String get communityGroupInviteOnly {
+    return Intl.message(
+      'Invitation required',
+      name: 'communityGroupInviteOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Approval required`
+  String get communityGroupApproval {
+    return Intl.message(
+      'Approval required',
+      name: 'communityGroupApproval',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only members can view discussions`
+  String get communityGroupPrivate {
+    return Intl.message(
+      'Only members can view discussions',
+      name: 'communityGroupPrivate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Anyone can view discussions`
+  String get communityGroupPublic {
+    return Intl.message(
+      'Anyone can view discussions',
+      name: 'communityGroupPublic',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Group discussions`
   String get communityGroupThreads {
     return Intl.message(
@@ -12210,6 +12550,46 @@ class S {
     return Intl.message(
       'Mute thread',
       name: 'forumMuteThread',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn on forum reply notifications`
+  String get forumEnableReplyNotices {
+    return Intl.message(
+      'Turn on forum reply notifications',
+      name: 'forumEnableReplyNotices',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn off forum reply notifications`
+  String get forumDisableReplyNotices {
+    return Intl.message(
+      'Turn off forum reply notifications',
+      name: 'forumDisableReplyNotices',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forum reply notifications are on`
+  String get forumReplyNoticesEnabled {
+    return Intl.message(
+      'Forum reply notifications are on',
+      name: 'forumReplyNoticesEnabled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forum reply notifications are off`
+  String get forumReplyNoticesDisabled {
+    return Intl.message(
+      'Forum reply notifications are off',
+      name: 'forumReplyNoticesDisabled',
       desc: '',
       args: [],
     );
@@ -12710,6 +13090,751 @@ class S {
     return Intl.message(
       'The forum could not confirm access to this group chat or the member change.',
       name: 'groupPrivateMessageUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save changes`
+  String get forumSaveChanges {
+    return Intl.message(
+      'Save changes',
+      name: 'forumSaveChanges',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forum privacy`
+  String get forumPrivacySettings {
+    return Intl.message(
+      'Forum privacy',
+      name: 'forumPrivacySettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Who can see my profile space`
+  String get forumSpacePrivacy {
+    return Intl.message(
+      'Who can see my profile space',
+      name: 'forumSpacePrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friend and follow permissions`
+  String get forumRelationshipPrivacy {
+    return Intl.message(
+      'Friend and follow permissions',
+      name: 'forumRelationshipPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private message settings`
+  String get forumPmPrivacy {
+    return Intl.message(
+      'Private message settings',
+      name: 'forumPmPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forum blacklist`
+  String get forumBlacklist {
+    return Intl.message(
+      'Forum blacklist',
+      name: 'forumBlacklist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to this forum account and syncs with the website.`
+  String get forumBlacklistDescription {
+    return Intl.message(
+      'Applies to this forum account and syncs with the website.',
+      name: 'forumBlacklistDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add to forum blacklist`
+  String get forumBlockMember {
+    return Intl.message(
+      'Add to forum blacklist',
+      name: 'forumBlockMember',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove from forum blacklist`
+  String get forumUnblockMember {
+    return Intl.message(
+      'Remove from forum blacklist',
+      name: 'forumUnblockMember',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocking {name} also ends the friendship if you are friends.`
+  String forumBlacklistSideEffect(String name) {
+    return Intl.message(
+      'Blocking $name also ends the friendship if you are friends.',
+      name: 'forumBlacklistSideEffect',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Edit collection`
+  String get forumEditCollection {
+    return Intl.message(
+      'Edit collection',
+      name: 'forumEditCollection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reason for adding this thread`
+  String get forumCollectionReason {
+    return Intl.message(
+      'Reason for adding this thread',
+      name: 'forumCollectionReason',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow collection`
+  String get forumFollowCollection {
+    return Intl.message(
+      'Follow collection',
+      name: 'forumFollowCollection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unfollow collection`
+  String get forumUnfollowCollection {
+    return Intl.message(
+      'Unfollow collection',
+      name: 'forumUnfollowCollection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove from collection`
+  String get forumRemoveCollectionThread {
+    return Intl.message(
+      'Remove from collection',
+      name: 'forumRemoveCollectionThread',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed forum tasks`
+  String get forumTasksFailed {
+    return Intl.message(
+      'Failed forum tasks',
+      name: 'forumTasksFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Progress {percent}%`
+  String forumTaskProgress(String percent) {
+    return Intl.message(
+      'Progress $percent%',
+      name: 'forumTaskProgress',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `Apply for task`
+  String get forumTaskApply {
+    return Intl.message(
+      'Apply for task',
+      name: 'forumTaskApply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Claim reward`
+  String get forumTaskClaim {
+    return Intl.message(
+      'Claim reward',
+      name: 'forumTaskClaim',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New group message`
+  String get forumNewGroupMessage {
+    return Intl.message(
+      'New group message',
+      name: 'forumNewGroupMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Group title`
+  String get forumGroupSubject {
+    return Intl.message(
+      'Group title',
+      name: 'forumGroupSubject',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `First message`
+  String get forumGroupFirstMessage {
+    return Intl.message(
+      'First message',
+      name: 'forumGroupFirstMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find a friend or enter a username`
+  String get forumGroupRecipientHint {
+    return Intl.message(
+      'Find a friend or enter a username',
+      name: 'forumGroupRecipientHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add {name}`
+  String forumGroupAddRecipient(Object name) {
+    return Intl.message(
+      'Add $name',
+      name: 'forumGroupAddRecipient',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Recipients · {count} selected · Choose at least 2`
+  String forumGroupRecipients(int count) {
+    return Intl.message(
+      'Recipients · $count selected · Choose at least 2',
+      name: 'forumGroupRecipients',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Search friends`
+  String get searchFriend {
+    return Intl.message(
+      'Search friends',
+      name: 'searchFriend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recycle bin`
+  String get forumRecycleBin {
+    return Intl.message(
+      'Recycle bin',
+      name: 'forumRecycleBin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Deleted threads`
+  String get forumRecycleThreads {
+    return Intl.message(
+      'Deleted threads',
+      name: 'forumRecycleThreads',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Deleted replies`
+  String get forumRecycleReplies {
+    return Intl.message(
+      'Deleted replies',
+      name: 'forumRecycleReplies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reply archive`
+  String get forumRecycleArchive {
+    return Intl.message(
+      'Reply archive',
+      name: 'forumRecycleArchive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keyword`
+  String get forumRecycleKeyword {
+    return Intl.message(
+      'Keyword',
+      name: 'forumRecycleKeyword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Author username`
+  String get forumRecycleAuthor {
+    return Intl.message(
+      'Author username',
+      name: 'forumRecycleAuthor',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restore`
+  String get forumRecycleRestore {
+    return Intl.message(
+      'Restore',
+      name: 'forumRecycleRestore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Transfer credits`
+  String get forumCreditTransfer {
+    return Intl.message(
+      'Transfer credits',
+      name: 'forumCreditTransfer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exchange credits`
+  String get forumCreditExchange {
+    return Intl.message(
+      'Exchange credits',
+      name: 'forumCreditExchange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recipient`
+  String get forumCreditRecipient {
+    return Intl.message(
+      'Recipient',
+      name: 'forumCreditRecipient',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount debited`
+  String get forumCreditDebitAmount {
+    return Intl.message(
+      'Amount debited',
+      name: 'forumCreditDebitAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount received`
+  String get forumCreditReceiveAmount {
+    return Intl.message(
+      'Amount received',
+      name: 'forumCreditReceiveAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pay with`
+  String get forumCreditDebitType {
+    return Intl.message(
+      'Pay with',
+      name: 'forumCreditDebitType',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Receive`
+  String get forumCreditReceiveType {
+    return Intl.message(
+      'Receive',
+      name: 'forumCreditReceiveType',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Transaction fee`
+  String get forumCreditFee {
+    return Intl.message(
+      'Transaction fee',
+      name: 'forumCreditFee',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add a postscript`
+  String get forumAppendPost {
+    return Intl.message(
+      'Add a postscript',
+      name: 'forumAppendPost',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A postscript can be up to 200 characters.`
+  String get forumAppendTooLong {
+    return Intl.message(
+      'A postscript can be up to 200 characters.',
+      name: 'forumAppendTooLong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit debate ruling`
+  String get forumDebateRuling {
+    return Intl.message(
+      'Submit debate ruling',
+      name: 'forumDebateRuling',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Winner`
+  String get forumDebateWinner {
+    return Intl.message(
+      'Winner',
+      name: 'forumDebateWinner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Best debater`
+  String get forumDebateBestSpeaker {
+    return Intl.message(
+      'Best debater',
+      name: 'forumDebateBestSpeaker',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Draw`
+  String get forumDebateDraw {
+    return Intl.message('Draw', name: 'forumDebateDraw', desc: '', args: []);
+  }
+
+  /// `Thread stamp`
+  String get forumTopicStamp {
+    return Intl.message(
+      'Thread stamp',
+      name: 'forumTopicStamp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Set thread list icon`
+  String get forumTopicIcon {
+    return Intl.message(
+      'Set thread list icon',
+      name: 'forumTopicIcon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete threads`
+  String get forumDeleteTopic {
+    return Intl.message(
+      'Delete threads',
+      name: 'forumDeleteTopic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This board uses a recycle bin. A moderator can restore the threads.`
+  String get forumDeleteToRecycleBin {
+    return Intl.message(
+      'This board uses a recycle bin. A moderator can restore the threads.',
+      name: 'forumDeleteToRecycleBin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This board has no recycle bin. The threads will be permanently deleted.`
+  String get forumDeletePermanent {
+    return Intl.message(
+      'This board has no recycle bin. The threads will be permanently deleted.',
+      name: 'forumDeletePermanent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The board’s recycle bin setting could not be verified. Deletion may be permanent.`
+  String get forumDeleteRecycleUnknown {
+    return Intl.message(
+      'The board’s recycle bin setting could not be verified. Deletion may be permanent.',
+      name: 'forumDeleteRecycleUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Export registration CSV`
+  String get forumActivityExport {
+    return Intl.message(
+      'Export registration CSV',
+      name: 'forumActivityExport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The forum did not return a registration CSV.`
+  String get forumActivityExportInvalid {
+    return Intl.message(
+      'The forum did not return a registration CSV.',
+      name: 'forumActivityExportInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Attachment purchase history`
+  String get forumAttachmentBuyerHistory {
+    return Intl.message(
+      'Attachment purchase history',
+      name: 'forumAttachmentBuyerHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Board default`
+  String get forumDefaultSort {
+    return Intl.message(
+      'Board default',
+      name: 'forumDefaultSort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trade topics`
+  String get forumTradeThreads {
+    return Intl.message(
+      'Trade topics',
+      name: 'forumTradeThreads',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Board and title`
+  String get myThreadFilters {
+    return Intl.message(
+      'Board and title',
+      name: 'myThreadFilters',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bookmark with a note`
+  String get favoriteWithNote {
+    return Intl.message(
+      'Bookmark with a note',
+      name: 'favoriteWithNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bookmark note (optional)`
+  String get favoriteNote {
+    return Intl.message(
+      'Bookmark note (optional)',
+      name: 'favoriteNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark all forum notifications as read`
+  String get markAllNoticesRead {
+    return Intl.message(
+      'Mark all forum notifications as read',
+      name: 'markAllNoticesRead',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save to forum drafts`
+  String get saveNewForumDraft {
+    return Intl.message(
+      'Save to forum drafts',
+      name: 'saveNewForumDraft',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved to forum drafts`
+  String get savedNewForumDraft {
+    return Intl.message(
+      'Saved to forum drafts',
+      name: 'savedNewForumDraft',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This forum or board does not allow forum drafts here.`
+  String get forumDraftUnavailable {
+    return Intl.message(
+      'This forum or board does not allow forum drafts here.',
+      name: 'forumDraftUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Split topic`
+  String get forumSplitTopic {
+    return Intl.message(
+      'Split topic',
+      name: 'forumSplitTopic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Merge topics`
+  String get forumMergeTopic {
+    return Intl.message(
+      'Merge topics',
+      name: 'forumMergeTopic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Title of the new topic`
+  String get forumSplitSubject {
+    return Intl.message(
+      'Title of the new topic',
+      name: 'forumSplitSubject',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Floors to move (comma-separated, e.g. 2, 5)`
+  String get forumSplitFloors {
+    return Intl.message(
+      'Floors to move (comma-separated, e.g. 2, 5)',
+      name: 'forumSplitFloors',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Topic ID (TID) to merge into this topic`
+  String get forumMergeOtherTopic {
+    return Intl.message(
+      'Topic ID (TID) to merge into this topic',
+      name: 'forumMergeOtherTopic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The following replies will move to the new topic.`
+  String get forumSplitReview {
+    return Intl.message(
+      'The following replies will move to the new topic.',
+      name: 'forumSplitReview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The topic below will merge into the current topic. Its original topic entry will be removed.`
+  String get forumMergeReview {
+    return Intl.message(
+      'The topic below will merge into the current topic. Its original topic entry will be removed.',
+      name: 'forumMergeReview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notify affected users`
+  String get forumNotifyModeration {
+    return Intl.message(
+      'Notify affected users',
+      name: 'forumNotifyModeration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete comment`
+  String get forumDeleteComment {
+    return Intl.message(
+      'Delete comment',
+      name: 'forumDeleteComment',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check the reply floors or the ordinary topic to merge.`
+  String get forumTopicChangeInvalid {
+    return Intl.message(
+      'Check the reply floors or the ordinary topic to merge.',
+      name: 'forumTopicChangeInvalid',
       desc: '',
       args: [],
     );

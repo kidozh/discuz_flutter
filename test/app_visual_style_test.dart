@@ -8,10 +8,9 @@ import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/utility/PlatformGlass.dart'
     show PlatformGlassBackdrop;
 import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -318,9 +317,7 @@ void main() {
                   locale: locale,
                   localizationsDelegates: const [
                     S.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
+                    ...GlobalMaterialLocalizations.delegates,
                   ],
                   supportedLocales: S.delegate.supportedLocales,
                   home: Builder(

@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'forum_privacy_page.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import '../client/forum_settings_forms.dart';
 import 'forum_settings_form_page.dart';
 import '../client/forum_web_content.dart';
@@ -26,7 +27,7 @@ import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:discuz_flutter/widget/LoadingStateWidget.dart';
 import 'package:discuz_flutter/widget/UserProfileListItem.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
 
@@ -391,6 +392,12 @@ class UserProfileState extends State<UserProfileStatefulWidget> {
                         await _loadUserProfile();
                       }
                     },
+                  ),
+                if (context.watch<DiscuzAndUserNotifier>().userFor(discuz)?.uid == uid)
+                  PlatformListTile(
+                    title: Text(S.of(context).forumPrivacySettings),
+                    leading: Icon(PlatformIcons(context).secure),
+                    onTap: () => openForumPrivacy(context, discuz),
                   ),
                 Container(
                   width: double.infinity,

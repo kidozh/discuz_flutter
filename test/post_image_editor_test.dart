@@ -9,10 +9,9 @@ import 'package:discuz_flutter/widget/PostTextField.dart';
 import 'package:discuz_flutter/widget/forum_voice_message.dart';
 import 'package:discuz_flutter/widget/post_image_preview.dart';
 import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _site = Discuz(
@@ -47,9 +46,7 @@ Widget _host(
     locale: const Locale('zh', 'CN'),
     localizationsDelegates: const [
       S.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
     ],
     supportedLocales: S.delegate.supportedLocales,
     theme: ThemeData(brightness: brightness),

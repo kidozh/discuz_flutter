@@ -1,7 +1,7 @@
 
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 class BlankScreen extends StatelessWidget{

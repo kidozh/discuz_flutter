@@ -100,141 +100,149 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m38(size) => "${size}倍";
 
-  static String m39(status) => "服务器拒绝了请求（HTTP ${status}）。可以在浏览器中确认站点是否可访问。";
+  static String m39(name) => "如果你和 ${name} 已是好友，加入论坛黑名单也会解除好友关系。";
 
-  static String m40(status) => "服务器暂时无法处理请求（HTTP ${status}）。请稍后重试。";
+  static String m40(name) => "添加 ${name}";
 
-  static String m41(status) => "服务器处理请求超时（HTTP ${status}）。请稍后重试。";
+  static String m41(count) => "收件人 · 已选 ${count} 位 · 至少选择 2 位";
 
-  static String m42(version) =>
+  static String m42(status) => "服务器拒绝了请求（HTTP ${status}）。可以在浏览器中确认站点是否可访问。";
+
+  static String m43(status) => "服务器暂时无法处理请求（HTTP ${status}）。请稍后重试。";
+
+  static String m44(status) => "服务器处理请求超时（HTTP ${status}）。请稍后重试。";
+
+  static String m45(percent) => "进度 ${percent}%";
+
+  static String m46(version) =>
       "--- 消息由 [url=https://discuzhub.kidozh.com/]谈坛（v${version}）[/url]发出。";
 
-  static String m43(device, version) =>
+  static String m47(device, version) =>
       "--- 消息由 ${device} 的 [url=https://discuzhub.kidozh.com/]谈坛（v${version}）[/url]发出。";
 
-  static String m44(device) => "消息由${device}发出。";
+  static String m48(device) => "消息由${device}发出。";
 
-  static String m45(language) => "不支持${language}";
+  static String m49(language) => "不支持${language}";
 
-  static String m46(readAccess, star) => "阅读权限： ${readAccess}， 等级： ${star}";
+  static String m50(readAccess, star) => "阅读权限： ${readAccess}， 等级： ${star}";
 
-  static String m47(hour) => "${hour}小时前";
+  static String m51(hour) => "${hour}小时前";
 
-  static String m48(hour) => "${hour}小时后";
+  static String m52(hour) => "${hour}小时后";
 
-  static String m49(uri) => "无法打开此链接 : ${uri}.";
+  static String m53(uri) => "无法打开此链接 : ${uri}.";
 
-  static String m50(name) => "${name}的Linux电脑";
+  static String m54(name) => "${name}的Linux电脑";
 
-  static String m51(name) => "${name}的MacOS设备";
+  static String m55(name) => "${name}的MacOS设备";
 
-  static String m52(min) => "${min}分钟前";
+  static String m56(min) => "${min}分钟前";
 
-  static String m53(min) => "${min}分钟后";
+  static String m57(min) => "${min}分钟后";
 
-  static String m54(count) => "已选 ${count} 个主题";
+  static String m58(count) => "已选 ${count} 个主题";
 
-  static String m55(count, limit) => "已选 ${count} 个，最多 ${limit} 个";
+  static String m59(count, limit) => "已选 ${count} 个，最多 ${limit} 个";
 
-  static String m56(status) => "状态：${status}";
+  static String m60(status) => "状态：${status}";
 
-  static String m57(discuz) => "${discuz}目前还没有任何订阅消息";
+  static String m61(discuz) => "${discuz}目前还没有任何订阅消息";
 
-  static String m58(downloaded) => "已下载 ${downloaded} MB";
+  static String m62(downloaded) => "已下载 ${downloaded} MB";
 
-  static String m59(hour) => "${hour}小时";
+  static String m63(hour) => "${hour}小时";
 
-  static String m60(amount) => "每次预计到账 ${amount}";
+  static String m64(amount) => "每次预计到账 ${amount}";
 
-  static String m61(maximum) => "最高 ${maximum}，留空或填 0 表示免费。";
+  static String m65(maximum) => "最高 ${maximum}，留空或填 0 表示免费。";
 
-  static String m62(pictureBedName) => "此服务由${pictureBedName}提供";
+  static String m66(pictureBedName) => "此服务由${pictureBedName}提供";
 
-  static String m63(time) => "该投票于${time}过期.";
+  static String m67(time) => "该投票于${time}过期.";
 
-  static String m64(count) => "论坛允许 2 至 ${count} 个选项。";
+  static String m68(count) => "论坛允许 2 至 ${count} 个选项。";
 
-  static String m65(count) => "为选项 ${count} 选图";
+  static String m69(count) => "为选项 ${count} 选图";
 
-  static String m66(count) => "${count} 人参与";
+  static String m70(count) => "${count} 人参与";
 
-  static String m67(count) => "最多选择 ${count} 项";
+  static String m71(count) => "最多选择 ${count} 项";
 
-  static String m68(people) => "共有${people}人已投票.";
+  static String m72(people) => "共有${people}人已投票.";
 
-  static String m69(pos) => "第${pos}层";
+  static String m73(pos) => "第${pos}层";
 
-  static String m70(discuz) => "${discuz}并未启用推送服务";
+  static String m74(discuz) => "${discuz}并未启用推送服务";
 
-  static String m71(number) => "移除图片 ${number}";
+  static String m75(number) => "移除图片 ${number}";
 
-  static String m72(count) => "移除选项 ${count}";
+  static String m76(count) => "移除选项 ${count}";
 
-  static String m73(percent) => "奖励概率 ${percent}%";
+  static String m77(percent) => "奖励概率 ${percent}%";
 
-  static String m74(amount, credit) => "每次可获 ${amount} ${credit}";
+  static String m78(amount, credit) => "每次可获 ${amount} ${credit}";
 
-  static String m75(count) => "每人最多 ${count} 次";
+  static String m79(count) => "每人最多 ${count} 次";
 
-  static String m76(amount) => "回帖奖励 +${amount}";
+  static String m80(amount) => "回帖奖励 +${amount}";
 
-  static String m77(count) => "剩余 ${count} 份";
+  static String m81(count) => "剩余 ${count} 份";
 
-  static String m78(pid, ptid, author, fullTimeString, trimMessage) =>
+  static String m82(pid, ptid, author, fullTimeString, trimMessage) =>
       "[quote][size=2][url=forum.php?mod=redirect&goto=findpost&pid=${pid}&ptid=${ptid}]${author} 发表于 ${fullTimeString}[/url][/size]\n${trimMessage}[/quote]";
 
-  static String m79(name) => "举报${name}的内容";
+  static String m83(name) => "举报${name}的内容";
 
-  static String m80(discuzName) => "成功向${discuzName}发送了举报信息，请等待管理员回应。";
+  static String m84(discuzName) => "成功向${discuzName}发送了举报信息，请等待管理员回应。";
 
-  static String m81(amount) => "含手续费共扣除 ${amount}";
+  static String m85(amount) => "含手续费共扣除 ${amount}";
 
-  static String m82(time) => "距离结束 ${time}";
+  static String m86(time) => "距离结束 ${time}";
 
-  static String m83(count) => "每人最多回帖 ${count} 次";
+  static String m87(count) => "每人最多回帖 ${count} 次";
 
-  static String m84(time) => "距离开始 ${time}";
+  static String m88(time) => "距离开始 ${time}";
 
-  static String m85(floor) => "到第 ${floor} 楼结束";
+  static String m89(floor) => "到第 ${floor} 楼结束";
 
-  static String m86(period) => "${period}以前";
+  static String m90(period) => "${period}以前";
 
-  static String m87(count) => "已加载 ${count} 条";
+  static String m91(count) => "已加载 ${count} 条";
 
-  static String m88(period) => "最近 ${period}";
+  static String m92(period) => "最近 ${period}";
 
-  static String m89(username, discuzName) =>
+  static String m93(username, discuzName) =>
       "用户 ${username} 已成功登录到 ${discuzName}。";
 
-  static String m90(discuzName) => "登录至 ${discuzName}";
+  static String m94(discuzName) => "登录至 ${discuzName}";
 
-  static String m91(index) => "表情 ${index}";
+  static String m95(index) => "表情 ${index}";
 
-  static String m92(name) => "关联游戏：${name}";
+  static String m96(name) => "关联游戏：${name}";
 
-  static String m93(checked, allowed) => "投票 (${checked} / ${allowed})";
+  static String m97(checked, allowed) => "投票 (${checked} / ${allowed})";
 
-  static String m94(title) => "成功删除历史记录 ${title}.";
+  static String m98(title) => "成功删除历史记录 ${title}.";
 
-  static String m95(filename) => "成功下载文件： ${filename}。";
+  static String m99(filename) => "成功下载文件： ${filename}。";
 
-  static String m96(num) => "已同步所有${num}个收藏的帖子";
+  static String m100(num) => "已同步所有${num}个收藏的帖子";
 
-  static String m97(num) => "阅读权限 ${num}";
+  static String m101(num) => "阅读权限 ${num}";
 
-  static String m98(reply) => "${reply}回复";
+  static String m102(reply) => "${reply}回复";
 
-  static String m99(view) => "${view}浏览";
+  static String m103(view) => "${view}浏览";
 
-  static String m100(username) => "用户 ${username} 已失效";
+  static String m104(username) => "用户 ${username} 已失效";
 
-  static String m101(uid) => "用户编号： ${uid}";
+  static String m105(uid) => "用户编号： ${uid}";
 
-  static String m102(user) => "查看${user}详情";
+  static String m106(user) => "查看${user}详情";
 
-  static String m103(version) => "欢迎使用版本 ${version}";
+  static String m107(version) => "欢迎使用版本 ${version}";
 
-  static String m104(name) => "${name}的Windows电脑";
+  static String m108(name) => "${name}的Windows电脑";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -660,6 +668,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "communityFollowing": MessageLookupByLibrary.simpleMessage("我关注的人"),
     "communityFollowingFeed": MessageLookupByLibrary.simpleMessage("关注动态"),
     "communityFriendSent": MessageLookupByLibrary.simpleMessage("已发送好友申请"),
+    "communityGroupApproval": MessageLookupByLibrary.simpleMessage("加入需审核"),
+    "communityGroupClosed": MessageLookupByLibrary.simpleMessage("暂停加入"),
+    "communityGroupInfo": MessageLookupByLibrary.simpleMessage("群组权限与分类"),
+    "communityGroupInviteOnly": MessageLookupByLibrary.simpleMessage("仅限邀请加入"),
+    "communityGroupOpen": MessageLookupByLibrary.simpleMessage("自由加入"),
+    "communityGroupPrivate": MessageLookupByLibrary.simpleMessage("仅成员可浏览讨论"),
+    "communityGroupPublic": MessageLookupByLibrary.simpleMessage("所有人可浏览讨论"),
     "communityGroupRequests": MessageLookupByLibrary.simpleMessage("入群申请"),
     "communityGroupSearch": MessageLookupByLibrary.simpleMessage("搜索群组"),
     "communityGroupThreads": MessageLookupByLibrary.simpleMessage("群组讨论"),
@@ -965,11 +980,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "favoriteIconTooltip": MessageLookupByLibrary.simpleMessage("收藏板块"),
     "favoriteLatestReply": MessageLookupByLibrary.simpleMessage("最新回复"),
     "favoriteNoUpdates": MessageLookupByLibrary.simpleMessage("收藏的帖子暂无新回复"),
+    "favoriteNote": MessageLookupByLibrary.simpleMessage("收藏备注（选填）"),
     "favoriteSyncIncomplete": MessageLookupByLibrary.simpleMessage(
       "收藏列表返回不完整，请下拉重试。",
     ),
     "favoriteThread": MessageLookupByLibrary.simpleMessage("收藏的帖子"),
     "favoriteThreadTooltip": MessageLookupByLibrary.simpleMessage("收藏帖子"),
+    "favoriteWithNote": MessageLookupByLibrary.simpleMessage("收藏并添加备注"),
     "favorites": MessageLookupByLibrary.simpleMessage("收藏"),
     "feedForumsHint": MessageLookupByLibrary.simpleMessage(
       "勾选后自动保存。新出现的版块默认选中，已取消的版块保持不选。",
@@ -993,8 +1010,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "账号已切换，请返回后重新打开",
     ),
     "forumActionFailed": MessageLookupByLibrary.simpleMessage("操作未完成"),
+    "forumActionReasonRequired": MessageLookupByLibrary.simpleMessage(
+      "论坛要求填写操作原因。",
+    ),
     "forumActivitiesJoined": MessageLookupByLibrary.simpleMessage("我报名的"),
     "forumActivitiesOrganized": MessageLookupByLibrary.simpleMessage("我发起的"),
+    "forumActivityExport": MessageLookupByLibrary.simpleMessage("导出报名 CSV"),
+    "forumActivityExportInvalid": MessageLookupByLibrary.simpleMessage(
+      "论坛没有返回可导出的报名 CSV。",
+    ),
     "forumAddBlockedKeyword": MessageLookupByLibrary.simpleMessage("添加屏蔽词"),
     "forumAll": MessageLookupByLibrary.simpleMessage("全部"),
     "forumAllComments": MessageLookupByLibrary.simpleMessage("查看全部点评"),
@@ -1007,6 +1031,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumApiUnavailable": MessageLookupByLibrary.simpleMessage(
       "该论坛未提供此功能所需的移动接口。请尝试在浏览器中打开。",
+    ),
+    "forumAppendPost": MessageLookupByLibrary.simpleMessage("追加说明"),
+    "forumAppendTooLong": MessageLookupByLibrary.simpleMessage("追加说明最多 200 字。"),
+    "forumAttachmentBuyerHistory": MessageLookupByLibrary.simpleMessage(
+      "附件购买记录",
     ),
     "forumAutoLoginFailed": MessageLookupByLibrary.simpleMessage("自动登录未成功。"),
     "forumAutoLoginInProgress": MessageLookupByLibrary.simpleMessage(
@@ -1025,12 +1054,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "论坛要求验证，请手动登录完成验证。",
     ),
     "forumBalanceAfterPurchase": MessageLookupByLibrary.simpleMessage("购买后余额"),
+    "forumBlacklist": MessageLookupByLibrary.simpleMessage("论坛黑名单"),
+    "forumBlacklistDescription": MessageLookupByLibrary.simpleMessage(
+      "按论坛账号保存，与论坛网页同步。",
+    ),
+    "forumBlacklistSideEffect": m39,
+    "forumBlockMember": MessageLookupByLibrary.simpleMessage("加入论坛黑名单"),
     "forumBlockedKeywords": MessageLookupByLibrary.simpleMessage("屏蔽关键词"),
     "forumBuyAttachment": MessageLookupByLibrary.simpleMessage("购买附件"),
     "forumBuyThread": MessageLookupByLibrary.simpleMessage("购买主题"),
     "forumCaptchaIncorrect": MessageLookupByLibrary.simpleMessage(
       "验证码错误或已过期。请刷新验证码后重试。",
     ),
+    "forumCollectionReason": MessageLookupByLibrary.simpleMessage("收录理由"),
     "forumCollections": MessageLookupByLibrary.simpleMessage("淘帖专辑"),
     "forumConfirm": MessageLookupByLibrary.simpleMessage("确认"),
     "forumConfirmPurchase": MessageLookupByLibrary.simpleMessage("确认购买"),
@@ -1042,8 +1078,35 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumCreateGroupPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "当前用户组不能创建群组。",
     ),
+    "forumCreditDebitAmount": MessageLookupByLibrary.simpleMessage("扣除积分"),
+    "forumCreditDebitType": MessageLookupByLibrary.simpleMessage("扣除类型"),
+    "forumCreditExchange": MessageLookupByLibrary.simpleMessage("积分兑换"),
+    "forumCreditFee": MessageLookupByLibrary.simpleMessage("手续费"),
+    "forumCreditReceiveAmount": MessageLookupByLibrary.simpleMessage("到账积分"),
+    "forumCreditReceiveType": MessageLookupByLibrary.simpleMessage("到账类型"),
+    "forumCreditRecipient": MessageLookupByLibrary.simpleMessage("收款人"),
+    "forumCreditTransfer": MessageLookupByLibrary.simpleMessage("积分转账"),
     "forumCreditsInsufficient": MessageLookupByLibrary.simpleMessage(
       "论坛积分不足，无法完成此操作。",
+    ),
+    "forumDebateBestSpeaker": MessageLookupByLibrary.simpleMessage("最佳辩手"),
+    "forumDebateDraw": MessageLookupByLibrary.simpleMessage("平局"),
+    "forumDebateRuling": MessageLookupByLibrary.simpleMessage("提交辩论裁决"),
+    "forumDebateWinner": MessageLookupByLibrary.simpleMessage("胜方"),
+    "forumDefaultSort": MessageLookupByLibrary.simpleMessage("版块默认"),
+    "forumDeleteComment": MessageLookupByLibrary.simpleMessage("删除点评"),
+    "forumDeletePermanent": MessageLookupByLibrary.simpleMessage(
+      "此版块未开启回收站，删除后无法恢复。",
+    ),
+    "forumDeleteRecycleUnknown": MessageLookupByLibrary.simpleMessage(
+      "无法确认此版块的回收站设置。删除可能无法恢复。",
+    ),
+    "forumDeleteToRecycleBin": MessageLookupByLibrary.simpleMessage(
+      "此版块已开启回收站，版主可从回收站恢复主题。",
+    ),
+    "forumDeleteTopic": MessageLookupByLibrary.simpleMessage("删除主题"),
+    "forumDisableReplyNotices": MessageLookupByLibrary.simpleMessage(
+      "关闭论坛回复提醒",
     ),
     "forumDisplaySettingsTitle": MessageLookupByLibrary.simpleMessage("界面显示"),
     "forumDisplayTitle": MessageLookupByLibrary.simpleMessage("显示板块"),
@@ -1051,8 +1114,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumDnsFailure": MessageLookupByLibrary.simpleMessage(
       "无法解析服务器地址。请检查站点地址和网络连接。",
     ),
+    "forumDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "此论坛或版块暂不允许保存论坛草稿。",
+    ),
+    "forumEditCollection": MessageLookupByLibrary.simpleMessage("编辑淘帖专辑"),
     "forumEditProfile": MessageLookupByLibrary.simpleMessage("编辑个人资料"),
     "forumEmpty": MessageLookupByLibrary.simpleMessage("暂无内容"),
+    "forumEnableReplyNotices": MessageLookupByLibrary.simpleMessage("开启论坛回复提醒"),
     "forumFeatureDisabled": MessageLookupByLibrary.simpleMessage(
       "论坛已关闭此功能，或暂时停止访问。",
     ),
@@ -1086,11 +1154,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumFilterTimeTitle": MessageLookupByLibrary.simpleMessage("最近活跃"),
     "forumFilterTimeToday": MessageLookupByLibrary.simpleMessage("今天"),
     "forumFilterTypeIdTitle": MessageLookupByLibrary.simpleMessage("主题分类"),
+    "forumFollowCollection": MessageLookupByLibrary.simpleMessage("订阅专辑"),
     "forumFormExpired": MessageLookupByLibrary.simpleMessage(
       "论坛未接受当前会话或表单。请先刷新页面再提交。",
     ),
+    "forumGroupAddRecipient": m40,
     "forumGroupChangeIcon": MessageLookupByLibrary.simpleMessage("选择群组图标"),
+    "forumGroupFirstMessage": MessageLookupByLibrary.simpleMessage("首条消息"),
+    "forumGroupRecipientHint": MessageLookupByLibrary.simpleMessage(
+      "搜索好友或输入用户名",
+    ),
+    "forumGroupRecipients": m41,
+    "forumGroupSubject": MessageLookupByLibrary.simpleMessage("群聊标题"),
     "forumGuide": MessageLookupByLibrary.simpleMessage("论坛导读"),
+    "forumGuideSofa": MessageLookupByLibrary.simpleMessage("等待回复"),
     "forumHttpForbidden": MessageLookupByLibrary.simpleMessage(
       "服务器拒绝访问（HTTP 403）。请确认访问权限，或在浏览器中打开站点。",
     ),
@@ -1100,9 +1177,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumHttpRateLimited": MessageLookupByLibrary.simpleMessage(
       "请求过于频繁（HTTP 429）。请稍等片刻再试。",
     ),
-    "forumHttpRejected": m39,
-    "forumHttpServerError": m40,
-    "forumHttpTimeout": m41,
+    "forumHttpRejected": m42,
+    "forumHttpServerError": m43,
+    "forumHttpTimeout": m44,
     "forumHttpTooLarge": MessageLookupByLibrary.simpleMessage(
       "请求超过服务器大小限制（HTTP 413）。请尝试上传更小的文件。",
     ),
@@ -1122,6 +1199,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumMentionPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "当前用户组不能 @ 好友。",
     ),
+    "forumMergeOtherTopic": MessageLookupByLibrary.simpleMessage(
+      "要并入的主题 ID（TID）",
+    ),
+    "forumMergeReview": MessageLookupByLibrary.simpleMessage(
+      "下方主题的内容将并入当前主题，原主题入口会移除。",
+    ),
+    "forumMergeTopic": MessageLookupByLibrary.simpleMessage("合并主题"),
+    "forumMicroCommunity": MessageLookupByLibrary.simpleMessage("微社区"),
+    "forumMobileSearch": MessageLookupByLibrary.simpleMessage("使用论坛接口搜索"),
+    "forumMobileSearchCost": MessageLookupByLibrary.simpleMessage(
+      "使用接口搜索时，加载下一页可能再次消耗论坛积分。",
+    ),
     "forumModerationCenter": MessageLookupByLibrary.simpleMessage("版主工作台"),
     "forumModerationRecycleBin": MessageLookupByLibrary.simpleMessage("主题回收站"),
     "forumModerationReplies": MessageLookupByLibrary.simpleMessage("待审核回复"),
@@ -1137,15 +1226,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumMyRewards": MessageLookupByLibrary.simpleMessage("我的悬赏"),
     "forumMyThreads": MessageLookupByLibrary.simpleMessage("我的主题"),
     "forumMyTrades": MessageLookupByLibrary.simpleMessage("我的交易"),
+    "forumNewGroupMessage": MessageLookupByLibrary.simpleMessage("发起群聊私信"),
     "forumNoMore": MessageLookupByLibrary.simpleMessage("已加载全部"),
     "forumNoMutedThreads": MessageLookupByLibrary.simpleMessage("还没有静音的帖子"),
     "forumNotRecommended": MessageLookupByLibrary.simpleMessage("已踩"),
+    "forumNotifyModeration": MessageLookupByLibrary.simpleMessage("通知受影响的用户"),
     "forumPasswordRequired": MessageLookupByLibrary.simpleMessage(
       "此版块需要输入正确的版块密码。请在浏览器中打开后继续。",
     ),
     "forumPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "论坛未授予当前账号执行此操作的权限。",
     ),
+    "forumPmPrivacy": MessageLookupByLibrary.simpleMessage("私信接收设置"),
+    "forumPrivacySettings": MessageLookupByLibrary.simpleMessage("论坛隐私"),
     "forumPrivateMessagePermissionDenied": MessageLookupByLibrary.simpleMessage(
       "当前用户组不能发送私信。",
     ),
@@ -1164,12 +1257,30 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumRecommend": MessageLookupByLibrary.simpleMessage("赞"),
     "forumRecommended": MessageLookupByLibrary.simpleMessage("已赞"),
+    "forumRecycleArchive": MessageLookupByLibrary.simpleMessage("回复存档"),
+    "forumRecycleAuthor": MessageLookupByLibrary.simpleMessage("作者用户名"),
+    "forumRecycleBin": MessageLookupByLibrary.simpleMessage("版主回收站"),
+    "forumRecycleKeyword": MessageLookupByLibrary.simpleMessage("关键词"),
+    "forumRecycleReplies": MessageLookupByLibrary.simpleMessage("已删除回复"),
+    "forumRecycleRestore": MessageLookupByLibrary.simpleMessage("恢复"),
+    "forumRecycleThreads": MessageLookupByLibrary.simpleMessage("已删除主题"),
     "forumRedirectUnavailable": MessageLookupByLibrary.simpleMessage(
       "无法打开论坛设置的版块跳转地址。",
     ),
     "forumRefresh": MessageLookupByLibrary.simpleMessage("刷新"),
+    "forumRegisterViaBrowser": MessageLookupByLibrary.simpleMessage("在论坛网页注册"),
     "forumRelatedThreads": MessageLookupByLibrary.simpleMessage("相关帖子"),
+    "forumRelationshipPrivacy": MessageLookupByLibrary.simpleMessage("好友与关注权限"),
+    "forumRemoveCollectionThread": MessageLookupByLibrary.simpleMessage(
+      "从专辑移除",
+    ),
     "forumReplies": MessageLookupByLibrary.simpleMessage("回复"),
+    "forumReplyNoticesDisabled": MessageLookupByLibrary.simpleMessage(
+      "已关闭论坛回复提醒",
+    ),
+    "forumReplyNoticesEnabled": MessageLookupByLibrary.simpleMessage(
+      "已开启论坛回复提醒",
+    ),
     "forumReplyThreadsHint": MessageLookupByLibrary.simpleMessage(
       "这里显示你回复过的主题，点击进入主题查看。",
     ),
@@ -1181,6 +1292,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumRewardSolved": MessageLookupByLibrary.simpleMessage("已解决"),
     "forumRewardStatus": MessageLookupByLibrary.simpleMessage("悬赏状态"),
     "forumRewardUnsolved": MessageLookupByLibrary.simpleMessage("待解决"),
+    "forumSaveChanges": MessageLookupByLibrary.simpleMessage("保存修改"),
     "forumSearchAllBoards": MessageLookupByLibrary.simpleMessage("全部版块"),
     "forumSearchBoard": MessageLookupByLibrary.simpleMessage("搜索版块"),
     "forumSearchKeyword": MessageLookupByLibrary.simpleMessage("帖子标题关键词"),
@@ -1200,27 +1312,62 @@ class MessageLookup extends MessageLookupByLibrary {
       "论坛尚未确认变更，请先在网页核对结果。",
     ),
     "forumSignInRequired": MessageLookupByLibrary.simpleMessage("请先登录当前论坛"),
+    "forumSiteBoards": MessageLookupByLibrary.simpleMessage("版块总数"),
+    "forumSiteCharset": MessageLookupByLibrary.simpleMessage("字符编码"),
+    "forumSiteCookieCheck": MessageLookupByLibrary.simpleMessage("测试论坛 Cookie"),
+    "forumSiteCookieMissing": MessageLookupByLibrary.simpleMessage(
+      "论坛没有回传测试 Cookie。",
+    ),
+    "forumSiteCookieOk": MessageLookupByLibrary.simpleMessage(
+      "论坛已成功回传测试 Cookie。",
+    ),
+    "forumSiteInfo": MessageLookupByLibrary.simpleMessage("站点信息"),
+    "forumSiteMembers": MessageLookupByLibrary.simpleMessage("会员总数"),
+    "forumSiteMobileVersion": MessageLookupByLibrary.simpleMessage("掌上论坛插件"),
+    "forumSitePosts": MessageLookupByLibrary.simpleMessage("帖子总数"),
+    "forumSiteSoftware": MessageLookupByLibrary.simpleMessage("论坛版本"),
+    "forumSiteTopics": MessageLookupByLibrary.simpleMessage("主题总数"),
     "forumSortPosts": MessageLookupByLibrary.simpleMessage("过滤排序帖子"),
+    "forumSpacePrivacy": MessageLookupByLibrary.simpleMessage("空间可见范围"),
+    "forumSplitFloors": MessageLookupByLibrary.simpleMessage(
+      "移动哪些楼层（用逗号分隔，例如 2, 5）",
+    ),
+    "forumSplitReview": MessageLookupByLibrary.simpleMessage("以下楼层将移动到新主题。"),
+    "forumSplitSubject": MessageLookupByLibrary.simpleMessage("新主题标题"),
+    "forumSplitTopic": MessageLookupByLibrary.simpleMessage("拆分主题"),
+    "forumSubBoards": MessageLookupByLibrary.simpleMessage("子版块"),
     "forumSubmissionUnknown": MessageLookupByLibrary.simpleMessage(
       "未能确认提交结果，请先刷新查看状态再重试",
     ),
+    "forumTaskApply": MessageLookupByLibrary.simpleMessage("申请任务"),
+    "forumTaskClaim": MessageLookupByLibrary.simpleMessage("领取任务奖励"),
+    "forumTaskProgress": m45,
     "forumTasks": MessageLookupByLibrary.simpleMessage("论坛任务"),
     "forumTasksAvailable": MessageLookupByLibrary.simpleMessage("可领取"),
     "forumTasksCompleted": MessageLookupByLibrary.simpleMessage("已完成"),
+    "forumTasksFailed": MessageLookupByLibrary.simpleMessage("失败的论坛任务"),
     "forumTasksInProgress": MessageLookupByLibrary.simpleMessage("进行中"),
     "forumThreadClosed": MessageLookupByLibrary.simpleMessage("此主题已关闭，无法继续回复。"),
     "forumThreadTags": MessageLookupByLibrary.simpleMessage("帖子标签"),
     "forumThreadTagsHint": MessageLookupByLibrary.simpleMessage(
       "标签（逗号分隔，最多 5 个）",
     ),
+    "forumTopicChangeInvalid": MessageLookupByLibrary.simpleMessage(
+      "请检查要拆出的楼层或要并入的普通主题。",
+    ),
+    "forumTopicIcon": MessageLookupByLibrary.simpleMessage("设置列表图标"),
+    "forumTopicStamp": MessageLookupByLibrary.simpleMessage("主题盖章"),
     "forumTradeBought": MessageLookupByLibrary.simpleMessage("买入记录"),
     "forumTradeSold": MessageLookupByLibrary.simpleMessage("卖出记录"),
+    "forumTradeThreads": MessageLookupByLibrary.simpleMessage("商品帖"),
+    "forumUnblockMember": MessageLookupByLibrary.simpleMessage("移出论坛黑名单"),
     "forumUnexpectedError": MessageLookupByLibrary.simpleMessage(
       "操作遇到了意外错误。请重试。",
     ),
     "forumUnexpectedResponse": MessageLookupByLibrary.simpleMessage(
       "App 无法读取服务器返回的数据。请刷新后重试。",
     ),
+    "forumUnfollowCollection": MessageLookupByLibrary.simpleMessage("取消订阅专辑"),
     "forumUnmuteThread": MessageLookupByLibrary.simpleMessage("取消静音"),
     "forumWebpageRedirect": MessageLookupByLibrary.simpleMessage(
       "论坛将此请求转到了网页。请在网页中继续浏览。",
@@ -1233,13 +1380,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "friendNumber": MessageLookupByLibrary.simpleMessage("好友数"),
     "friendRequest": MessageLookupByLibrary.simpleMessage("申请好友"),
     "friendRequests": MessageLookupByLibrary.simpleMessage("好友申请"),
-    "fromAppOnlySignature": m42,
-    "fromAppSignature": m43,
-    "fromDeviceSignature": m44,
+    "fromAppOnlySignature": m46,
+    "fromAppSignature": m47,
+    "fromDeviceSignature": m48,
     "fuchsia": MessageLookupByLibrary.simpleMessage("Fuchsia"),
     "gameComingSoon": MessageLookupByLibrary.simpleMessage("即将发售"),
     "gameFreeOfCharge": MessageLookupByLibrary.simpleMessage("免费"),
-    "gameLanguageNotSupported": m45,
+    "gameLanguageNotSupported": m49,
     "goToPushSetting": MessageLookupByLibrary.simpleMessage("开启推送"),
     "googleAdSubTitle": MessageLookupByLibrary.simpleMessage("由Google提供的广告"),
     "googleAdTitle": MessageLookupByLibrary.simpleMessage("广告"),
@@ -1261,7 +1408,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "groupChatAddMember": MessageLookupByLibrary.simpleMessage("添加成员"),
     "groupChatMembers": MessageLookupByLibrary.simpleMessage("群成员"),
     "groupChatRemoveMember": MessageLookupByLibrary.simpleMessage("移除成员"),
-    "groupInfoDescription": m46,
+    "groupInfoDescription": m50,
     "groupPrivateMessage": MessageLookupByLibrary.simpleMessage("群聊私信"),
     "groupPrivateMessageUnavailable": MessageLookupByLibrary.simpleMessage(
       "论坛未能确认群聊访问权限或成员变更。",
@@ -1277,8 +1424,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotForums": MessageLookupByLibrary.simpleMessage("热门版块"),
     "hotThread": MessageLookupByLibrary.simpleMessage("最新热门"),
     "hour": MessageLookupByLibrary.simpleMessage("时"),
-    "hourAgo": m47,
-    "hourLater": m48,
+    "hourAgo": m51,
+    "hourLater": m52,
     "httpBrowseWarn": MessageLookupByLibrary.simpleMessage("不安全的HTTP协议"),
     "iframeUrlNull": MessageLookupByLibrary.simpleMessage("无法解析嵌入视图的来源。"),
     "illegalContent": MessageLookupByLibrary.simpleMessage("违法内容"),
@@ -1332,8 +1479,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "lastVisitTime": MessageLookupByLibrary.simpleMessage("上次访问时间"),
     "lawInformation": MessageLookupByLibrary.simpleMessage("法律信息"),
     "legalInformation": MessageLookupByLibrary.simpleMessage("法律信息"),
-    "linkUnableToOpen": m49,
-    "linuxDeviceName": m50,
+    "linkUnableToOpen": m53,
+    "linuxDeviceName": m54,
     "liquidGlassStyle": MessageLookupByLibrary.simpleMessage("液态玻璃"),
     "liquidGlassStyleDescription": MessageLookupByLibrary.simpleMessage(
       "使用 iOS / iPadOS 26 及以上系统的原生玻璃控件。",
@@ -1367,7 +1514,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "loginByWebTitle": MessageLookupByLibrary.simpleMessage("使用网页登录提醒"),
     "loginSubtitle": MessageLookupByLibrary.simpleMessage("添加一个新的用户"),
     "loginTitle": MessageLookupByLibrary.simpleMessage("登录"),
-    "macOSDeviceName": m51,
+    "macOSDeviceName": m55,
     "manageAccount": MessageLookupByLibrary.simpleMessage("管理账号"),
     "manageAccountTitle": MessageLookupByLibrary.simpleMessage("管理账号"),
     "manageConversation": MessageLookupByLibrary.simpleMessage("在论坛管理会话"),
@@ -1378,6 +1525,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "manualControlDescribe": MessageLookupByLibrary.simpleMessage(
       "控制刷新和加载的完成时机",
     ),
+    "markAllNoticesRead": MessageLookupByLibrary.simpleMessage("将论坛通知全部标为已读"),
     "markPrivateMessagesRead": MessageLookupByLibrary.simpleMessage("全部标为已读"),
     "materialBrightnessSwitchDisabledText":
         MessageLookupByLibrary.simpleMessage("在质感设计的界面下，应用界面将跟随系统深浅设置 。"),
@@ -1394,8 +1542,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "将分类切换移到首页标题中，点击标题选择分类。默认关闭。",
     ),
     "minute": MessageLookupByLibrary.simpleMessage("分"),
-    "minuteAgo": m52,
-    "minuteLater": m53,
+    "minuteAgo": m56,
+    "minuteLater": m57,
     "mobileTemplateNotFound": MessageLookupByLibrary.simpleMessage(
       "此界面更适合使用网页访问",
     ),
@@ -1416,8 +1564,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "modMove": MessageLookupByLibrary.simpleMessage("移动主题"),
     "modNoExpiration": MessageLookupByLibrary.simpleMessage("长期有效"),
     "modOpen": MessageLookupByLibrary.simpleMessage("开放主题"),
-    "modSelected": m54,
-    "modSelectionLimit": m55,
+    "modSelected": m58,
+    "modSelectionLimit": m59,
     "modStick": MessageLookupByLibrary.simpleMessage("置顶（本版）"),
     "modUndigest": MessageLookupByLibrary.simpleMessage("取消精华"),
     "modUnhighlight": MessageLookupByLibrary.simpleMessage("取消高亮"),
@@ -1440,12 +1588,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "myContentPublished": MessageLookupByLibrary.simpleMessage("已发布"),
     "myContentServerDrafts": MessageLookupByLibrary.simpleMessage("论坛草稿"),
     "myContentStatus": MessageLookupByLibrary.simpleMessage("主题状态"),
-    "myContentStatusValue": m56,
+    "myContentStatusValue": m60,
     "myContentTitle": MessageLookupByLibrary.simpleMessage("我的内容"),
     "myContentUnavailable": MessageLookupByLibrary.simpleMessage(
       "这个论坛暂未开放“我的内容”接口。",
     ),
     "myForumCollections": MessageLookupByLibrary.simpleMessage("我的专辑"),
+    "myThreadFilters": MessageLookupByLibrary.simpleMessage("版块与标题"),
     "navigateToWebPage": MessageLookupByLibrary.simpleMessage("在网页中继续"),
     "neteaseOpenSong": MessageLookupByLibrary.simpleMessage("在网易云音乐中打开"),
     "neteaseUnavailable": MessageLookupByLibrary.simpleMessage(
@@ -1473,7 +1622,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "noSearchPresets": MessageLookupByLibrary.simpleMessage("还没有搜索预设"),
     "noSignature": MessageLookupByLibrary.simpleMessage("不使用签名"),
     "noSmileyFoundInDB": MessageLookupByLibrary.simpleMessage("要不使用一个表情包？"),
-    "noSubscribeChannelProvided": m57,
+    "noSubscribeChannelProvided": m61,
     "noticeActivities": MessageLookupByLibrary.simpleMessage("活动"),
     "noticeMentions": MessageLookupByLibrary.simpleMessage("@ 提及"),
     "noticeRatings": MessageLookupByLibrary.simpleMessage("评分"),
@@ -1514,7 +1663,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "模型下载失败，请检查网络和可用存储空间后重试。",
     ),
     "onDeviceAiDownloadModel": MessageLookupByLibrary.simpleMessage("下载模型"),
-    "onDeviceAiDownloadProgress": m58,
+    "onDeviceAiDownloadProgress": m62,
     "onDeviceAiDownloadingModel": MessageLookupByLibrary.simpleMessage(
       "正在下载模型…",
     ),
@@ -1580,7 +1729,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("系统智能服务仍在准备或暂时繁忙，请保持设备联网并稍后重试。"),
     "onDeviceAiTemporarilyUnavailableTitle":
         MessageLookupByLibrary.simpleMessage("暂时不可用"),
-    "onlineHours": m59,
+    "onlineHours": m63,
     "onlineHoursTitle": MessageLookupByLibrary.simpleMessage("在线时间"),
     "onlyUnreadMessages": MessageLookupByLibrary.simpleMessage("仅看未读"),
     "onlyViewAuthor": MessageLookupByLibrary.simpleMessage("只看作者 / 查看全部"),
@@ -1604,16 +1753,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "链接使用的域名与此论坛不一致，其很有可能不是论坛所有的。谨防钓鱼、木马和诈骗。",
     ),
     "outerlinkOpenTitle": MessageLookupByLibrary.simpleMessage("你正要打开外链"),
+    "ownerReplyNoticesOff": MessageLookupByLibrary.simpleMessage(
+      "这个主题未开启回帖提醒。开启后，别人直接回帖时论坛也会通知你。",
+    ),
     "paidPostClear": MessageLookupByLibrary.simpleMessage("清除付费设置"),
     "paidPostFilePrice": MessageLookupByLibrary.simpleMessage("附件售价"),
-    "paidPostIncome": m60,
+    "paidPostIncome": m64,
     "paidPostInvalid": MessageLookupByLibrary.simpleMessage(
       "请填写上限以内的整数，并确保付费主题扣除手续费后仍有收入。",
     ),
     "paidPostNeedsOrdinaryThread": MessageLookupByLibrary.simpleMessage(
       "请改回普通主题，或在发帖设置中清除售价。",
     ),
-    "paidPostRange": m61,
+    "paidPostRange": m65,
     "paidPostRulesChanged": MessageLookupByLibrary.simpleMessage(
       "论坛的售价规则有变化，请重新确认付费设置。",
     ),
@@ -1649,7 +1801,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pictureBedTermsSubtitle": MessageLookupByLibrary.simpleMessage(
       "请注意，此服务并非由我们提供。根据我们的服务条款，使用我们的服务并不代表您获得了第三方服务的授权，并且我们并不对第三方服务做出任何承诺或者担保。在使用第三方服务前，您需要同意他们的服务条款以及隐私政策。",
     ),
-    "pictureBedTermsTitle": m62,
+    "pictureBedTermsTitle": m66,
     "pictureBedTestAndSave": MessageLookupByLibrary.simpleMessage("测试并保存"),
     "pictureBedTestFailed": MessageLookupByLibrary.simpleMessage(
       "图床 API 测试失败。",
@@ -1666,7 +1818,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "policy": MessageLookupByLibrary.simpleMessage("条款"),
     "pollChoicesHint": MessageLookupByLibrary.simpleMessage("最多可选几项（1 为单选）"),
     "pollDaysHint": MessageLookupByLibrary.simpleMessage("有效天数（0 为不设截止时间）"),
-    "pollExpireAt": m63,
+    "pollExpireAt": m67,
     "pollFinished": MessageLookupByLibrary.simpleMessage("投票已结束"),
     "pollHideResults": MessageLookupByLibrary.simpleMessage("投票后显示结果"),
     "pollInvalid": MessageLookupByLibrary.simpleMessage(
@@ -1675,18 +1827,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "pollNotAllowed": MessageLookupByLibrary.simpleMessage(
       "目前您无法参与投票。(显示的投中的选项与真实结果不符合)",
     ),
-    "pollOptionLimit": m64,
-    "pollOptionPicture": m65,
+    "pollOptionLimit": m68,
+    "pollOptionPicture": m69,
     "pollOptionsHint": MessageLookupByLibrary.simpleMessage(
       "每行一个选项，2～20 项，每项最多 80 字。",
     ),
     "pollOwnVoteOption": MessageLookupByLibrary.simpleMessage("我投了这一项"),
-    "pollParticipantCount": m66,
+    "pollParticipantCount": m70,
     "pollPictureRejected": MessageLookupByLibrary.simpleMessage(
       "投票图片丢失，或不符合论坛的大小、格式要求。",
     ),
     "pollResultsHidden": MessageLookupByLibrary.simpleMessage("论坛暂未公开投票结果"),
-    "pollSelectUpTo": m67,
+    "pollSelectUpTo": m71,
     "pollSubmit": MessageLookupByLibrary.simpleMessage("提交投票"),
     "pollTitle": MessageLookupByLibrary.simpleMessage("投票"),
     "pollUnavailable": MessageLookupByLibrary.simpleMessage(
@@ -1697,7 +1849,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pollVoted": MessageLookupByLibrary.simpleMessage("投票已提交"),
     "pollVoterList": MessageLookupByLibrary.simpleMessage("查看投票参与人"),
-    "pollVoterNumber": m68,
+    "pollVoterNumber": m72,
     "pollVotersUnavailable": MessageLookupByLibrary.simpleMessage(
       "论坛暂未提供该选项的参与人名单。",
     ),
@@ -1734,7 +1886,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "postPermissionUnknown": MessageLookupByLibrary.simpleMessage(
       "暂时无法确认发帖权限，请重试",
     ),
-    "postPosition": m69,
+    "postPosition": m73,
     "postRate": MessageLookupByLibrary.simpleMessage("评分"),
     "postRatingChanged": MessageLookupByLibrary.simpleMessage(
       "评分额度或规则已变化，请核对后重新确认。",
@@ -1752,6 +1904,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "暂无可显示的评分记录，或论坛返回的格式暂不支持。可点右上角在网页查看。",
     ),
     "postReadPermission": MessageLookupByLibrary.simpleMessage("最低阅读权限"),
+    "postRemoveRatings": MessageLookupByLibrary.simpleMessage("撤销评分"),
+    "postRemoveRatingsDetail": MessageLookupByLibrary.simpleMessage(
+      "论坛会按所选评分回退积分。",
+    ),
+    "postRemoveRatingsNotify": MessageLookupByLibrary.simpleMessage("通知帖子作者"),
     "postReturnThread": MessageLookupByLibrary.simpleMessage("返回完整主题"),
     "postRevisedLabel": MessageLookupByLibrary.simpleMessage("审核后编辑"),
     "postSchedule": MessageLookupByLibrary.simpleMessage("定时发布"),
@@ -1838,7 +1995,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pushLocale": MessageLookupByLibrary.simpleMessage("语言偏好"),
     "pushNotification": MessageLookupByLibrary.simpleMessage("通知推送服务"),
     "pushNotificationDescription": MessageLookupByLibrary.simpleMessage(
-      "推送通知服务仅当对应的Discuz站点启用了dhpush插件并且通过验证后才能开启。",
+      "允许手机显示通知。普通论坛可开启本机检查，不需要推送插件。",
     ),
     "pushNotificationEnable": MessageLookupByLibrary.simpleMessage("开启推送通知服务"),
     "pushNotificationOff": MessageLookupByLibrary.simpleMessage("已禁用"),
@@ -1846,7 +2003,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pushNotificationPermissionNotAuthorized":
         MessageLookupByLibrary.simpleMessage("未获得通知授权，请检查您是否允许授予应用通知权限。"),
     "pushNotificationSubmittedContent": MessageLookupByLibrary.simpleMessage(
-      "推送服务依赖Firebase以及APNs，需要您的设备型号、操作系统类别以及偏好渠道等信息。您需要同意我们的推送服务使用条款和隐私政策后使用本服务。",
+      "允许手机显示通知后，可为各论坛账号开启本机检查。只有选择注册实时推送时，才会向对应论坛提交设备信息。",
     ),
     "pushPackageId": MessageLookupByLibrary.simpleMessage("应用包名"),
     "pushPrivacyPolicy": MessageLookupByLibrary.simpleMessage("推送服务隐私政策"),
@@ -1866,7 +2023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pushServiceOnDescription": MessageLookupByLibrary.simpleMessage(
       "您现在就可以接收来自已授权论坛的推送啦~",
     ),
-    "pushServiceSiteNotSupport": m70,
+    "pushServiceSiteNotSupport": m74,
     "pushTermsOfService": MessageLookupByLibrary.simpleMessage("推送服务条款"),
     "pushThreadTitle": MessageLookupByLibrary.simpleMessage("发帖"),
     "pushThreadTitleHint": MessageLookupByLibrary.simpleMessage("帖子标题"),
@@ -1899,18 +2056,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "将登陆凭证在此设备中存储。",
     ),
     "removeComposerAttachment": MessageLookupByLibrary.simpleMessage("移除附件"),
-    "removeComposerImage": m71,
+    "removeComposerImage": m75,
     "removeLocalRecord": MessageLookupByLibrary.simpleMessage("移除"),
     "removePoll": MessageLookupByLibrary.simpleMessage("移除投票"),
-    "removePollOption": m72,
+    "removePollOption": m76,
     "removeReplyReward": MessageLookupByLibrary.simpleMessage("移除回帖奖励"),
     "removeRushSettings": MessageLookupByLibrary.simpleMessage("移除抢楼设置"),
     "removeSpecialPost": MessageLookupByLibrary.simpleMessage("改为普通主题"),
-    "replyCreditChance": m73,
-    "replyCreditEach": m74,
-    "replyCreditPerMember": m75,
-    "replyCreditReceived": m76,
-    "replyCreditRemaining": m77,
+    "replyCreditChance": m77,
+    "replyCreditEach": m78,
+    "replyCreditPerMember": m79,
+    "replyCreditReceived": m80,
+    "replyCreditRemaining": m81,
     "replyCreditTitle": MessageLookupByLibrary.simpleMessage("回帖奖励"),
     "replyDraftRestoreFailed": MessageLookupByLibrary.simpleMessage(
       "暂时无法恢复回复草稿。",
@@ -1919,15 +2076,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "replyDraftUploadMissing": MessageLookupByLibrary.simpleMessage(
       "有草稿附件无法读取，请移除或重新选取文件。",
     ),
+    "replyMonitorFailure": MessageLookupByLibrary.simpleMessage(
+      "后台检查设置失败，请检查系统的后台刷新权限。",
+    ),
+    "replyMonitorHelp": MessageLookupByLibrary.simpleMessage(
+      "定期检查此账号，不会标为已读。后台提醒可能延迟。旧主题需开启论坛回复提醒。",
+    ),
+    "replyMonitorTitle": MessageLookupByLibrary.simpleMessage("本机检查回复与互动"),
     "replyPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "当前账号没有回复此主题的权限",
     ),
     "replyPost": MessageLookupByLibrary.simpleMessage("回复"),
-    "replyPostTrimMessage": m78,
+    "replyPostTrimMessage": m82,
+    "replyRemoteHelp": MessageLookupByLibrary.simpleMessage(
+      "仅支持已配置 dhpush 的论坛。注册时会向当前论坛发送设备令牌、设备型号和应用标识。",
+    ),
+    "replyRemoteTitle": MessageLookupByLibrary.simpleMessage("注册论坛实时推送"),
     "replyRewardUnavailable": MessageLookupByLibrary.simpleMessage(
       "当前账号或版块不支持设置回帖奖励。",
     ),
-    "reportContentTitle": m79,
+    "reportContentTitle": m83,
     "reportDiscuzApiInformationToAnalytics":
         MessageLookupByLibrary.simpleMessage("向我们报告论坛API可用性"),
     "reportDiscuzApiInformationToAnalyticsDescription":
@@ -1948,7 +2116,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "reportOtherReasonHint": MessageLookupByLibrary.simpleMessage("提供举报原因"),
     "reportPrivateMessage": MessageLookupByLibrary.simpleMessage("举报私信"),
-    "reportSuccessfully": m80,
+    "reportSuccessfully": m84,
     "reportThreadTooltip": MessageLookupByLibrary.simpleMessage("举报不当内容"),
     "residentPlace": MessageLookupByLibrary.simpleMessage("居住地"),
     "responseStatusError404": MessageLookupByLibrary.simpleMessage(
@@ -1962,7 +2130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "rewardFee": MessageLookupByLibrary.simpleMessage("手续费"),
     "rewardPerReply": MessageLookupByLibrary.simpleMessage("每份奖励"),
     "rewardPortions": MessageLookupByLibrary.simpleMessage("奖励份数"),
-    "rewardTotal": m81,
+    "rewardTotal": m85,
     "rushFloorsHint": MessageLookupByLibrary.simpleMessage(
       "用逗号分隔楼层，* 可匹配任意数字或留空，例如 8,88,*88。",
     ),
@@ -1970,13 +2138,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "时间按论坛时区填写；不限制的项目可留空。",
     ),
     "rushNoWinners": MessageLookupByLibrary.simpleMessage("暂无中奖楼层"),
-    "rushReplyEndsIn": m82,
+    "rushReplyEndsIn": m86,
     "rushReplyLimitInput": MessageLookupByLibrary.simpleMessage("每人回帖次数"),
     "rushReplyMinimum": MessageLookupByLibrary.simpleMessage("积分门槛"),
-    "rushReplyPerMember": m83,
+    "rushReplyPerMember": m87,
     "rushReplyRewardFloors": MessageLookupByLibrary.simpleMessage("中奖楼层"),
-    "rushReplyStartsIn": m84,
-    "rushReplyStopFloor": m85,
+    "rushReplyStartsIn": m88,
+    "rushReplyStopFloor": m89,
     "rushReplyTitle": MessageLookupByLibrary.simpleMessage("抢楼"),
     "rushReplyWinningFloor": MessageLookupByLibrary.simpleMessage("中奖楼层"),
     "rushSettingsInvalid": MessageLookupByLibrary.simpleMessage(
@@ -1993,8 +2161,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "成功保存图片至此设备中.",
     ),
     "saveLocalRecord": MessageLookupByLibrary.simpleMessage("保存"),
+    "saveNewForumDraft": MessageLookupByLibrary.simpleMessage("保存到论坛草稿"),
     "savePictureToDevice": MessageLookupByLibrary.simpleMessage("保存图片至此设备"),
     "saveSearchPreset": MessageLookupByLibrary.simpleMessage("将当前条件存为预设"),
+    "savedNewForumDraft": MessageLookupByLibrary.simpleMessage("已保存到论坛草稿"),
     "savedPasswordsUnavailable": MessageLookupByLibrary.simpleMessage(
       "暂时无法读取已保存的密码，原数据已保留。你可以手动输入账号和密码登录。",
     ),
@@ -2005,19 +2175,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchAscending": MessageLookupByLibrary.simpleMessage("升序排列"),
     "searchAuthor": MessageLookupByLibrary.simpleMessage("作者用户名"),
     "searchAuthorHint": MessageLookupByLibrary.simpleMessage("不限作者，可填写用户名"),
-    "searchBeforePeriod": m86,
+    "searchBeforePeriod": m90,
     "searchConditionsChanged": MessageLookupByLibrary.simpleMessage(
       "条件已修改，点击“搜索”更新结果。",
     ),
     "searchDirection": MessageLookupByLibrary.simpleMessage("排列顺序"),
     "searchFewestFirst": MessageLookupByLibrary.simpleMessage("从少到多"),
     "searchFiltersSort": MessageLookupByLibrary.simpleMessage("筛选与排序"),
+    "searchFriend": MessageLookupByLibrary.simpleMessage("搜索好友"),
     "searchFullText": MessageLookupByLibrary.simpleMessage("搜索正文"),
     "searchHistory": MessageLookupByLibrary.simpleMessage("搜索历史"),
     "searchKeyword": MessageLookupByLibrary.simpleMessage("关键词"),
     "searchKeywordHint": MessageLookupByLibrary.simpleMessage("输入要查找的关键词"),
     "searchLastPost": MessageLookupByLibrary.simpleMessage("最后回复"),
-    "searchLoadedResults": m87,
+    "searchLoadedResults": m91,
     "searchMatchIn": MessageLookupByLibrary.simpleMessage("匹配内容"),
     "searchMostFirst": MessageLookupByLibrary.simpleMessage("从多到少"),
     "searchNarrowResults": MessageLookupByLibrary.simpleMessage("缩小结果范围"),
@@ -2030,7 +2201,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchOrder": MessageLookupByLibrary.simpleMessage("排序方式"),
     "searchPresetName": MessageLookupByLibrary.simpleMessage("预设名称"),
     "searchPresets": MessageLookupByLibrary.simpleMessage("搜索预设"),
-    "searchRecentPeriod": m88,
+    "searchRecentPeriod": m92,
     "searchResults": MessageLookupByLibrary.simpleMessage("搜索结果"),
     "searchScope": MessageLookupByLibrary.simpleMessage("搜索范围"),
     "searchStartHint": MessageLookupByLibrary.simpleMessage(
@@ -2074,8 +2245,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "showForumName": MessageLookupByLibrary.simpleMessage("在导航栏显示论坛名称"),
     "showKeyboardTooltip": MessageLookupByLibrary.simpleMessage("切换到键盘"),
     "showThreadStats": MessageLookupByLibrary.simpleMessage("显示帖子浏览和回复数"),
-    "signInSuccessTitle": m89,
-    "signInTitle": m90,
+    "signInSuccessTitle": m93,
+    "signInTitle": m94,
     "signInViaBrowser": MessageLookupByLibrary.simpleMessage("使用网页登录"),
     "signUp": MessageLookupByLibrary.simpleMessage("注册"),
     "signatureAppAndDevice": MessageLookupByLibrary.simpleMessage("应用名称和设备型号"),
@@ -2094,7 +2265,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "该论坛未开启推送插件。",
     ),
     "sitePage": MessageLookupByLibrary.simpleMessage("主页"),
-    "smileyLabel": m91,
+    "smileyLabel": m95,
     "sortThreadInAscendOrder": MessageLookupByLibrary.simpleMessage("从旧到新排列"),
     "sortThreadInDescendOrder": MessageLookupByLibrary.simpleMessage("从新到旧排列"),
     "spam": MessageLookupByLibrary.simpleMessage("恶意灌水"),
@@ -2111,7 +2282,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialReward": MessageLookupByLibrary.simpleMessage("悬赏"),
     "specialRewardAmount": MessageLookupByLibrary.simpleMessage("悬赏金额"),
     "steamComingSoon": MessageLookupByLibrary.simpleMessage("即将推出"),
-    "steamParentApp": m92,
+    "steamParentApp": m96,
     "steamPriceUnavailable": MessageLookupByLibrary.simpleMessage(
       "价格请查看 Steam 商店",
     ),
@@ -2125,16 +2296,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "stickReply": MessageLookupByLibrary.simpleMessage("置顶这条回复"),
     "stickyThread": MessageLookupByLibrary.simpleMessage("置顶帖"),
     "style": MessageLookupByLibrary.simpleMessage("样式"),
-    "submitPoll": m93,
+    "submitPoll": m97,
     "subscribe": MessageLookupByLibrary.simpleMessage("订阅"),
     "subscribeChannel": MessageLookupByLibrary.simpleMessage("订阅推送"),
     "subscribeChannelForMore": MessageLookupByLibrary.simpleMessage(
       "订阅此论坛频道获得实时的最新消息",
     ),
     "subscriptionSuccess": MessageLookupByLibrary.simpleMessage("成功同步至推送服务器"),
-    "successfullyDeleteViewHistoryContent": m94,
-    "successfullyDownloadFiles": m95,
-    "syncSuccessfullyWithServer": m96,
+    "successfullyDeleteViewHistoryContent": m98,
+    "successfullyDownloadFiles": m99,
+    "syncSuccessfullyWithServer": m100,
     "systemStyleAndroidDescription": MessageLookupByLibrary.simpleMessage(
       "跟随系统，使用质感设计。",
     ),
@@ -2165,15 +2336,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "threadLoadMoreAttachments": MessageLookupByLibrary.simpleMessage("加载更多附件"),
     "threadModerationHistory": MessageLookupByLibrary.simpleMessage("主题管理记录"),
     "threadNoAttachments": MessageLookupByLibrary.simpleMessage("这个帖子没有可查看的附件"),
-    "threadReadAccess": m97,
-    "threadReply": m98,
+    "threadReadAccess": m101,
+    "threadReply": m102,
     "threadTagsInvalid": MessageLookupByLibrary.simpleMessage(
       "标签最多 5 个，每个需符合论坛的长度和字符要求。",
     ),
     "threadTagsUnavailable": MessageLookupByLibrary.simpleMessage(
       "论坛暂未提供这篇帖子的标签。",
     ),
-    "threadView": m99,
+    "threadView": m103,
     "tradeExpired": MessageLookupByLibrary.simpleMessage("已过期"),
     "tradeExpires": MessageLookupByLibrary.simpleMessage("有效期"),
     "tradeItems": MessageLookupByLibrary.simpleMessage("商品"),
@@ -2299,8 +2470,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "userExpiredSubtitle": MessageLookupByLibrary.simpleMessage(
       "当前用户授权已过期，你需要重新登录以重新激活此用户。",
     ),
-    "userExpiredTitle": m100,
-    "userIdTitle": m101,
+    "userExpiredTitle": m104,
+    "userIdTitle": m105,
     "userPost": MessageLookupByLibrary.simpleMessage("回复"),
     "userProfile": MessageLookupByLibrary.simpleMessage("用户中心"),
     "userProfileTitle": MessageLookupByLibrary.simpleMessage("用户信息"),
@@ -2317,7 +2488,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "viewThreadTwoPaneText": MessageLookupByLibrary.simpleMessage(
       "点击左侧的帖子以查看内容。",
     ),
-    "viewUserInfo": m102,
+    "viewUserInfo": m106,
     "voiceAttach": MessageLookupByLibrary.simpleMessage("添加语音"),
     "voiceHoldToTalk": MessageLookupByLibrary.simpleMessage("按住说话"),
     "voiceMessage": MessageLookupByLibrary.simpleMessage("语音消息"),
@@ -2343,26 +2514,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "websiteNotLogined": MessageLookupByLibrary.simpleMessage(
       "在网页中没有完成登录，请登陆后点击右上方登录按钮完成录入。",
     ),
-    "welcomeBoardDetail": MessageLookupByLibrary.simpleMessage(
-      "按回复数或推荐数排序，也可以只看推荐帖。",
+    "welcomePrivacyDetail": MessageLookupByLibrary.simpleMessage(
+      "在支持的论坛中管理个人资料的可见范围。",
     ),
-    "welcomeGroupMessageDetail": MessageLookupByLibrary.simpleMessage(
-      "在私信里打开群聊、收发消息和查看成员。",
+    "welcomePushDetail": MessageLookupByLibrary.simpleMessage(
+      "在设置中为当前账号开启本机检查。普通论坛也能收到系统通知，后台可能延迟。",
     ),
-    "welcomeLoginDetail": MessageLookupByLibrary.simpleMessage(
-      "在 App 内回答论坛的安全问答。登录失效时，可使用已保存的密码尝试恢复会话。",
-    ),
-    "welcomeModerationDetail": MessageLookupByLibrary.simpleMessage(
-      "版主可设置置顶和精华等级、高亮颜色和有效期，也可提升、下沉和推荐主题。",
+    "welcomeReplyDetail": MessageLookupByLibrary.simpleMessage(
+      "新主题默认接收回帖提醒。点选楼层回复时，会向论坛请求通知该层作者。",
     ),
     "welcomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "谈坛是支持Discuz X论坛的第三方客户端，欢迎使用我们的服务。",
     ),
+    "welcomeTaskDetail": MessageLookupByLibrary.simpleMessage(
+      "查看任务进度，申请新任务并领取奖励。",
+    ),
     "welcomeTitle": MessageLookupByLibrary.simpleMessage("你好"),
-    "welcomeVersionTitle": m103,
+    "welcomeVersionTitle": m107,
     "welcomeWhatsNew": MessageLookupByLibrary.simpleMessage("本版新功能"),
     "wheelColorPickerType": MessageLookupByLibrary.simpleMessage("轮抽选色"),
-    "windowsDeviceName": m104,
+    "windowsDeviceName": m108,
     "workProcedure": MessageLookupByLibrary.simpleMessage("推送服务是如何工作的？"),
     "writeStorageDenied": MessageLookupByLibrary.simpleMessage("无法获得写入权限。"),
   };

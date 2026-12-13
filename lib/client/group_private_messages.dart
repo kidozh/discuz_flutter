@@ -8,6 +8,39 @@ typedef GroupPmRoster = ({
   bool canAdd,
 });
 
+Future<ForumReply> startGroupPrivateMessage(
+  DiscuzWebClient web,
+  int uid, {
+  required Iterable<String> recipients,
+  required String subject,
+  required String message,
+  required void Function() requireCurrent,
+}) async {
+  final names = {
+    for (final name in recipients.map((name) => name.trim()))
+      name.toLowerCase(): name,
+  };
+  if (names.length < 2 ||
+      names.containsKey('') ||
+      subject.trim().isEmpty ||
+      message.trim().isEmpty) {
+    throw const ForumApiException('forum_form_changed', '');
+  }
+  final hash = await web.accountHash(uid);
+  requireCurrent();
+  return web.api.request(
+    'sendpm',
+    {'pmsubmit': 'yes', 'daterange': 0},
+    body: {
+      'formhash': hash,
+      'type': '1',
+      'users[]': names.values.toList(),
+      'subject': subject.trim(),
+      'message': message.trim(),
+    },
+  );
+}
+
 class GroupPrivateMessages {
   GroupPrivateMessages(ForumInteractionClient api, this.groupId, this.uid)
     : web = DiscuzWebClient(api);

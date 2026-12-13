@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../JsonResult/ViewThreadResult.dart';
+import '../client/ForumInteractionClient.dart' show threadApiVersion;
 import '../entity/Post.dart';
 
 /// Resolve through Discuz: position/15 is wrong for deleted and trade posts.
@@ -52,7 +53,7 @@ class PostLocator {
           .resolve('api/mobile/index.php')
           .replace(
             queryParameters: {
-              'version': '4',
+              'version': '$threadApiVersion',
               'module': 'viewthread',
               'tid': '$tid',
               'page': '$destination',

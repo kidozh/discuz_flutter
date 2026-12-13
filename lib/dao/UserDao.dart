@@ -1,3 +1,4 @@
+import '../utility/reply_monitor.dart';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/entity/User.dart';
 import 'package:hive_ce/hive.dart';
@@ -37,6 +38,7 @@ class UserDao{
   }
 
   Future<void> deleteUser(User user) async{
+    await ReplyMonitor.remove(user.discuz.baseURL, user.uid);
     return userBox.delete(user.key);
   }
 

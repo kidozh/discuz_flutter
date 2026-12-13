@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/provider/DiscuzAndUserNotifier.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class DiscuzDialogItem extends StatelessWidget {

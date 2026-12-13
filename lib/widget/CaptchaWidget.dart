@@ -6,15 +6,15 @@ import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/entity/User.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:html/parser.dart' show parseFragment;
 
 class CaptchaWidget extends StatelessWidget {
-  Discuz _discuz;
-  User? _user;
-  String captchaType;
-  Dio dio;
+  final Discuz _discuz;
+  final User? _user;
+  final String captchaType;
+  final Dio dio;
 
   CaptchaWidget(
     this.dio,
@@ -25,7 +25,7 @@ class CaptchaWidget extends StatelessWidget {
     this.checkOnMount = false,
   });
 
-  CaptchaController? captchaController;
+  final CaptchaController? captchaController;
   final bool checkOnMount;
 
   @override
@@ -142,6 +142,7 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
     setState(() {
       _imageBytes = null;
       _question = '';
+      widget.captchaController?._requiresBrowser = false;
       _loading = true;
       _loadFailed = false;
     });
@@ -158,12 +159,11 @@ class CaptchaState extends State<CaptchaStatefulWidget> {
       ).captchaResult(type);
       if (!isCurrent()) return;
       final variables = value.variables;
-      final rawQuestion = type == 'login'
-          ? variables.securityQuestion.trim()
-          : '';
+      final rawQuestion = variables.securityQuestion.trim();
       final question = parseFragment(rawQuestion).text?.trim() ?? '';
       if (rawQuestion.isNotEmpty &&
           (question.isEmpty || variables.secHash.isEmpty)) {
+        _loadFailed = true;
         widget.captchaController?._requiresBrowser = true;
         return;
       }
@@ -301,6 +301,17 @@ class CaptchaFields {
   String verification = "";
   final bool requiresImage, requiresAnswer;
   final String answer;
+
+  String? get questionHash => requiresAnswer ? captchaFormHash : null;
+  String? get questionAnswer => requiresAnswer ? answer.trim() : null;
+
+  String? missingInput(S strings) {
+    if (captchaFormHash.isEmpty || (requiresImage && verification.trim().isEmpty)) {
+      return strings.captchaRequired;
+    }
+    if (requiresAnswer && answer.trim().isEmpty) return strings.forumSecurityAnswer;
+    return null;
+  }
 
   CaptchaFields(
     this.captchaFormHash,

@@ -1,5 +1,5 @@
 import 'package:discuz_flutter/widget/summary_streaming_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget host(String text, {bool loading = true, double width = 180, Key? key}) =>

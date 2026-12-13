@@ -4,7 +4,7 @@ import 'package:discuz_flutter/entity/User.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/CustomizeColor.dart';
 import 'package:discuz_flutter/utility/URLUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
 
@@ -72,9 +72,7 @@ class UserAvatar extends StatelessWidget {
                   height: avatarSize,
                   width: avatarSize,
                   child: PlatformCircularProgressIndicator(
-                    material: (_, __) => MaterialProgressIndicatorData(
-                      value: downloadProgress.progress,
-                    ),
+                    value: downloadProgress.progress,
                   ),
                 ),
       errorWidget: (context, url, error) => _fallback(context, avatarSize),

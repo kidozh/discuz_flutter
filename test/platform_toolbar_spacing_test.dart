@@ -1,12 +1,68 @@
 import 'package:adaptive_platform_ui/src/toolbar/hosted_top_toolbar.dart';
 import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final style in [AppVisualStyle.cupertino, AppVisualStyle.material]) {
+    testWidgets('$style form actions stay in one compact toolbar row', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(280, 650);
+      addTearDown(tester.view.reset);
+      var saved = 0;
+      const webKey = ValueKey('form-web');
+      const saveKey = ValueKey('form-save');
+      await tester.pumpWidget(
+        PlatformProvider(
+          style: style,
+          builder: (_) => PlatformApp(
+            home: PlatformScaffold(
+              iosContentPadding: true,
+              appBar: PlatformAppBar(
+                title: const Text(
+                  'Private message receiving settings',
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailingActions: [
+                  const PlatformIconButton(
+                    widgetKey: webKey,
+                    icon: Icon(Icons.public, semanticLabel: 'Open website'),
+                  ),
+                  PlatformIconButton(
+                    widgetKey: saveKey,
+                    icon: const Icon(
+                      Icons.check,
+                      semanticLabel: 'Save changes',
+                    ),
+                    onPressed: () => saved++,
+                  ),
+                ],
+              ),
+              body: const SizedBox.expand(key: ValueKey('form-content')),
+            ),
+          ),
+        ),
+      );
+
+      final web = tester.getRect(find.byKey(webKey));
+      final save = tester.getRect(find.byKey(saveKey));
+      final body = tester.getRect(find.byKey(const ValueKey('form-content')));
+      expect(web.width, inInclusiveRange(44, 64));
+      expect(save.width, inInclusiveRange(44, 64));
+      expect(web.right, lessThanOrEqualTo(save.left));
+      expect(web.center.dy, save.center.dy);
+      expect(save.bottom, lessThanOrEqualTo(body.top));
+      await tester.tap(find.byKey(webKey));
+      expect(saved, 0);
+      await tester.tap(find.byKey(saveKey));
+      expect(saved, 1);
+      expect(tester.takeException(), isNull);
+    });
+
     for (final topInset in [0.0, 62.0]) {
       testWidgets('$style toolbar gives buttons room with inset $topInset', (
         tester,

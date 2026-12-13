@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../JsonResult/CheckPostResult.dart';
 import '../entity/DiscuzError.dart';

@@ -1,6 +1,6 @@
 import 'package:discuz_flutter/utility/AdHelper.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// This example demonstrates inline adaptive banner ads.

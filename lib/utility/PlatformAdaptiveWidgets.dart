@@ -5,9 +5,9 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart' as liquid;
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:foldable/foldable.dart'
     show FoldableProvider, DisplayFeatureBridgeMode;
@@ -680,7 +680,7 @@ class PlatformAppBar {
     BuildContext context,
     Widget widget,
   ) {
-    if (widget is PlatformIconButton && widget.onPressed != null) {
+    if (widget is PlatformIconButton && widget.onLongPress == null) {
       final iconWidget = widget.cupertinoIcon ?? widget.icon;
       final icon = _iconForWidget(iconWidget);
       final symbol =
@@ -691,32 +691,33 @@ class PlatformAppBar {
         iconWidget: iconWidget,
         label: icon?.semanticLabel,
         tintColor: icon?.color,
-        onPressed: widget.onPressed!,
+        enabled: widget.onPressed != null,
+        onPressed: widget.onPressed ?? () {},
         spacerAfter: widget.liquidGlassFlexibleSpaceAfter
             ? liquid.ToolbarSpacerType.flexible
             : liquid.ToolbarSpacerType.none,
       );
     }
 
-    if (widget is IconButton && widget.onPressed != null) {
+    if (widget is IconButton && widget.onLongPress == null) {
       final symbol = _liquidGlassSymbolForWidget(widget.icon);
       if (symbol == null) return null;
       return liquid.AdaptiveAppBarAction(
         iosSymbol: symbol,
         iconWidget: widget.icon,
         tintColor: _iconForWidget(widget.icon)?.color,
-        onPressed: widget.onPressed!,
+        enabled: widget.onPressed != null,
+        onPressed: widget.onPressed ?? () {},
       );
     }
 
-    if (widget is PlatformTextButton &&
-        widget.onPressed != null &&
-        widget.child is Text) {
+    if (widget is PlatformTextButton && widget.child is Text) {
       final label = (widget.child! as Text).data;
       if (label == null) return null;
       return liquid.AdaptiveAppBarAction(
         title: label,
-        onPressed: widget.onPressed!,
+        enabled: widget.onPressed != null,
+        onPressed: widget.onPressed ?? () {},
       );
     }
 
@@ -724,6 +725,7 @@ class PlatformAppBar {
       return liquid.AdaptiveAppBarAction(
         iosSymbol: widget.liquidGlassSymbol,
         iconWidget: widget.icon,
+        label: _iconForWidget(widget.icon)?.semanticLabel,
         tintColor: _iconForWidget(widget.icon)?.color,
         onPressed: () => widget.show(context),
       );
@@ -1621,12 +1623,16 @@ class PlatformCircularProgressIndicator extends StatelessWidget {
     return CircularProgressIndicator(
       key: widgetKey,
       color: data?.color ?? color,
-      value: data?.value ?? value,
+      value: value,
       backgroundColor: data?.backgroundColor,
       strokeWidth: data?.strokeWidth ?? strokeWidth,
       valueColor: data?.valueColor,
-      semanticsLabel: data?.semanticsLabel,
-      semanticsValue: data?.semanticsValue,
+      strokeAlign: data?.strokeAlign ?? CircularProgressIndicator.strokeAlignCenter,
+      strokeCap: data?.strokeCap,
+      constraints: data?.constraints,
+      trackGap: data?.trackGap,
+      padding: data?.padding,
+      controller: data?.controller,
     );
   }
 }
@@ -3862,6 +3868,7 @@ class PlatformPopupMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = _iconForWidget(icon)?.semanticLabel;
     if (usesLiquidGlass(context)) {
       final grouped = _PlatformLiquidGlassToolbarGroupScope.contains(context);
       final items = <liquid.AdaptivePopupMenuEntry>[
@@ -3876,7 +3883,7 @@ class PlatformPopupMenu extends StatelessWidget {
                 false,
           ),
       ];
-      return liquid.AdaptivePopupMenuButton.icon<PopupMenuOption>(
+      final button = liquid.AdaptivePopupMenuButton.icon<PopupMenuOption>(
         icon: liquidGlassSymbol,
         items: items,
         size: liquidGlassButtonSize,
@@ -3888,6 +3895,9 @@ class PlatformPopupMenu extends StatelessWidget {
             : liquid.PopupButtonStyle.glass,
         onSelected: (_, entry) => entry.value?.onTap(entry.value!),
       );
+      return label == null
+          ? button
+          : Semantics(label: label, button: true, child: button);
     }
     if (isCupertino(context)) {
       return CupertinoButton(
@@ -3898,6 +3908,7 @@ class PlatformPopupMenu extends StatelessWidget {
     }
     return PopupMenuButton<PopupMenuOption>(
       icon: icon,
+      tooltip: label,
       onSelected: (option) => option.onTap(option),
       itemBuilder: (context) => [
         for (final option in options)

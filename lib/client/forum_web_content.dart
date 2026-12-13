@@ -4,6 +4,7 @@ import '../utility/discuz_json.dart';
 import '../utility/post_locator.dart';
 import 'ForumInteractionClient.dart';
 import 'discuz_web_client.dart';
+import 'mobile_directory.dart';
 
 enum ForumContentKind {
   memberThreads,
@@ -17,6 +18,7 @@ enum ForumContentKind {
   relatedThreads,
   moderation,
   buyers,
+  attachmentBuyers,
   trades,
   tradeItem,
 }
@@ -52,8 +54,8 @@ class ForumWebContentClient {
 
   final DiscuzWebClient web;
 
-  Uri target(ForumContentKind kind, {int id = 0, int pid = 0, String? filter}) {
-    return targetFor(web.base, kind, id: id, pid: pid, filter: filter);
+  Uri target(ForumContentKind kind, {int id = 0, int pid = 0, int aid = 0, String? filter}) {
+    return targetFor(web.base, kind, id: id, pid: pid, aid: aid, filter: filter);
   }
 
   static Uri targetFor(
@@ -61,6 +63,7 @@ class ForumWebContentClient {
     ForumContentKind kind, {
     int id = 0,
     int pid = 0,
+    int aid = 0,
     String? filter,
   }) {
     final (file, query) = switch (kind) {
@@ -73,6 +76,7 @@ class ForumWebContentClient {
           'uid': '$id',
           'from': 'space',
           'type': kind == ForumContentKind.memberThreads ? 'thread' : 'reply',
+          if (filter != null) 'filter': filter,
         },
       ),
       ForumContentKind.drafts => (
@@ -127,6 +131,11 @@ class ForumWebContentClient {
               : 'viewpayments',
         },
       ),
+      ForumContentKind.attachmentBuyers => (
+        'forum.php',
+        {'mod': 'misc', 'action': 'viewattachpayments', 'tid': '$id',
+         'pid': '$pid', 'aid': '$aid'},
+      ),
       ForumContentKind.trades => (
         'home.php',
         {
@@ -147,17 +156,68 @@ class ForumWebContentClient {
         .replace(queryParameters: {...query, 'mobile': 'no'});
   }
 
+  Future<ForumWebContent?> _mobileComments(int aid, Uri? next) async {
+    if (aid <= 0) throw const FormatException();
+    final cursor = MobilePage(web.api, 'portalcomment', id: aid);
+    final page = cursor.number(next);
+    if (page == null) return null;
+    final raw = await web.api.requestRaw('portalcomment', {
+      'id': aid, 'idtype': 'aid', 'page': page,
+    }, version: 5);
+    // Comsenz outputs commentlist directly, without the Variables envelope.
+    final payload = ForumReply.decodePayload(raw);
+    final reply = ForumReply(payload);
+    if (reply.code == 'module_not_exists' && page == 1) return null;
+    if (reply.serverError case final error?) throw error;
+    // Disabled portals can emit a bare null even for inaccessible articles.
+    // Let the ordinary article page display the site's actual error.
+    if (page == 1 && payload.containsKey('commentlist') && payload['commentlist'] == null) {
+      return null;
+    }
+    final rows = MobilePage.rows(payload['commentlist'] ?? reply.variables['commentlist']);
+    final items = <ForumContentItem>[];
+    for (final row in rows) {
+      if ((row.containsKey('id') && discuzInt(row['id']) != aid) ||
+          (row.containsKey('idtype') && row['idtype'] != 'aid')) {
+        throw const FormatException('Unexpected article');
+      }
+      final message = MobilePage.text(row['message']);
+      if (message.isEmpty) continue;
+      final author = MobilePage.text(row['username'] ?? row['author']);
+      final seconds = discuzInt(row['dateline']);
+      final date = seconds > 0 && seconds < 10000000000
+          ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000).toString().substring(0, 16)
+          : MobilePage.text(row['dateline']);
+      items.add(_item([author, date].where((v) => v.isNotEmpty).join(' · '), message));
+    }
+    // portal_comment.php filters moderated rows *after* paging. A short
+    // nonempty page need not be the last one.
+    return ForumWebContent(
+      items: items,
+      next: items.isEmpty ? null : cursor.cursor(page + 1),
+    );
+  }
+
   Future<ForumWebContent> read(
     ForumContentKind kind,
     Uri initial, {
     Uri? next,
+    int? memberId,
+    bool useMobileComments = false,
   }) async {
+    if (useMobileComments && kind == ForumContentKind.articleComments) {
+      final comments = await _mobileComments(discuzInt(initial.queryParameters['id']), next);
+      if (comments != null) return comments;
+    }
     if (next != null && !_samePage(initial, next)) {
       throw const ForumApiException(
         'forum_api_unavailable',
         '',
         fromForum: true,
       );
+    }
+    if (kind == ForumContentKind.attachmentBuyers) {
+      await checkPaidAttachment(initial, memberId);
     }
     final result = await web.read(next ?? initial);
     if (!_samePage(initial, result.uri) ||
@@ -175,6 +235,7 @@ class ForumWebContentClient {
       ForumContentKind.articleComments => '#ct .vw .bm_c',
       ForumContentKind.relatedThreads => '#postlist',
       ForumContentKind.moderation ||
+      ForumContentKind.attachmentBuyers ||
       ForumContentKind.buyers => '.f_c table.list',
       ForumContentKind.trades => '#list_trade_selles',
       ForumContentKind.tradeItem => '#ct .mn .act',
@@ -311,6 +372,7 @@ class ForumWebContentClient {
         ..addAll(grouped);
     }
     if (kind == ForumContentKind.moderation ||
+        kind == ForumContentKind.attachmentBuyers ||
         kind == ForumContentKind.buyers) {
       for (final row in container.querySelectorAll('tr')) {
         final cells = row.children;
@@ -512,6 +574,34 @@ class ForumWebContentClient {
             entry.key == 'mobile' ||
             actual.queryParameters[entry.key] == entry.value,
       );
+
+  Future<void> checkPaidAttachment(Uri uri, int? memberId) async {
+    final params = uri.queryParameters;
+    final tid = discuzInt(params['tid']);
+    final pid = discuzInt(params['pid']);
+    final aid = discuzInt(params['aid']);
+    if (tid <= 0 || pid <= 0 || aid <= 0 || (memberId ?? 0) <= 0 ||
+        web.siteLink(web.base, uri.toString(), 'forum.php') == null ||
+        params['mod'] != 'misc' || params['action'] != 'viewattachpayments') {
+      throw const ForumApiException('forum_api_unavailable', '', fromForum: true);
+    }
+    final result = await web.api.request('viewthread', {'tid': tid, 'viewpid': pid});
+    result.requireData('postlist');
+    if (discuzInt(result.variables['member_uid']) != memberId ||
+        discuzInt(discuzMap(result.variables['thread'])['tid']) != tid) {
+      throw const ForumApiException('not_loggedin', '', fromForum: true);
+    }
+    final posts = forumRows(result.variables['postlist']).map(discuzMap);
+    final target = posts.where((post) =>
+      discuzInt(post['tid']) == tid && discuzInt(post['pid']) == pid,
+    ).firstOrNull;
+    final attachments = forumRows(target?['attachments']).map(discuzMap);
+    if (!attachments.any((item) =>
+      discuzInt(item['aid']) == aid && discuzInt(item['price']) > 0,
+    )) {
+      throw const ForumApiException('forum_api_unavailable', '', fromForum: true);
+    }
+  }
 
   Uri? _next(Uri initial, Uri from, Document document) {
     for (final link in document.querySelectorAll('#ct .mn .pg a.nxt[href]')) {

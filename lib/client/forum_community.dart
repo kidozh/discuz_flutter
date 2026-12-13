@@ -1,7 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 
+import '../utility/discuz_json.dart';
 import 'ForumInteractionClient.dart';
+import 'mobile_directory.dart';
 import 'discuz_web_client.dart';
+import 'forum_collections.dart';
 
 enum CommunitySection {
   groups('group.php', {'mod': 'index'}),
@@ -41,6 +45,7 @@ enum CommunitySection {
   tasks('home.php', {'mod': 'task', 'item': 'new'}),
   activeTasks('home.php', {'mod': 'task', 'item': 'doing'}),
   completedTasks('home.php', {'mod': 'task', 'item': 'done'}),
+  failedTasks('home.php', {'mod': 'task', 'item': 'failed'}),
   medals('home.php', {'mod': 'medal'}),
   myMedals('home.php', {'mod': 'medal', 'action': 'log'}),
   rankings('misc.php', {'mod': 'ranklist'}),
@@ -64,6 +69,7 @@ enum CommunityTarget {
   ranking,
   portalCategory,
   article,
+  task,
   web,
 }
 
@@ -88,12 +94,51 @@ typedef CommunityPageData = ({
   bool canCreate,
   bool canReadGroup,
   String? groupStatus,
+  ForumCollectionControls? collection,
 });
+
+typedef GroupAccess = ({int? join, bool? public, List<String> categories});
 
 class ForumCommunityClient {
   ForumCommunityClient(this.web);
 
   final DiscuzWebClient web;
+
+  /// Display only. The group page still determines which actions are available.
+  Future<GroupAccess> groupAccess(int fid, {required bool canRead}) async {
+    if (fid <= 0) throw const FormatException();
+    final result = await web.api.requestV5('forum', {'fid': fid});
+    result.requireData('forum');
+    final group = discuzMap(result.variables['forum']);
+    if (discuzInt(group['fid']) != fid) {
+      throw const ForumApiException('forum_form_changed', '');
+    }
+    final join = int.tryParse(discuzString(group['jointype']));
+    final visible = discuzPermission(group['gviewperm']);
+    final categories = <int, String>{};
+    if (canRead) {
+      final classes = await web.api.requestV5('threadclass', {'fid': fid});
+      if (classes.code != 'module_not_exists') {
+        classes.requireData('threadtypes');
+        for (final row in MobilePage.rows(classes.variables['threadtypes'])) {
+          final id = discuzInt(row['typeid']);
+          final name = MobilePage.text(row['name']);
+          if (id > 0 &&
+              discuzInt(row['fid']) == fid &&
+              discuzString(row['enablechecked']).trim() == 'checked="checked"' &&
+              name.isNotEmpty) {
+            categories[id] = name;
+          }
+        }
+      }
+    }
+    if (!const {-1, 0, 1, 2}.contains(join) &&
+        visible == null &&
+        categories.isEmpty) {
+      throw const ForumApiException('invalid_response', '');
+    }
+    return (join: join, public: visible, categories: categories.values.toList());
+  }
 
   Uri page(CommunitySection section, [Map<String, String> params = const {}]) =>
       web.page(section.file, {...section.query, ...params});
@@ -103,7 +148,16 @@ class ForumCommunityClient {
     Map<String, String> params, {
     Uri? next,
     String keyword = '',
+    bool useMobileGroups = false,
   }) async {
+    if (useMobileGroups && section == CommunitySection.groupSearch) {
+      final cursor = MobilePage(web.api, 'group');
+      final page = cursor.number(next);
+      if (page != null) {
+        final result = await _mobileGroups(keyword, page, cursor);
+        if (result != null) return result;
+      }
+    }
     if (next != null &&
         (web.siteLink(web.base, next.toString(), section.file) == null ||
             !_matchesPage(section, params, next))) {
@@ -227,7 +281,11 @@ class ForumCommunityClient {
           final link = web.siteLink(result.uri, a.attributes['href'], file);
           return link != null && matches(link.queryParameters);
         });
+    final ctid = int.tryParse(params['ctid'] ?? '');
     return (
+      collection: section == CommunitySection.collection && ctid != null
+          ? ForumCollectionsClient.controls(web, result, ctid)
+          : null,
       items: items.values.toList(),
       next:
           nextUri != null &&
@@ -279,6 +337,72 @@ class ForumCommunityClient {
             'forum.php',
             (p) => p['mod'] == 'forumdisplay' && p['fid'] == fid,
           ),
+    );
+  }
+
+  Future<CommunityPageData?> _mobileGroups(
+    String keyword,
+    int page,
+    MobilePage cursor,
+  ) async {
+    // Some installations of the Comsenz plugin on X3.5 call a group
+    // keyword helper absent from core. Only fall back for that specific
+    // incompatibility. Do not turn other server failures into a web search.
+    bool missingHelper(Object? data) => page == 1 && keyword.isNotEmpty &&
+        data is String && data.contains('fetch_all_search_group') &&
+        data.contains('does not have a method named') &&
+        !ForumReply.isSecurityChallenge(data);
+    final Object? raw;
+    try {
+      raw = await web.api.requestRaw('group', {
+        'page': page,
+        'tpp': 20,
+        if (keyword.trim().isNotEmpty) 'kw': keyword.trim(),
+      }, version: 5);
+    } on DioException catch (e) {
+      if (missingHelper(e.response?.data)) return null;
+      rethrow;
+    }
+    if (missingHelper(raw)) return null;
+    final result = ForumReply.decode(raw);
+    if (result.code == 'module_not_exists' && page == 1) {
+      if (keyword.isNotEmpty) return null;
+      return load(CommunitySection.groups, const {});
+    }
+    result.requireData('grouplist');
+    final items = <CommunityItem>[];
+    final seen = <int>{};
+    for (final row in MobilePage.rows(result.variables['grouplist'])) {
+      final fid = discuzInt(row['fid']);
+      final title = MobilePage.text(row['name']);
+      if (fid <= 0 || title.isEmpty || !seen.add(fid)) continue;
+      final detail = MobilePage.text(row['description']);
+      items.add((
+        kind: CommunityTarget.group,
+        id: fid,
+        title: title,
+        detail: detail.isEmpty ? null : detail,
+        uri: this.page(CommunitySection.group, {'fid': '$fid'}),
+        post: null,
+      ));
+    }
+    final perPage = discuzInt(result.variables['tpp']);
+    final total = discuzInt(result.variables['total']);
+    return (
+      items: items,
+      next: items.isNotEmpty && perPage > 0 && total > page * perPage
+          ? cursor.cursor(page + 1)
+          : null,
+      title: '',
+      detail: null,
+      image: null,
+      canJoin: false,
+      canLeave: false,
+      canManage: false,
+      canCreate: false,
+      canReadGroup: false,
+      groupStatus: null,
+      collection: null,
     );
   }
 
@@ -358,7 +482,8 @@ class ForumCommunityClient {
     CommunitySection.allCollections => '.clct_list dt a[href*="action=view"]',
     CommunitySection.tasks ||
     CommunitySection.activeTasks ||
-    CommunitySection.completedTasks => 'h3 a[href*="mod=task"]',
+    CommunitySection.completedTasks ||
+    CommunitySection.failedTasks => 'h3 a[href*="mod=task"]',
     _ => 'a[href]',
   };
 
@@ -495,12 +620,14 @@ class ForumCommunityClient {
       return null;
     } else if (section == CommunitySection.tasks ||
         section == CommunitySection.activeTasks ||
-        section == CommunitySection.completedTasks) {
+        section == CommunitySection.completedTasks ||
+        section == CommunitySection.failedTasks) {
       if (file == 'home.php' &&
           mod == 'task' &&
           p['do'] == 'view' &&
           _id(p['id']) != null) {
-        kind = CommunityTarget.web;
+        kind = CommunityTarget.task;
+        id = _id(p['id']);
         final row = anchor.parent?.parent?.parent;
         detail =
             [

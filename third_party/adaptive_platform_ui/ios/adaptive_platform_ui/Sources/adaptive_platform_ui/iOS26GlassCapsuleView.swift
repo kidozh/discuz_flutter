@@ -179,6 +179,7 @@ class iOS26GlassCapsuleView: NSObject, FlutterPlatformView {
         for (index, item) in items.enumerated() {
             let button = UIButton(type: .system)
             button.tag = index
+            button.isEnabled = item["enabled"] as? Bool ?? true
             if let entries = item["menu"] as? [[String: Any]] {
                 // The overflow control: a menu of the items that did not fit.
                 button.showsMenuAsPrimaryAction = true
@@ -187,7 +188,8 @@ class iOS26GlassCapsuleView: NSObject, FlutterPlatformView {
                     let symbol = entry["symbol"] as? String
                     return UIAction(
                         title: entry["title"] as? String ?? "",
-                        image: symbol.flatMap { UIImage(systemName: $0) ?? UIImage(named: $0) }
+                        image: symbol.flatMap { UIImage(systemName: $0) ?? UIImage(named: $0) },
+                        attributes: entry["enabled"] as? Bool == false ? [.disabled] : []
                     ) { [weak self] _ in
                         self?.channel.invokeMethod("onMenuItemTapped", arguments: ["id": id])
                     }

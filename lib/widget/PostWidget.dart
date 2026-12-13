@@ -13,7 +13,7 @@ import '../utility/forum_error.dart';
 import 'ErrorCard.dart';
 import '../page/PostRatingsPage.dart';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 
 import '../client/PostReviewClient.dart';
 import '../client/ForumInteractionClient.dart';
@@ -54,7 +54,7 @@ import 'package:discuz_flutter/widget/PostCommentWidget.dart';
 import 'package:discuz_flutter/widget/post_status_badges.dart';
 import 'package:discuz_flutter/widget/reading_glass_sliver_card.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
@@ -92,7 +92,9 @@ class PostWidget extends StatelessWidget {
   final DebateSide? debateSide;
   final bool isBestAnswer;
   final int sessionUid;
+  final bool canManageRatings;
   final Future<void> Function()? onAddComment;
+  final VoidCallback? onAppend;
 
   PostWidget(
     this._discuz,
@@ -109,7 +111,9 @@ class PostWidget extends StatelessWidget {
     this.debateSide,
     this.isBestAnswer = false,
     this.sessionUid = 0,
+    this.canManageRatings = false,
     this.onAddComment,
+    this.onAppend,
     this.onAuthorSelectedCallback,
     this.authorFilterSelected = false,
     this.postCommentList,
@@ -142,7 +146,9 @@ class PostWidget extends StatelessWidget {
       debateSide: debateSide,
       isBestAnswer: isBestAnswer,
       sessionUid: sessionUid,
+      canManageRatings: canManageRatings,
       onAddComment: onAddComment,
+      onAppend: onAppend,
     );
   }
 }
@@ -168,7 +174,9 @@ class PostStatefulWidget extends StatefulWidget {
   final DebateSide? debateSide;
   final bool isBestAnswer;
   final int sessionUid;
+  final bool canManageRatings;
   final Future<void> Function()? onAddComment;
+  final VoidCallback? onAppend;
 
   PostStatefulWidget(
     this._discuz,
@@ -184,7 +192,9 @@ class PostStatefulWidget extends StatefulWidget {
     this.debateSide,
     this.isBestAnswer = false,
     this.sessionUid = 0,
+    this.canManageRatings = false,
     this.onAddComment,
+    this.onAppend,
     this.onAuthorSelectedCallback,
     this.authorFilterSelected = false,
     this.postCommentList,
@@ -435,6 +445,7 @@ class PostState extends State<PostStatefulWidget> {
           user.uid,
           positive,
           sameAccount,
+          useMobileSupport: _discuz.apiVersion >= 5,
         );
         if (sameAccount()) {
           (_reviews[account] ??= {})[key] = positive ? 1 : -1;
@@ -865,6 +876,7 @@ class PostState extends State<PostStatefulWidget> {
                   tid: tid,
                   pid: _post.pid,
                   onAddComment: widget.onAddComment,
+                  onCommentsChanged: widget.onContentChanged,
                 ),
               ),
             ),
@@ -950,6 +962,8 @@ class PostState extends State<PostStatefulWidget> {
               : _post.message,
         ),
         ...extraOptions,
+        if (widget.onAppend case final append?)
+          PopupMenuOption(label: strings.forumAppendPost, onTap: (_) => append()),
         if (user != null &&
             user.uid == _post.authorId &&
             _post.pid > 0 &&
@@ -985,7 +999,9 @@ class PostState extends State<PostStatefulWidget> {
             label: strings.manageReplyPin,
             onTap: (_) => _changeReplyPin(user),
           ),
-        if (DashboardPreferences.isKeylol(_discuz.baseURL))
+        if (_post.pid > 0 &&
+            (DashboardPreferences.isKeylol(_discuz.baseURL) ||
+                widget.canManageRatings))
           PopupMenuOption(
             label: S.of(context).postViewRatings,
             onTap: (_) => Navigator.push(
@@ -997,6 +1013,7 @@ class PostState extends State<PostStatefulWidget> {
                   user: context.read<DiscuzAndUserNotifier>().userFor(_discuz),
                   tid: _post.tid,
                   pid: _post.pid,
+                  onChanged: widget.onContentChanged,
                 ),
               ),
             ),
@@ -1065,8 +1082,8 @@ class PostState extends State<PostStatefulWidget> {
                 builder: (_) => ReportContentPage(
                   _post.author,
                   _post.pid,
-                  0,
-                  formhash,
+                  widget.fid ?? 0,
+                  _post.tid,
                   forum: _discuz,
                   session: session,
                 ),

@@ -1,9 +1,8 @@
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/widget/post_status_badges.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -69,7 +68,12 @@ void main() {
         greaterThan(tester.getTopLeft(find.text('已屏蔽')).dy),
       );
       expect(find.text('审核后编辑'), findsOneWidget);
-      expect(find.byTooltip('帖子审核后再编辑，以防重复加分。'), findsOneWidget);
+      const explanation = '帖子审核后再编辑，以防重复加分。';
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == explanation),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(explanation), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

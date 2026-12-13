@@ -1,6 +1,6 @@
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../client/ForumInteractionClient.dart';
@@ -26,11 +26,12 @@ Future<void> openForumContent(
   ForumContentKind kind, {
   int id = 0,
   int pid = 0,
+  int aid = 0,
 }) => pushDetailPage<void>(
   context,
   platformPageRoute(
     context: context,
-    builder: (_) => ForumWebContentPage(forum, kind, id: id, pid: pid),
+    builder: (_) => ForumWebContentPage(forum, kind, id: id, pid: pid, aid: aid),
   ),
 );
 
@@ -41,11 +42,12 @@ class ForumWebContentPage extends StatefulWidget {
     super.key,
     required this.id,
     this.pid = 0,
+    this.aid = 0,
   });
 
   final Discuz forum;
   final ForumContentKind kind;
-  final int id, pid;
+  final int id, pid, aid;
 
   @override
   State<ForumWebContentPage> createState() => _ForumWebContentPageState();
@@ -74,6 +76,7 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
     ForumContentKind.rewards,
     ForumContentKind.trades,
     ForumContentKind.buyers,
+    ForumContentKind.attachmentBuyers,
   }.contains(kind);
 
   String? get filter => switch (kind) {
@@ -96,6 +99,7 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
     ForumContentKind.relatedThreads => s.forumRelatedThreads,
     ForumContentKind.moderation => s.threadModerationHistory,
     ForumContentKind.buyers => s.threadBuyerHistory,
+    ForumContentKind.attachmentBuyers => s.forumAttachmentBuyerHistory,
     ForumContentKind.trades => s.forumMyTrades,
     ForumContentKind.tradeItem => s.tradeItems,
   };
@@ -121,6 +125,7 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
     kind,
     id: widget.id > 0 ? widget.id : user?.uid ?? 0,
     pid: widget.pid,
+    aid: widget.aid,
     filter: filter,
   );
 
@@ -168,7 +173,8 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
     });
     try {
       final data = await request(
-        (client) => client.read(section, url, next: cursor),
+        (client) => client.read(section, url, next: cursor, memberId: user?.uid,
+          useMobileComments: widget.forum.apiVersion >= 5),
       );
       if (!current || ticket != generation) return IndicatorResult.fail;
       setState(() {
@@ -176,9 +182,10 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
           rows.clear();
           content = data;
         }
+        final previous = rows.length;
         final seen = rows.toSet();
         rows.addAll(data.items.where(seen.add));
-        next = data.next;
+        next = more && section == ForumContentKind.articleComments && rows.length == previous ? null : data.next;
         loading = false;
       });
       if (more && section == ForumContentKind.article && scroll.hasClients) {
@@ -218,6 +225,16 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
 
   Future<void> website([Uri? url]) async {
     if (!current) return;
+    final page = url ?? target;
+    if (kind == ForumContentKind.attachmentBuyers) {
+      try {
+        await request((client) => client.checkPaidAttachment(page, user?.uid));
+      } catch (error) {
+        if (current) setState(() => failure = error);
+        return;
+      }
+    }
+    if (!current) return;
     await pushDetailPage<void>(
       context,
       platformPageRoute(
@@ -225,7 +242,7 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
         builder: (_) => InternalWebviewBrowserPage(
           widget.forum,
           user,
-          (url ?? target).toString(),
+          page.toString(),
         ),
       ),
     );
@@ -385,10 +402,7 @@ class _ForumWebContentPageState extends State<ForumWebContentPage> {
                                     error: (_) => const SizedBox.shrink(),
                                     loading: (_, value) =>
                                         PlatformCircularProgressIndicator(
-                                          material: (_, _) =>
-                                              MaterialProgressIndicatorData(
-                                                value: value,
-                                              ),
+                                          value: value,
                                         ),
                                   ),
                                 ),

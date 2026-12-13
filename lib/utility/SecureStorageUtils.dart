@@ -5,7 +5,7 @@ import 'encrypted_box_key.dart';
 import 'dart:developer';
 
 import 'package:discuz_flutter/entity/DiscuzAuthentication.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_ce/hive.dart';

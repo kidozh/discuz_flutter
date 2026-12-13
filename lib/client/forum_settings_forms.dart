@@ -358,31 +358,7 @@ class ForumSettingsClient {
     web.rejected(result.document, 'forum_settings_unconfirmed');
   }
 
-  Future<Map<int, String>> _friends(Set<int> invited) async {
-    final found = <int, String>{};
-    final scanned = <int>{};
-    for (var page = 1; page <= 10; page++) {
-      final result = await web.api.request('friend', {'page': page});
-      result.requireData('list');
-      if (discuzInt(result.variables['member_uid']) != uid) {
-        throw const ForumApiException('account_changed', '', fromForum: true);
-      }
-      var progress = false;
-      for (final item in forumRows(result.variables['list'])) {
-        final row = discuzMap(item);
-        final id = discuzInt(row['uid']);
-        final name = _plain(discuzString(row['username']));
-        if (id <= 0 || !scanned.add(id)) continue;
-        progress = true;
-        if (name.isNotEmpty && !invited.contains(id)) found[id] = name;
-      }
-      if (!progress ||
-          scanned.length >=
-              (int.tryParse(discuzString(result.variables['count'])) ?? 100))
-        break;
-    }
-    return found;
-  }
+  Future<Map<int, String>> _friends(Set<int> invited) => forumFriendChoices(web, uid, invited: invited);
 
   static Element? _ancestor(Element element, String tag) {
     for (var node = element.parent; node != null; node = node.parent) {
@@ -396,3 +372,29 @@ class ForumSettingsClient {
           ?.trim() ??
       '';
 }
+
+Future<Map<int, String>> forumFriendChoices(DiscuzWebClient web, int uid, {Set<int> invited = const {}}) async {
+    final found = <int, String>{};
+    final scanned = <int>{};
+    for (var page = 1; page <= 10; page++) {
+      final result = await web.api.request('friend', {'page': page});
+      result.requireData('list');
+      if (discuzInt(result.variables['member_uid']) != uid) {
+        throw const ForumApiException('account_changed', '', fromForum: true);
+      }
+      var progress = false;
+      for (final item in forumRows(result.variables['list'])) {
+        final row = discuzMap(item);
+        final id = discuzInt(row['uid']);
+        final name = ForumSettingsClient._plain(discuzString(row['username']));
+        if (id <= 0 || !scanned.add(id)) continue;
+        progress = true;
+        if (name.isNotEmpty && !invited.contains(id)) found[id] = name;
+      }
+      if (!progress ||
+          scanned.length >=
+              (int.tryParse(discuzString(result.variables['count'])) ?? 100))
+        break;
+    }
+    return found;
+  }

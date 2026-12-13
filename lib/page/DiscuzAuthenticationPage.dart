@@ -6,8 +6,8 @@ import 'package:discuz_flutter/database/AppDatabase.dart';
 import 'package:discuz_flutter/utility/SecureStorageUtils.dart';
 import 'package:discuz_flutter/utility/TimeDisplayUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -408,10 +408,7 @@ class DiscuzAuthenticationState extends State<DiscuzAuthenticationPage> {
                                       progressIndicatorBuilder:
                                           (context, url, downloadProgress) =>
                                               PlatformCircularProgressIndicator(
-                                        material: (context, platform) =>
-                                            MaterialProgressIndicatorData(
-                                                value:
-                                                    downloadProgress.progress),
+                                        value: downloadProgress.progress,
                                       ),
                                       errorWidget: (context, url, error) =>
                                           Icon(PlatformIcons(context)

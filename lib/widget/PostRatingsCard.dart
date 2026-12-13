@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import '../utility/PlatformAdaptiveWidgets.dart';
 import '../generated/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact embedded rating summary. The sliver path keeps long lists lazy.
 class PostRatingsCard extends StatelessWidget {

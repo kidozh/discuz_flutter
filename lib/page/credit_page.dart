@@ -1,7 +1,10 @@
+import 'forum_credit_operation_page.dart';
+import '../client/forum_credit_operations.dart';
+import '../client/MobileApiClient.dart';
 import '../client/forum_community.dart';
 import '../page/forum_community_page.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -207,6 +210,7 @@ class _CreditPageState extends State<CreditPage> {
   late final DiscuzAndUserNotifier account;
   late final Object session;
   late final Future<List<bool>> _forumExtras;
+  late UserProfileVariables _profile;
   final scrollController = ScrollController();
   final entries = <CreditEntry>[];
   Uri? next;
@@ -229,8 +233,10 @@ class _CreditPageState extends State<CreditPage> {
     super.initState();
     account = context.read<DiscuzAndUserNotifier>();
     session = account.sessionIdentity;
+    _profile = widget.profile;
     _forumExtras = Future.wait([
-      for (final feature in [ForumSiteFeature.tasks, ForumSiteFeature.medals])
+      for (final feature in [ForumSiteFeature.tasks, ForumSiteFeature.medals,
+        ForumSiteFeature.creditTransfer, ForumSiteFeature.creditExchange])
         forumFeatureAvailable(session, widget.discuz, widget.user, feature),
     ]);
     Future.microtask(load);
@@ -288,6 +294,31 @@ class _CreditPageState extends State<CreditPage> {
     } finally {
       if (isActive()) setState(() => busy = false);
     }
+  }
+
+  Future<void> _refreshBalance() async {
+    if (!current) return;
+    try {
+      final dio = await NetworkUtils.getDioWithPersistCookieJar(widget.user);
+      try {
+        if (!current) return;
+        final profile = await MobileApiClient(dio, baseUrl: widget.discuz.baseURL)
+            .userProfileResult(widget.user.uid);
+        if (current && profile.variables.member_uid == widget.user.uid &&
+            profile.variables.getSpace().uid == widget.user.uid) {
+          setState(() => _profile = profile.variables);
+        }
+      } finally {
+        dio.close();
+      }
+    } catch (_) {
+      // History can still refresh if the profile endpoint is unavailable.
+    }
+  }
+
+  Future<void> _openCreditOperation(ForumCreditOperation type) async {
+    await openForumCreditOperation(context, widget.discuz, type);
+    if (current) await Future.wait([_refreshBalance(), load()]);
   }
 
   void selectTab(int index) {
@@ -417,7 +448,7 @@ class _CreditPageState extends State<CreditPage> {
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                         sliver: SliverToBoxAdapter(
                           child: CreditOverviewCard(
-                            widget.profile,
+                            _profile,
                             showUpgrade: true,
                           ),
                         ),
@@ -442,11 +473,10 @@ class _CreditPageState extends State<CreditPage> {
                                         leading: Icon(icons.checkMarkCircled),
                                         title: Text(s.forumTasks),
                                         trailing: Icon(icons.forward, size: 17),
-                                        onTap: () => openForumTasks(
-                                          context,
-                                          widget.discuz,
-                                          widget.user,
-                                        ),
+                                        onTap: () async {
+                                          await openForumTasks(context, widget.discuz, widget.user);
+                                          if (current) await Future.wait([_refreshBalance(), load()]);
+                                        },
                                       ),
                                     if (enabled[0] && enabled[1])
                                       const Divider(height: 1),
@@ -465,6 +495,20 @@ class _CreditPageState extends State<CreditPage> {
                                           widget.discuz,
                                           CommunitySection.medals,
                                         ),
+                                      ),
+                                    if (enabled[2])
+                                      PlatformListTile(
+                                        leading: Icon(icons.pick(Icons.send_outlined, CupertinoIcons.paperplane)),
+                                        title: Text(s.forumCreditTransfer),
+                                        trailing: Icon(icons.forward, size: 17),
+                                        onTap: () => _openCreditOperation(ForumCreditOperation.transfer),
+                                      ),
+                                    if (enabled[3])
+                                      PlatformListTile(
+                                        leading: Icon(icons.pick(Icons.swap_horiz, CupertinoIcons.arrow_left_right)),
+                                        title: Text(s.forumCreditExchange),
+                                        trailing: Icon(icons.forward, size: 17),
+                                        onTap: () => _openCreditOperation(ForumCreditOperation.exchange),
                                       ),
                                   ],
                                 ),

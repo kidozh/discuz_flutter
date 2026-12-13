@@ -13,7 +13,7 @@ import 'package:discuz_flutter/utility/TimeDisplayUtils.dart';
 import 'package:discuz_flutter/utility/ToastUtils.dart';
 import 'package:discuz_flutter/utility/URLUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
@@ -100,8 +100,7 @@ class ViewHistoryState extends State<ViewHistoryPage> {
       imageUrl: URLUtils.getAvatarURL(discuz, uid.toString()),
       progressIndicatorBuilder: (context, url, downloadProgress) =>
           PlatformCircularProgressIndicator(
-        material: (context, platform) =>
-            MaterialProgressIndicatorData(value: downloadProgress.progress),
+        value: downloadProgress.progress,
       ),
       errorWidget: (context, url, error) => CircleAvatar(
         backgroundColor: CustomizeColor.getColorBackgroundById(uid),

@@ -1,7 +1,7 @@
 import 'package:discuz_flutter/page/DiscuzUserNotificationPage.dart';
 import 'package:discuz_flutter/provider/DiscuzNotificationProvider.dart';
 import 'package:discuz_flutter/utility/AppPlatformIcons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
 

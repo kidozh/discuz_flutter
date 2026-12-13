@@ -1,7 +1,12 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
 import 'forum_account_actions.dart';
+import 'forum_native_form_page.dart';
 import '../widget/post_settings_sheet.dart';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 
 import 'DisplayForumSliverPage.dart';
 import 'UserProfilePage.dart';
@@ -9,18 +14,22 @@ import '../widget/PostCommentWidget.dart';
 import '../JsonResult/ViewThreadResult.dart';
 
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:html/parser.dart' show parseFragment;
 
 import '../client/ForumInteractionClient.dart';
+import '../client/discuz_web_client.dart';
 import '../client/forum_guide.dart';
+import '../client/forum_moderation_forms.dart';
+import '../client/forum_web_content.dart';
 import '../entity/Discuz.dart';
 import '../entity/DiscuzError.dart';
 import '../entity/User.dart';
 import '../generated/l10n.dart';
 import '../provider/DiscuzAndUserNotifier.dart';
 import '../utility/EasyRefreshUtils.dart';
+import '../utility/ForumFeedPreferences.dart';
 import '../utility/NetworkUtils.dart';
 import '../utility/PlatformAdaptiveWidgets.dart';
 import '../utility/discuz_json.dart';
@@ -29,9 +38,29 @@ import '../widget/ErrorCard.dart';
 import '../widget/forum_image.dart';
 import 'ViewThreadSliverPage.dart';
 
-enum ForumDirectory { friends, hotForums, pinnedThreads }
+enum ForumDirectory {
+  friends('friend', 'list'),
+  hotForums('hotforum', 'data'),
+  pinnedThreads('toplist', 'forum_threadlist'),
+  subBoards('sublist', 'sublist');
+
+  const ForumDirectory(this.module, this.field);
+  final String module, field;
+}
+
+extension NativeGuideLabel on NativeGuide {
+  String title(S strings) => switch (this) {
+    NativeGuide.hot => strings.hotThread,
+    NativeGuide.unanswered => strings.forumGuideSofa,
+    NativeGuide.newest => strings.newThread,
+    NativeGuide.digest => strings.guideDigest,
+    NativeGuide.replies => strings.guideRecentReplies,
+    NativeGuide.microCommunity => strings.forumMicroCommunity,
+  };
+}
 
 enum ForumGuideSection {
+  newest('dz_newthread'),
   digest('dz_digest'),
   replies('dz_newreply'),
   photos('dz_newpic');
@@ -40,6 +69,7 @@ enum ForumGuideSection {
   final String identifier;
 
   String title(S strings) => switch (this) {
+    newest => strings.newThread,
     digest => strings.guideDigest,
     replies => strings.guideRecentReplies,
     photos => strings.guidePhotos,
@@ -55,7 +85,9 @@ class ForumListsPage extends StatefulWidget {
   final bool pickFriend;
   final ForumDirectory? directory;
   final ForumGuideSection? guide;
+  final NativeGuide? nativeGuide;
   final Future<void> Function()? onAddComment;
+  final VoidCallback? onCommentsChanged;
   final Future<ForumInteractionClient> Function()? createClient;
   const ForumListsPage({
     super.key,
@@ -66,7 +98,9 @@ class ForumListsPage extends StatefulWidget {
     this.pickFriend = false,
     this.directory,
     this.guide,
+    this.nativeGuide,
     this.onAddComment,
+    this.onCommentsChanged,
     this.fid,
     this.tid,
     this.pid,
@@ -82,15 +116,25 @@ class _ForumListsPageState extends State<ForumListsPage> {
   bool loading = false, more = true;
   bool composing = false;
   bool _failedRefresh = false;
+  bool _canDeleteComments = false;
+  bool _pickingPersonal = false;
   late String _myType = widget.type;
   String? _myFilter;
+  int? _myBoard;
+  String? _myBoardName;
+  String _myKeyword = '';
+  bool _personalWeb = false;
+  Uri? _personalNext;
+  final _keywordController = TextEditingController();
   DiscuzError? error;
   bool get comments => widget.pid != null;
-  bool get personal =>
-      !comments && widget.directory == null && widget.guide == null;
+  bool get isGuide => widget.guide != null || widget.nativeGuide != null;
+  bool get boardList => widget.directory == ForumDirectory.hotForums ||
+      widget.directory == ForumDirectory.subBoards;
+  bool get personal => !comments && widget.directory == null && !isGuide;
   bool get personalComments => personal && _myType == 'postcomment';
   bool get paginated =>
-      widget.directory != ForumDirectory.hotForums &&
+      !boardList &&
       widget.directory != ForumDirectory.pinnedThreads;
   bool get sameAccount {
     final state = context.read<DiscuzAndUserNotifier>();
@@ -108,6 +152,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
   @override
   void dispose() {
     _controller.dispose();
+    _keywordController.dispose();
     super.dispose();
   }
 
@@ -116,6 +161,11 @@ class _ForumListsPageState extends State<ForumListsPage> {
     if (!refresh && !more) return IndicatorResult.noMore;
     final ticket = ++generation;
     final requestedPage = refresh ? 1 : page;
+    if (personal && refresh) {
+      _personalWeb = false;
+      _personalNext = null;
+    }
+    if (comments && refresh) _canDeleteComments = false;
     setState(() {
       loading = true;
       error = null;
@@ -123,7 +173,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
     try {
       if (!sameAccount ||
           (!comments &&
-              widget.guide == null &&
+              !isGuide &&
               widget.user == null &&
               (widget.directory == null ||
                   widget.directory == ForumDirectory.friends)))
@@ -131,7 +181,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
       final client = widget.createClient != null
           ? await widget.createClient!()
           : ForumInteractionClient(
-              await NetworkUtils.getDioWithPersistCookieJar(widget.user),
+              await NetworkUtils.getDioWithPersistCookieJar(widget.user, guestForum: widget.discuz.baseURL),
               widget.discuz.baseURL,
             );
       List<Map<String, dynamic>> batch;
@@ -139,18 +189,15 @@ class _ForumListsPageState extends State<ForumListsPage> {
       try {
         if (widget.guide case final guide?) {
           batch = await client.guideThreads(guide.identifier, requestedPage);
-        } else if (widget.directory != null) {
-          final module = switch (widget.directory!) {
-            ForumDirectory.friends => 'friend',
-            ForumDirectory.hotForums => 'hotforum',
-            ForumDirectory.pinnedThreads => 'toplist',
-          };
-          final field = switch (widget.directory!) {
-            ForumDirectory.friends => 'list',
-            ForumDirectory.hotForums => 'data',
-            ForumDirectory.pinnedThreads => 'forum_threadlist',
-          };
-          final result = await client.request(module, {
+        } else if (widget.nativeGuide case final guide?) {
+          batch = await client.nativeGuideThreads(
+            guide, requestedPage, defaultFid: int.tryParse(widget.discuz.defaultFid),
+          );
+        } else if (widget.directory == ForumDirectory.subBoards) {
+          batch = await client.subBoards(widget.fid ?? 0);
+        } else if (widget.directory case final directory?) {
+          final field = directory.field;
+          final result = await client.request(directory.module, {
             'page': requestedPage,
             if (widget.fid != null) 'fid': widget.fid,
           });
@@ -171,13 +218,29 @@ class _ForumListsPageState extends State<ForumListsPage> {
             discuzMap(result.variables['comments'])['${widget.pid}'],
           ).map(discuzMap).toList();
           total = int.tryParse(discuzString(result.variables['count']));
+          if (refresh &&
+              comments &&
+              widget.user != null &&
+              discuzInt(result.variables['member_uid']) == widget.user!.uid &&
+              (discuzPermission(result.variables['ismoderator']) == true ||
+                  discuzInt(result.variables['ismoderator']) > 0)) {
+            try {
+              final account = await client.request('forumindex', const {});
+              if (mounted && ticket == generation && sameAccount) {
+                _canDeleteComments =
+                    discuzInt(account.variables['member_uid']) ==
+                        widget.user!.uid &&
+                    discuzPermission(
+                          discuzMap(account.variables['group'])['allowdelpost'],
+                        ) ==
+                        true;
+              }
+            } catch (_) {
+              if (mounted && ticket == generation) _canDeleteComments = false;
+            }
+          }
         } else {
-          batch = await client.myThreads(
-            _myType,
-            requestedPage,
-            filter: _myFilter,
-            uid: widget.user?.uid,
-          );
+          batch = await _loadPersonal(client, requestedPage, ticket);
         }
         if (!personalComments &&
             (widget.directory == null ||
@@ -195,7 +258,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
       }
       final idKey = widget.directory == ForumDirectory.friends
           ? 'uid'
-          : widget.directory == ForumDirectory.hotForums
+          : boardList
           ? 'fid'
           : comments || personalComments
           ? 'id'
@@ -203,6 +266,9 @@ class _ForumListsPageState extends State<ForumListsPage> {
       if (refresh) rows.clear();
       String identity(Map<String, dynamic> row) {
         final id = discuzString(row[idKey]);
+        if (comments && discuzInt(row['id']) <= 0) {
+          return jsonEncode([row['pid'], row['authorid'], row['author'], row['dateline'], row['comment']]);
+        }
         return id.isNotEmpty || !personalComments
             ? id
             : '${row['tid']}|${row['pid']}|${row['dateline']}|${row['comment']}';
@@ -217,8 +283,8 @@ class _ForumListsPageState extends State<ForumListsPage> {
       // Reply results group posts into threads, so a short batch isn't the end.
       more =
           batch.isNotEmpty &&
-          ((widget.guide == null && !widget.pickFriend) ||
-              rows.length > previous) &&
+          (!personal || !_personalWeb || _personalNext != null) &&
+          (!(isGuide || comments || widget.pickFriend) || rows.length > previous) &&
           (total == null || rows.length < total) &&
           paginated;
       page = requestedPage + 1;
@@ -233,6 +299,131 @@ class _ForumListsPageState extends State<ForumListsPage> {
     } finally {
       if (mounted && ticket == generation) setState(() => loading = false);
     }
+  }
+
+  Future<void> _removeComment(Comment comment) async {
+    final tid = widget.tid!, pid = widget.pid!;
+    if (!_canDeleteComments ||
+        !sameAccount ||
+        comment.id <= 0 ||
+        comment.tid != tid ||
+        comment.pid != pid)
+      return;
+    final s = S.of(context);
+    const change = ForumTopicChange.delcomment;
+    final saved = await openForumNativeForm(
+      context,
+      widget.discuz,
+      title: s.forumDeleteComment,
+      webPage: Uri.parse(widget.discuz.getBaseURLWithAfterfix())
+          .resolve('forum.php')
+          .replace(
+            queryParameters: {
+              ...ForumModerationForms.changeQuery(
+                change,
+                tid,
+                comment: comment.id,
+              ),
+              'mobile': 'no',
+            },
+          ),
+      labels: {
+        'reason': s.moderationReason,
+        'sendreasonpm': s.forumNotifyModeration,
+      },
+      review: (_, __) => '${plain(comment.author)}\n${plain(comment.comment)}',
+      load: (web, uid) => ForumModerationForms(
+        web,
+        uid,
+        tid,
+      ).loadChange(change, comment: comment.id),
+      save: (web, uid, form, values, current) =>
+          ForumModerationForms(web, uid, tid).saveChange(
+            change,
+            form,
+            values,
+            current,
+            pid: pid,
+            comment: comment.id,
+          ),
+    );
+    if (mounted && sameAccount && saved == true) {
+      widget.onCommentsChanged?.call();
+      await load(refresh: true);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _loadPersonal(
+    ForumInteractionClient client,
+    int requestedPage,
+    int ticket,
+  ) async {
+    final type = _myType, status = _myFilter, board = _myBoard;
+    final keyword = _myKeyword, uid = widget.user!.uid;
+    final next = _personalNext;
+    if (!_personalWeb) {
+      try {
+        return await client.myThreads(
+          type,
+          requestedPage,
+          filter: status,
+          uid: uid,
+          fid: board,
+          keyword: keyword,
+        );
+      } catch (error) {
+        final unavailable = switch (error) {
+          ForumApiException(:final code) => {
+            'guide_status_off',
+            'my_content_unavailable',
+            'module_not_exists',
+          }.contains(code),
+          DioException(:final response) => response?.statusCode == 503,
+          _ => false,
+        };
+        if (type == 'postcomment' || requestedPage != 1 || !unavailable) {
+          rethrow;
+        }
+      }
+    }
+    final web = DiscuzWebClient(client);
+    await web.accountHash(uid);
+    if (!mounted || ticket != generation || !sameAccount) {
+      throw const ForumApiException('account_changed', '');
+    }
+    final content = ForumWebContentClient(web);
+    final kind = type == 'thread'
+        ? ForumContentKind.memberThreads
+        : ForumContentKind.memberReplies;
+    final target = content.target(kind, id: uid, filter: status);
+    final result = await content.read(
+      kind,
+      target.replace(
+        queryParameters: {
+          ...target.queryParameters,
+          if (board != null) 'fid': '$board',
+          if (type == 'thread' && keyword.isNotEmpty) 'searchkey': keyword,
+        },
+      ),
+      next: next,
+    );
+    if (!mounted || ticket != generation || !sameAccount) {
+      throw const ForumApiException('account_changed', '');
+    }
+    _personalWeb = true;
+    _personalNext = result.next;
+    const escape = HtmlEscape();
+    return [
+      for (final row in result.items)
+        if (row.thread case final thread?)
+          {
+            'tid': thread.tid,
+            'pid': thread.pid,
+            'fid': row.fid,
+            'subject': escape.convert(row.title),
+            'forumName': escape.convert(row.detail),
+          },
+    ];
   }
 
   Future<void> _fillMissingNames(
@@ -274,13 +465,88 @@ class _ForumListsPageState extends State<ForumListsPage> {
 
   void _changePersonal({String? type, String? status}) {
     setState(() {
-      if (type != null) _myType = type;
+      if (type != null) {
+        _myType = type;
+        _myBoard = null;
+        _myBoardName = null;
+        _myKeyword = '';
+      }
       _myFilter = status;
       rows.clear();
       page = 1;
       more = true;
     });
     load(refresh: true);
+  }
+
+  Future<void> _pickPersonalFilters() async {
+    if (_pickingPersonal) return;
+    _pickingPersonal = true;
+    final s = S.of(context);
+    ForumInteractionClient? client;
+    var boards = <Map<String, dynamic>>[];
+    try {
+      client = widget.createClient != null
+          ? await widget.createClient!()
+          : ForumInteractionClient(
+              await NetworkUtils.getDioWithPersistCookieJar(widget.user, guestForum: widget.discuz.baseURL),
+              widget.discuz.baseURL,
+            );
+      boards = await ForumFeedPreferences.forums(
+        ForumFeedPreferences.scope(widget.discuz, widget.user),
+        client,
+      );
+    } catch (error) {
+      if (mounted && sameAccount) {
+        await showForumActionError(context, forumRequestError(s, error));
+      }
+    } finally {
+      if (widget.createClient == null) client?.dio.close();
+      _pickingPersonal = false;
+    }
+    if (!mounted || !sameAccount || _myType != 'thread') return;
+    final options = {
+      '': s.forumSearchAllBoards,
+      for (final row in boards) discuzString(row['fid']): plain(row['name']),
+      if (_myBoard != null && _myBoardName != null) '$_myBoard': _myBoardName!,
+    };
+    var board = _myBoard?.toString() ?? '';
+    _keywordController.text = _myKeyword;
+    final saved = await showPostSettingsSheet<bool>(
+      context,
+      (sheet) => StatefulBuilder(
+        builder: (context, update) => PostSettingsSheet(
+          title: s.myThreadFilters,
+          hasSave: true,
+          onSave: () => Navigator.pop(sheet, true),
+          children: [
+            PlatformTextField(
+              controller: _keywordController,
+              hintText: s.forumSearchKeyword,
+            ),
+            PlatformListTile(
+              title: Text(s.forumSearchBoard),
+              subtitle: Text(options[board]!),
+              onTap: () async {
+                final next = await chooseForumOption(
+                  context,
+                  s.forumSearchBoard,
+                  options,
+                  board,
+                );
+                if (context.mounted && next != null) update(() => board = next);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true || !mounted || !sameAccount || _myType != 'thread')
+      return;
+    _myBoard = int.tryParse(board);
+    _myBoardName = _myBoard == null ? null : options[board];
+    _myKeyword = _keywordController.text.trim();
+    _changePersonal(status: _myFilter);
   }
 
   Future<void> _pickStatus() async {
@@ -349,12 +615,15 @@ class _ForumListsPageState extends State<ForumListsPage> {
         title: Text(
           widget.guide != null
               ? widget.guide!.title(s)
+              : widget.nativeGuide != null
+              ? widget.nativeGuide!.title(s)
               : widget.directory != null
               ? switch (widget.directory!) {
                   ForumDirectory.friends =>
                     widget.pickFriend ? s.mentionFriend : s.friendList,
                   ForumDirectory.hotForums => s.hotForums,
                   ForumDirectory.pinnedThreads => s.pinnedThreads,
+                  ForumDirectory.subBoards => s.forumSubBoards,
                 }
               : comments
               ? s.forumAllComments
@@ -365,12 +634,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
           ? Center(child: Text(s.forumAccountChanged))
           : Column(
               children: [
-                if (personal &&
-                    !{
-                      'guide_status_off',
-                      'my_content_unavailable',
-                      'module_not_exists',
-                    }.contains(error?.key))
+                if (personal)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
                     child: Column(
@@ -398,14 +662,26 @@ class _ForumListsPageState extends State<ForumListsPage> {
                           },
                         ),
                         if (!personalComments)
-                          PlatformChoiceChip(
-                            label: Text(
-                              s.myContentStatusValue(
-                                _statusOptions(s)[_myFilter]!,
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              PlatformChoiceChip(
+                                label: Text(
+                                  s.myContentStatusValue(
+                                    _statusOptions(s)[_myFilter]!,
+                                  ),
+                                ),
+                                selected: _myFilter != null,
+                                onSelected: (_) => _pickStatus(),
                               ),
-                            ),
-                            selected: _myFilter != null,
-                            onSelected: (_) => _pickStatus(),
+                              if (_myType == 'thread')
+                                PlatformChoiceChip(
+                                  label: Text(s.myThreadFilters),
+                                  selected:
+                                      _myBoard != null || _myKeyword.isNotEmpty,
+                                  onSelected: (_) => _pickPersonalFilters(),
+                                ),
+                            ],
                           ),
                       ],
                     ),
@@ -531,7 +807,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
                               ),
                             ),
                           );
-                        if (widget.directory == ForumDirectory.hotForums)
+                        if (boardList)
                           return PlatformListTile(
                             title: Text(plain(row['name'])),
                             subtitle: Text(
@@ -555,7 +831,10 @@ class _ForumListsPageState extends State<ForumListsPage> {
                           final comment = Comment.fromJson(row);
                           return PostCommentWidget(
                             comment,
-                            key: ValueKey('comment-${comment.id}'),
+                            key: ValueKey(comment.id > 0 ? 'comment-${comment.id}' : 'legacy-comment-$index'),
+                            onDelete: _canDeleteComments && comment.id > 0
+                                ? () => _removeComment(comment)
+                                : null,
                           );
                         }
                         return PlatformListTile(
@@ -584,6 +863,8 @@ class _ForumListsPageState extends State<ForumListsPage> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 )
+                              : _personalWeb
+                              ? Text(plain(row['forumName']))
                               : Text(
                                   '${plain(row['author'])} · ${plain(row['replies'])} ${s.forumReplies}',
                                 ),
@@ -599,7 +880,7 @@ class _ForumListsPageState extends State<ForumListsPage> {
                                       discuzInt(row['tid']),
                                       passedSubject: plain(row['subject']),
                                       initialPid:
-                                          personalComments &&
+                                          (personalComments || _personalWeb) &&
                                               discuzInt(row['pid']) > 0
                                           ? discuzInt(row['pid'])
                                           : null,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Subtle on-device intelligence highlight, respecting Reduce Motion and TickerMode.
 class SummarySweep extends StatefulWidget {

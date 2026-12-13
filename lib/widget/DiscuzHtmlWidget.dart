@@ -22,7 +22,7 @@ import 'package:discuz_flutter/widget/DiscuzCodeBlock.dart';
 import 'package:discuz_flutter/widget/DiscuzQuoteBlock.dart';
 import 'package:discuz_flutter/widget/SteamGameWidget.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart';
@@ -170,8 +170,8 @@ class DiscuzHtmlWidget extends StatelessWidget {
             }
         }
 
-        TextTheme textTheme = typography.tall.useSystemChineseFont(
-          Theme.of(context).brightness,
+        TextTheme textTheme = typography.tall.apply(
+          fontFamilyFallback: SystemChineseFont.fontFamilyFallback,
         );
         TextStyle? defaultTextStyle = textTheme.bodyLarge;
         double themeFontSize = defaultTextStyle == null

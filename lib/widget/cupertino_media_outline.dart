@@ -1,5 +1,5 @@
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// Separates embedded media from the page in the classic Cupertino appearance.
 class CupertinoMediaOutline extends StatelessWidget {

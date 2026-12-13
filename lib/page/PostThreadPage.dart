@@ -19,6 +19,8 @@ import 'SpecialThreadComposerPage.dart';
 import 'InternalWebviewBrowserPage.dart';
 import '../entity/PollDraft.dart';
 import '../client/ForumInteractionClient.dart';
+import '../client/discuz_web_client.dart';
+import '../client/forum_web_content.dart';
 import '../client/SpecialThreadForm.dart';
 
 import 'package:dio/dio.dart';
@@ -28,8 +30,8 @@ import 'package:discuz_flutter/utility/AppPlatformIcons.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:discuz_flutter/widget/CaptchaWidget.dart';
 import 'package:discuz_flutter/widget/PostTextField.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
@@ -339,6 +341,7 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
   final _voicePreviews = <RecordedForumVoice>[];
   final _pending = <String, ReplyDraftAttachment>{};
   late final int _draftUid;
+  bool _canSaveForumDraft = false;
   late final Object _draftSession;
   bool _restoringAssets = false, _draftCompleted = false;
   ReplyDraftStore? _assetStore;
@@ -1220,6 +1223,18 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
           _sortConfig = value.discuzIndexVariables.threadSorts;
         }
       });
+      if (_draftUid > 0 && _draftCurrent) {
+        try {
+          final index = await ForumInteractionClient(dio, discuz.baseURL)
+              .request('forumindex', const {});
+          if (_draftCurrent && discuzInt(index.variables['member_uid']) == _draftUid) {
+            setState(() => _canSaveForumDraft =
+                discuzPermission(discuzMap(index.variables['group'])['allowsave']) == true);
+          }
+        } catch (_) {
+          // Draft eligibility is optional on customized mobile plugins.
+        }
+      }
     } catch (error) {
       if (mounted)
         setState(
@@ -1472,11 +1487,11 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
           }
         }
         final confirmed = await _showPostConfirmation(quote, pricing);
-        if (!mounted || confirmed != true) {
+        if (!mounted || confirmed == null) {
           if (mounted) captchaController.reloadCaptcha(requiredByServer: false);
           return;
         }
-        if (!await _postThread(quote, pricing)) break;
+        if (!await _postThread(quote, pricing, saveDraft: !confirmed)) break;
       } while (_draftCurrent);
     } catch (error) {
       if (_draftCurrent)
@@ -1500,6 +1515,19 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
       return await showPlatformDialog<bool>(
         context: context,
         builder: (context) {
+          void submit(bool publish) {
+            final captcha = captchaController.value;
+            if (requiresCaptcha) {
+              final strings = S.of(context);
+              final missing = captcha == null ? strings.captchaRequired : captcha.missingInput(strings);
+              if (missing != null) {
+                EasyLoading.showError(missing);
+                return;
+              }
+            }
+            VibrationUtils.vibrateWithClickIfPossible();
+            Navigator.of(context).pop(publish);
+          }
           return PlatformAlertDialog(
             title: Text(S.of(context).pushThreadTitle),
             content: dio == null && quote == null && pricing == null
@@ -1530,19 +1558,13 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
             actions: [
               PlatformDialogAction(
                 child: Text(S.of(context).send),
-                onPressed: () {
-                  final captcha = captchaController.value;
-                  if (requiresCaptcha &&
-                      (captcha == null ||
-                          captcha.captchaFormHash.isEmpty ||
-                          captcha.verification.trim().isEmpty)) {
-                    EasyLoading.showError(S.of(context).captchaRequired);
-                    return;
-                  }
-                  VibrationUtils.vibrateWithClickIfPossible();
-                  Navigator.of(context).pop(true);
-                },
+                onPressed: () => submit(true),
               ),
+              if (_canSaveForumDraft && !_extraSettings.containsKey('cronpublishdate'))
+                PlatformDialogAction(
+                  child: Text(S.of(context).saveNewForumDraft),
+                  onPressed: () => submit(false),
+                ),
               PlatformDialogAction(
                 child: Text(S.of(context).cancel),
                 onPressed: () {
@@ -1578,17 +1600,21 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     ];
   }
 
-  Future<bool> _postThread(ReplyRewardForm? quote, _Pricing? pricing) async {
+  Future<bool> _postThread(
+    ReplyRewardForm? quote,
+    _Pricing? pricing, {
+    required bool saveDraft,
+  }) async {
     if (_sending) return false;
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
     try {
-      return await _submitThread(quote, pricing);
+      return await _submitThread(quote, pricing, saveDraft);
     } catch (error) {
       if (!mounted) return false;
       final strings = S.of(context);
       final failure = forumRequestError(strings, error, submitted: true);
-      if (failure.key == 'submit_seccode_invalid') {
+      if (failure.key == 'submit_seccode_invalid' || failure.key == 'submit_secqaa_invalid') {
         captchaController.reloadCaptcha(requiredByServer: true);
       }
       await showForumActionError(context, failure);
@@ -1598,7 +1624,9 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     }
   }
 
-  Future<bool> _submitThread(ReplyRewardForm? quote, _Pricing? pricing) async {
+  Future<bool> _submitThread(
+    ReplyRewardForm? quote, _Pricing? pricing, bool saveDraft,
+  ) async {
     // prepare client
     final account = context.read<DiscuzAndUserNotifier>();
     final session = account.sessionIdentity;
@@ -1607,7 +1635,7 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     bool isCurrent() => mounted && identical(session, account.sessionIdentity);
     final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
     try {
-      return await _sendThread(dio, user.uid, isCurrent, quote, pricing);
+      return await _sendThread(dio, user.uid, isCurrent, quote, pricing, saveDraft);
     } finally {
       dio.close();
     }
@@ -1619,6 +1647,7 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     bool Function() isCurrent,
     ReplyRewardForm? quote,
     _Pricing? pricing,
+    bool saveDraft,
   ) async {
     MobileApiClient client = MobileApiClient(dio, baseUrl: discuz.baseURL);
 
@@ -1665,7 +1694,7 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     final classified = _classified;
     final rush = _rush;
     final dataMap = <String, dynamic>{};
-    if (poll != null || classified != null || rush != null || pricing != null) {
+    if (poll != null || classified != null || rush != null || pricing != null || saveDraft) {
       final form = await loadThreadPostForm(
         api,
         fid,
@@ -1677,6 +1706,11 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
       submitHash = form
           .querySelector('input[name=formhash]')!
           .attributes['value']!;
+      if (saveDraft &&
+          (form.querySelector('input#postsave[name=save]:not([disabled])') == null ||
+              form.querySelector('button[onclick*="postsave"]:not([disabled])') == null)) {
+        throw const ForumApiException('post_not_allow_save', '', fromForum: true);
+      }
       const changed = ForumApiException(
         'post_options_changed',
         '',
@@ -1872,7 +1906,9 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
       dataMap.addAll(values);
     }
     final value = await client.postNewThread({
+      ...ExtraThreadOptions.defaults,
       ...dataMap,
+      if (saveDraft) 'save': '1',
       'formhash': submitHash,
       'fid': fid,
       'typeid': typeId,
@@ -1881,12 +1917,16 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
       'seccodehash': captchaHash,
       'seccodemodid': captchaMod,
       'seccodeverify': verification,
+      if (captchaFields != null && captchaFields.requiresAnswer) ...{
+        'secqaahash': captchaFields.questionHash,
+        'secanswer': captchaFields.questionAnswer,
+      },
     });
     if (!isCurrent()) return false;
     final result = value.errorResult;
     final strings = S.of(context);
     final code = forumMessageKey(result?.key ?? '');
-    if (code == 'submit_seccode_invalid') {
+    if (code == 'submit_seccode_invalid' || code == 'submit_secqaa_invalid') {
       captchaController.reloadCaptcha(requiredByServer: true);
       if (captchaHash.isNotEmpty) {
         EasyLoading.showError(forumResponseError(strings, value)!.content);
@@ -1895,12 +1935,22 @@ class PostThreadState extends State<PostThreadStatefulWidget> {
     }
     if (code == 'post_newthread_succeed' ||
         code == 'post_newthread_mod_succeed') {
+      if (saveDraft) {
+        final pid = value.postedTid > 0 && value.postedPid > 0
+            ? await ForumWebContentClient(DiscuzWebClient(api))
+                .apiDraftPage(uid, fid, value.postedTid)
+            : null;
+        if (!isCurrent()) return false;
+        if (pid == null || pid != value.postedPid) {
+          throw const ForumApiException('forum_settings_unconfirmed', '', fromForum: true);
+        }
+      }
       _draftCompleted = true;
       await _draftWrite;
       if (draft?.key != null)
         await (await AppDatabase.getDraftDao()).deleteDraft(draft!);
       if (!mounted) return false;
-      EasyLoading.showSuccess(result!.content);
+      EasyLoading.showSuccess(saveDraft ? strings.savedNewForumDraft : result!.content);
       Navigator.of(context).pop();
     } else {
       final failure = forumResponseError(strings, value);

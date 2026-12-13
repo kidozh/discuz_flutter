@@ -108,150 +108,160 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m38(size) => "x ${size}";
 
-  static String m39(status) =>
+  static String m39(name) =>
+      "Blocking ${name} also ends the friendship if you are friends.";
+
+  static String m40(name) => "Add ${name}";
+
+  static String m41(count) =>
+      "Recipients · ${count} selected · Choose at least 2";
+
+  static String m42(status) =>
       "The server rejected the request (HTTP ${status}). Try opening the site in a browser.";
 
-  static String m40(status) =>
+  static String m43(status) =>
       "The server is temporarily unavailable (HTTP ${status}). Try again later.";
 
-  static String m41(status) =>
+  static String m44(status) =>
       "The server timed out (HTTP ${status}). Try again later.";
 
-  static String m42(version) =>
+  static String m45(percent) => "Progress ${percent}%";
+
+  static String m46(version) =>
       "- Sent via [url=https://discuzhub.kidozh.com/]DisFly[/url] v${version}.";
 
-  static String m43(device, version) =>
+  static String m47(device, version) =>
       "- Sent by ${device}\'s [url=https://discuzhub.kidozh.com/]DisFly[/url] v${version}.";
 
-  static String m44(device) => "Sent by ${device}.";
+  static String m48(device) => "Sent by ${device}.";
 
-  static String m45(language) => "Not support ${language}";
+  static String m49(language) => "Not support ${language}";
 
-  static String m46(readAccess, star) =>
+  static String m50(readAccess, star) =>
       "Read Access: ${readAccess} and Star: ${star}";
 
-  static String m47(hour) => "${hour} hours ago";
+  static String m51(hour) => "${hour} hours ago";
 
-  static String m48(hour) => "${hour} hours later";
+  static String m52(hour) => "${hour} hours later";
 
-  static String m49(uri) => "Unable to open the uri: ${uri}.";
+  static String m53(uri) => "Unable to open the uri: ${uri}.";
 
-  static String m50(name) => "${name}\'s Linux device";
+  static String m54(name) => "${name}\'s Linux device";
 
-  static String m51(name) => "${name}\'s MacOS device";
+  static String m55(name) => "${name}\'s MacOS device";
 
-  static String m52(min) => "${min} minutes ago";
+  static String m56(min) => "${min} minutes ago";
 
-  static String m53(min) => "${min} minutes later";
+  static String m57(min) => "${min} minutes later";
 
-  static String m54(count) => "${count} selected";
+  static String m58(count) => "${count} selected";
 
-  static String m55(count, limit) => "${count} selected, up to ${limit}";
+  static String m59(count, limit) => "${count} selected, up to ${limit}";
 
-  static String m56(status) => "Status: ${status}";
+  static String m60(status) => "Status: ${status}";
 
-  static String m57(discuz) =>
+  static String m61(discuz) =>
       "No subscription channel exists for ${discuz} now.";
 
-  static String m58(downloaded) => "Downloaded ${downloaded} MB";
+  static String m62(downloaded) => "Downloaded ${downloaded} MB";
 
-  static String m59(hour) => "${hour} hour(s).";
+  static String m63(hour) => "${hour} hour(s).";
 
-  static String m60(amount) => "Estimated proceeds per purchase ${amount}";
+  static String m64(amount) => "Estimated proceeds per purchase ${amount}";
 
-  static String m61(maximum) =>
+  static String m65(maximum) =>
       "Maximum ${maximum}. Leave blank or enter 0 to make it free.";
 
-  static String m62(pictureBedName) => "Service provided by ${pictureBedName}";
+  static String m66(pictureBedName) => "Service provided by ${pictureBedName}";
 
-  static String m63(time) => "Poll will expire at ${time}.";
+  static String m67(time) => "Poll will expire at ${time}.";
 
-  static String m64(count) => "The forum allows 2–${count} options.";
+  static String m68(count) => "The forum allows 2–${count} options.";
 
-  static String m65(count) => "Choose image for option ${count}";
+  static String m69(count) => "Choose image for option ${count}";
 
-  static String m66(count) =>
+  static String m70(count) =>
       "${Intl.plural(count, one: '1 voter', other: '${count} voters')}";
 
-  static String m67(count) => "Choose up to ${count} options";
+  static String m71(count) => "Choose up to ${count} options";
 
-  static String m68(people) => "${people} have voted.";
+  static String m72(people) => "${people} have voted.";
 
-  static String m69(pos) => "# ${pos}";
+  static String m73(pos) => "# ${pos}";
 
-  static String m70(discuz) => "${discuz} may not support push service";
+  static String m74(discuz) => "${discuz} may not support push service";
 
-  static String m71(number) => "Remove image ${number}";
+  static String m75(number) => "Remove image ${number}";
 
-  static String m72(count) => "Remove option ${count}";
+  static String m76(count) => "Remove option ${count}";
 
-  static String m73(percent) => "Chance of receiving a reward: ${percent}%";
+  static String m77(percent) => "Chance of receiving a reward: ${percent}%";
 
-  static String m74(amount, credit) =>
+  static String m78(amount, credit) =>
       "Reward per eligible reply: ${amount} ${credit}";
 
-  static String m75(count) => "Maximum per member: ${count}";
+  static String m79(count) => "Maximum per member: ${count}";
 
-  static String m76(amount) => "Reply reward +${amount}";
+  static String m80(amount) => "Reply reward +${amount}";
 
-  static String m77(count) => "Rewards remaining: ${count}";
+  static String m81(count) => "Rewards remaining: ${count}";
 
-  static String m78(pid, ptid, author, fullTimeString, trimMessage) =>
+  static String m82(pid, ptid, author, fullTimeString, trimMessage) =>
       "[quote][size=2][url=forum.php?mod=redirect&goto=findpost&pid=${pid}&ptid=${ptid}]${author} posted at ${fullTimeString}[/url][/size]\n${trimMessage}[/quote]";
 
-  static String m79(name) => "Report ${name}";
+  static String m83(name) => "Report ${name}";
 
-  static String m80(discuzName) => "Report to the ${discuzName} Successfully";
+  static String m84(discuzName) => "Report to the ${discuzName} Successfully";
 
-  static String m81(amount) => "Total including the fee: ${amount}";
+  static String m85(amount) => "Total including the fee: ${amount}";
 
-  static String m82(time) => "Ends in ${time}";
+  static String m86(time) => "Ends in ${time}";
 
-  static String m83(count) => "Maximum replies per member: ${count}";
+  static String m87(count) => "Maximum replies per member: ${count}";
 
-  static String m84(time) => "Starts in ${time}";
+  static String m88(time) => "Starts in ${time}";
 
-  static String m85(floor) => "Closes at floor ${floor}";
+  static String m89(floor) => "Closes at floor ${floor}";
 
-  static String m86(period) => "More than ${period} ago";
+  static String m90(period) => "More than ${period} ago";
 
-  static String m87(count) => "${count} loaded";
+  static String m91(count) => "${count} loaded";
 
-  static String m88(period) => "Within the last ${period}";
+  static String m92(period) => "Within the last ${period}";
 
-  static String m89(username, discuzName) =>
+  static String m93(username, discuzName) =>
       "User ${username} sign in at ${discuzName} successfully.";
 
-  static String m90(discuzName) => "Sign in at ${discuzName}";
+  static String m94(discuzName) => "Sign in at ${discuzName}";
 
-  static String m91(index) => "Smiley #${index}";
+  static String m95(index) => "Smiley #${index}";
 
-  static String m92(name) => "Related game: ${name}";
+  static String m96(name) => "Related game: ${name}";
 
-  static String m93(checked, allowed) => "Submit (${checked} / ${allowed})";
+  static String m97(checked, allowed) => "Submit (${checked} / ${allowed})";
 
-  static String m94(title) => "Successfully remove view history ${title}.";
+  static String m98(title) => "Successfully remove view history ${title}.";
 
-  static String m95(filename) => "Successfully download file: ${filename}.";
+  static String m99(filename) => "Successfully download file: ${filename}.";
 
-  static String m96(num) =>
+  static String m100(num) =>
       "All ${num} favorite threads are synced from the server.";
 
-  static String m97(num) => "RP ${num}";
+  static String m101(num) => "RP ${num}";
 
-  static String m98(reply) => "${reply} replies";
+  static String m102(reply) => "${reply} replies";
 
-  static String m99(view) => "${view} views";
+  static String m103(view) => "${view} views";
 
-  static String m100(username) => "User ${username} expired";
+  static String m104(username) => "User ${username} expired";
 
-  static String m101(uid) => "UserId ${uid}";
+  static String m105(uid) => "UserId ${uid}";
 
-  static String m102(user) => "View ${user}\'s profile.";
+  static String m106(user) => "View ${user}\'s profile.";
 
-  static String m103(version) => "Welcome to version ${version}";
+  static String m107(version) => "Welcome to version ${version}";
 
-  static String m104(name) => "${name}\'s Windows device";
+  static String m108(name) => "${name}\'s Windows device";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -815,6 +825,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "Following feed",
     ),
     "communityFriendSent": MessageLookupByLibrary.simpleMessage("Request sent"),
+    "communityGroupApproval": MessageLookupByLibrary.simpleMessage(
+      "Approval required",
+    ),
+    "communityGroupClosed": MessageLookupByLibrary.simpleMessage(
+      "Closed to new members",
+    ),
+    "communityGroupInfo": MessageLookupByLibrary.simpleMessage(
+      "Group access and categories",
+    ),
+    "communityGroupInviteOnly": MessageLookupByLibrary.simpleMessage(
+      "Invitation required",
+    ),
+    "communityGroupOpen": MessageLookupByLibrary.simpleMessage(
+      "Open membership",
+    ),
+    "communityGroupPrivate": MessageLookupByLibrary.simpleMessage(
+      "Only members can view discussions",
+    ),
+    "communityGroupPublic": MessageLookupByLibrary.simpleMessage(
+      "Anyone can view discussions",
+    ),
     "communityGroupRequests": MessageLookupByLibrary.simpleMessage(
       "Membership requests",
     ),
@@ -1244,12 +1275,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "favoriteNoUpdates": MessageLookupByLibrary.simpleMessage(
       "No new replies in favorites",
     ),
+    "favoriteNote": MessageLookupByLibrary.simpleMessage(
+      "Bookmark note (optional)",
+    ),
     "favoriteSyncIncomplete": MessageLookupByLibrary.simpleMessage(
       "The forum returned an incomplete favorites list. Pull to retry.",
     ),
     "favoriteThread": MessageLookupByLibrary.simpleMessage("Favorite threads"),
     "favoriteThreadTooltip": MessageLookupByLibrary.simpleMessage(
       "Favorite thread",
+    ),
+    "favoriteWithNote": MessageLookupByLibrary.simpleMessage(
+      "Bookmark with a note",
     ),
     "favorites": MessageLookupByLibrary.simpleMessage("Favorites"),
     "feedForumsHint": MessageLookupByLibrary.simpleMessage(
@@ -1282,9 +1319,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumActionFailed": MessageLookupByLibrary.simpleMessage(
       "Action not completed",
     ),
+    "forumActionReasonRequired": MessageLookupByLibrary.simpleMessage(
+      "The forum requires a reason for this action.",
+    ),
     "forumActivitiesJoined": MessageLookupByLibrary.simpleMessage("Signed up"),
     "forumActivitiesOrganized": MessageLookupByLibrary.simpleMessage(
       "Organized",
+    ),
+    "forumActivityExport": MessageLookupByLibrary.simpleMessage(
+      "Export registration CSV",
+    ),
+    "forumActivityExportInvalid": MessageLookupByLibrary.simpleMessage(
+      "The forum did not return a registration CSV.",
     ),
     "forumAddBlockedKeyword": MessageLookupByLibrary.simpleMessage(
       "Add blocked keyword",
@@ -1304,6 +1350,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumApiUnavailable": MessageLookupByLibrary.simpleMessage(
       "This forum does not provide the mobile API needed for this feature. Try opening it in a browser.",
+    ),
+    "forumAppendPost": MessageLookupByLibrary.simpleMessage("Add a postscript"),
+    "forumAppendTooLong": MessageLookupByLibrary.simpleMessage(
+      "A postscript can be up to 200 characters.",
+    ),
+    "forumAttachmentBuyerHistory": MessageLookupByLibrary.simpleMessage(
+      "Attachment purchase history",
     ),
     "forumAutoLoginFailed": MessageLookupByLibrary.simpleMessage(
       "Automatic sign-in failed.",
@@ -1326,6 +1379,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumBalanceAfterPurchase": MessageLookupByLibrary.simpleMessage(
       "Balance after purchase",
     ),
+    "forumBlacklist": MessageLookupByLibrary.simpleMessage("Forum blacklist"),
+    "forumBlacklistDescription": MessageLookupByLibrary.simpleMessage(
+      "Applies to this forum account and syncs with the website.",
+    ),
+    "forumBlacklistSideEffect": m39,
+    "forumBlockMember": MessageLookupByLibrary.simpleMessage(
+      "Add to forum blacklist",
+    ),
     "forumBlockedKeywords": MessageLookupByLibrary.simpleMessage(
       "Blocked keywords",
     ),
@@ -1335,6 +1396,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumBuyThread": MessageLookupByLibrary.simpleMessage("Buy thread"),
     "forumCaptchaIncorrect": MessageLookupByLibrary.simpleMessage(
       "The verification code was incorrect or expired. Refresh it and try again.",
+    ),
+    "forumCollectionReason": MessageLookupByLibrary.simpleMessage(
+      "Reason for adding this thread",
     ),
     "forumCollections": MessageLookupByLibrary.simpleMessage(
       "Thread collections",
@@ -1353,8 +1417,49 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumCreateGroupPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "Your user group cannot create groups.",
     ),
+    "forumCreditDebitAmount": MessageLookupByLibrary.simpleMessage(
+      "Amount debited",
+    ),
+    "forumCreditDebitType": MessageLookupByLibrary.simpleMessage("Pay with"),
+    "forumCreditExchange": MessageLookupByLibrary.simpleMessage(
+      "Exchange credits",
+    ),
+    "forumCreditFee": MessageLookupByLibrary.simpleMessage("Transaction fee"),
+    "forumCreditReceiveAmount": MessageLookupByLibrary.simpleMessage(
+      "Amount received",
+    ),
+    "forumCreditReceiveType": MessageLookupByLibrary.simpleMessage("Receive"),
+    "forumCreditRecipient": MessageLookupByLibrary.simpleMessage("Recipient"),
+    "forumCreditTransfer": MessageLookupByLibrary.simpleMessage(
+      "Transfer credits",
+    ),
     "forumCreditsInsufficient": MessageLookupByLibrary.simpleMessage(
       "Your forum credit balance is too low for this action.",
+    ),
+    "forumDebateBestSpeaker": MessageLookupByLibrary.simpleMessage(
+      "Best debater",
+    ),
+    "forumDebateDraw": MessageLookupByLibrary.simpleMessage("Draw"),
+    "forumDebateRuling": MessageLookupByLibrary.simpleMessage(
+      "Submit debate ruling",
+    ),
+    "forumDebateWinner": MessageLookupByLibrary.simpleMessage("Winner"),
+    "forumDefaultSort": MessageLookupByLibrary.simpleMessage("Board default"),
+    "forumDeleteComment": MessageLookupByLibrary.simpleMessage(
+      "Delete comment",
+    ),
+    "forumDeletePermanent": MessageLookupByLibrary.simpleMessage(
+      "This board has no recycle bin. The threads will be permanently deleted.",
+    ),
+    "forumDeleteRecycleUnknown": MessageLookupByLibrary.simpleMessage(
+      "The board’s recycle bin setting could not be verified. Deletion may be permanent.",
+    ),
+    "forumDeleteToRecycleBin": MessageLookupByLibrary.simpleMessage(
+      "This board uses a recycle bin. A moderator can restore the threads.",
+    ),
+    "forumDeleteTopic": MessageLookupByLibrary.simpleMessage("Delete threads"),
+    "forumDisableReplyNotices": MessageLookupByLibrary.simpleMessage(
+      "Turn off forum reply notifications",
     ),
     "forumDisplaySettingsTitle": MessageLookupByLibrary.simpleMessage(
       "Interface display",
@@ -1366,8 +1471,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumDnsFailure": MessageLookupByLibrary.simpleMessage(
       "Could not look up the server address. Check the site address and your network connection.",
     ),
+    "forumDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "This forum or board does not allow forum drafts here.",
+    ),
+    "forumEditCollection": MessageLookupByLibrary.simpleMessage(
+      "Edit collection",
+    ),
     "forumEditProfile": MessageLookupByLibrary.simpleMessage("Edit profile"),
     "forumEmpty": MessageLookupByLibrary.simpleMessage("No content yet"),
+    "forumEnableReplyNotices": MessageLookupByLibrary.simpleMessage(
+      "Turn on forum reply notifications",
+    ),
     "forumFeatureDisabled": MessageLookupByLibrary.simpleMessage(
       "The forum has disabled this feature or temporarily closed access.",
     ),
@@ -1425,13 +1539,26 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumFilterTimeToday": MessageLookupByLibrary.simpleMessage("Today"),
     "forumFilterTypeIdTitle": MessageLookupByLibrary.simpleMessage("Category"),
+    "forumFollowCollection": MessageLookupByLibrary.simpleMessage(
+      "Follow collection",
+    ),
     "forumFormExpired": MessageLookupByLibrary.simpleMessage(
       "The forum rejected the current session or form. Refresh the page before submitting again.",
     ),
+    "forumGroupAddRecipient": m40,
     "forumGroupChangeIcon": MessageLookupByLibrary.simpleMessage(
       "Choose group icon",
     ),
+    "forumGroupFirstMessage": MessageLookupByLibrary.simpleMessage(
+      "First message",
+    ),
+    "forumGroupRecipientHint": MessageLookupByLibrary.simpleMessage(
+      "Find a friend or enter a username",
+    ),
+    "forumGroupRecipients": m41,
+    "forumGroupSubject": MessageLookupByLibrary.simpleMessage("Group title"),
     "forumGuide": MessageLookupByLibrary.simpleMessage("Forum guide"),
+    "forumGuideSofa": MessageLookupByLibrary.simpleMessage("Unanswered topics"),
     "forumHttpForbidden": MessageLookupByLibrary.simpleMessage(
       "The server refused access (HTTP 403). Check your permissions or open the site in a browser.",
     ),
@@ -1441,9 +1568,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumHttpRateLimited": MessageLookupByLibrary.simpleMessage(
       "The server is receiving too many requests (HTTP 429). Wait a moment before trying again.",
     ),
-    "forumHttpRejected": m39,
-    "forumHttpServerError": m40,
-    "forumHttpTimeout": m41,
+    "forumHttpRejected": m42,
+    "forumHttpServerError": m43,
+    "forumHttpTimeout": m44,
     "forumHttpTooLarge": MessageLookupByLibrary.simpleMessage(
       "The server rejected the request because it was too large (HTTP 413). Try a smaller file.",
     ),
@@ -1468,6 +1595,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumMemberContent": MessageLookupByLibrary.simpleMessage("Member posts"),
     "forumMentionPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "Your user group cannot mention friends.",
+    ),
+    "forumMergeOtherTopic": MessageLookupByLibrary.simpleMessage(
+      "Topic ID (TID) to merge into this topic",
+    ),
+    "forumMergeReview": MessageLookupByLibrary.simpleMessage(
+      "The topic below will merge into the current topic. Its original topic entry will be removed.",
+    ),
+    "forumMergeTopic": MessageLookupByLibrary.simpleMessage("Merge topics"),
+    "forumMicroCommunity": MessageLookupByLibrary.simpleMessage(
+      "Micro community",
+    ),
+    "forumMobileSearch": MessageLookupByLibrary.simpleMessage(
+      "Search with the forum API",
+    ),
+    "forumMobileSearchCost": MessageLookupByLibrary.simpleMessage(
+      "The forum may charge search credits again when loading another page.",
     ),
     "forumModerationCenter": MessageLookupByLibrary.simpleMessage(
       "Moderation center",
@@ -1496,16 +1639,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumMyRewards": MessageLookupByLibrary.simpleMessage("My bounties"),
     "forumMyThreads": MessageLookupByLibrary.simpleMessage("My threads"),
     "forumMyTrades": MessageLookupByLibrary.simpleMessage("My trades"),
+    "forumNewGroupMessage": MessageLookupByLibrary.simpleMessage(
+      "New group message",
+    ),
     "forumNoMore": MessageLookupByLibrary.simpleMessage("All loaded"),
     "forumNoMutedThreads": MessageLookupByLibrary.simpleMessage(
       "No muted threads",
     ),
     "forumNotRecommended": MessageLookupByLibrary.simpleMessage("Disliked"),
+    "forumNotifyModeration": MessageLookupByLibrary.simpleMessage(
+      "Notify affected users",
+    ),
     "forumPasswordRequired": MessageLookupByLibrary.simpleMessage(
       "This board requires the correct board password. Open it in a browser to continue.",
     ),
     "forumPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "The forum did not grant your account permission for this action.",
+    ),
+    "forumPmPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Private message settings",
+    ),
+    "forumPrivacySettings": MessageLookupByLibrary.simpleMessage(
+      "Forum privacy",
     ),
     "forumPrivateMessagePermissionDenied": MessageLookupByLibrary.simpleMessage(
       "Your user group cannot send private messages.",
@@ -1531,14 +1686,44 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forumRecommend": MessageLookupByLibrary.simpleMessage("Like"),
     "forumRecommended": MessageLookupByLibrary.simpleMessage("Liked"),
+    "forumRecycleArchive": MessageLookupByLibrary.simpleMessage(
+      "Reply archive",
+    ),
+    "forumRecycleAuthor": MessageLookupByLibrary.simpleMessage(
+      "Author username",
+    ),
+    "forumRecycleBin": MessageLookupByLibrary.simpleMessage("Recycle bin"),
+    "forumRecycleKeyword": MessageLookupByLibrary.simpleMessage("Keyword"),
+    "forumRecycleReplies": MessageLookupByLibrary.simpleMessage(
+      "Deleted replies",
+    ),
+    "forumRecycleRestore": MessageLookupByLibrary.simpleMessage("Restore"),
+    "forumRecycleThreads": MessageLookupByLibrary.simpleMessage(
+      "Deleted threads",
+    ),
     "forumRedirectUnavailable": MessageLookupByLibrary.simpleMessage(
       "The forum’s board redirect could not be opened.",
     ),
     "forumRefresh": MessageLookupByLibrary.simpleMessage("Refresh"),
+    "forumRegisterViaBrowser": MessageLookupByLibrary.simpleMessage(
+      "Register on the forum website",
+    ),
     "forumRelatedThreads": MessageLookupByLibrary.simpleMessage(
       "Related threads",
     ),
+    "forumRelationshipPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Friend and follow permissions",
+    ),
+    "forumRemoveCollectionThread": MessageLookupByLibrary.simpleMessage(
+      "Remove from collection",
+    ),
     "forumReplies": MessageLookupByLibrary.simpleMessage("replies"),
+    "forumReplyNoticesDisabled": MessageLookupByLibrary.simpleMessage(
+      "Forum reply notifications are off",
+    ),
+    "forumReplyNoticesEnabled": MessageLookupByLibrary.simpleMessage(
+      "Forum reply notifications are on",
+    ),
     "forumReplyThreadsHint": MessageLookupByLibrary.simpleMessage(
       "These are threads you replied to. Open a thread to read it.",
     ),
@@ -1550,6 +1735,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumRewardSolved": MessageLookupByLibrary.simpleMessage("Solved"),
     "forumRewardStatus": MessageLookupByLibrary.simpleMessage("Reward status"),
     "forumRewardUnsolved": MessageLookupByLibrary.simpleMessage("Unsolved"),
+    "forumSaveChanges": MessageLookupByLibrary.simpleMessage("Save changes"),
     "forumSearchAllBoards": MessageLookupByLibrary.simpleMessage("All boards"),
     "forumSearchBoard": MessageLookupByLibrary.simpleMessage("Search board"),
     "forumSearchKeyword": MessageLookupByLibrary.simpleMessage("Title keyword"),
@@ -1575,13 +1761,54 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumSignInRequired": MessageLookupByLibrary.simpleMessage(
       "Sign in to this forum first",
     ),
+    "forumSiteBoards": MessageLookupByLibrary.simpleMessage("Total forums"),
+    "forumSiteCharset": MessageLookupByLibrary.simpleMessage(
+      "Character encoding",
+    ),
+    "forumSiteCookieCheck": MessageLookupByLibrary.simpleMessage(
+      "Test forum cookies",
+    ),
+    "forumSiteCookieMissing": MessageLookupByLibrary.simpleMessage(
+      "The forum did not return the test cookie.",
+    ),
+    "forumSiteCookieOk": MessageLookupByLibrary.simpleMessage(
+      "The forum returned the test cookie.",
+    ),
+    "forumSiteInfo": MessageLookupByLibrary.simpleMessage("Site information"),
+    "forumSiteMembers": MessageLookupByLibrary.simpleMessage("Total members"),
+    "forumSiteMobileVersion": MessageLookupByLibrary.simpleMessage(
+      "Mobile plugin",
+    ),
+    "forumSitePosts": MessageLookupByLibrary.simpleMessage("Total posts"),
+    "forumSiteSoftware": MessageLookupByLibrary.simpleMessage("Forum version"),
+    "forumSiteTopics": MessageLookupByLibrary.simpleMessage("Total topics"),
     "forumSortPosts": MessageLookupByLibrary.simpleMessage("Filter and sort"),
+    "forumSpacePrivacy": MessageLookupByLibrary.simpleMessage(
+      "Who can see my profile space",
+    ),
+    "forumSplitFloors": MessageLookupByLibrary.simpleMessage(
+      "Floors to move (comma-separated, e.g. 2, 5)",
+    ),
+    "forumSplitReview": MessageLookupByLibrary.simpleMessage(
+      "The following replies will move to the new topic.",
+    ),
+    "forumSplitSubject": MessageLookupByLibrary.simpleMessage(
+      "Title of the new topic",
+    ),
+    "forumSplitTopic": MessageLookupByLibrary.simpleMessage("Split topic"),
+    "forumSubBoards": MessageLookupByLibrary.simpleMessage("Subforums"),
     "forumSubmissionUnknown": MessageLookupByLibrary.simpleMessage(
       "The submission result is unknown. Refresh to check its status before trying again.",
     ),
+    "forumTaskApply": MessageLookupByLibrary.simpleMessage("Apply for task"),
+    "forumTaskClaim": MessageLookupByLibrary.simpleMessage("Claim reward"),
+    "forumTaskProgress": m45,
     "forumTasks": MessageLookupByLibrary.simpleMessage("Forum tasks"),
     "forumTasksAvailable": MessageLookupByLibrary.simpleMessage("Available"),
     "forumTasksCompleted": MessageLookupByLibrary.simpleMessage("Completed"),
+    "forumTasksFailed": MessageLookupByLibrary.simpleMessage(
+      "Failed forum tasks",
+    ),
     "forumTasksInProgress": MessageLookupByLibrary.simpleMessage("In progress"),
     "forumThreadClosed": MessageLookupByLibrary.simpleMessage(
       "This topic is closed and no longer accepts new replies.",
@@ -1590,13 +1817,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "forumThreadTagsHint": MessageLookupByLibrary.simpleMessage(
       "Tags (comma-separated, up to 5)",
     ),
+    "forumTopicChangeInvalid": MessageLookupByLibrary.simpleMessage(
+      "Check the reply floors or the ordinary topic to merge.",
+    ),
+    "forumTopicIcon": MessageLookupByLibrary.simpleMessage(
+      "Set thread list icon",
+    ),
+    "forumTopicStamp": MessageLookupByLibrary.simpleMessage("Thread stamp"),
     "forumTradeBought": MessageLookupByLibrary.simpleMessage("Purchases"),
     "forumTradeSold": MessageLookupByLibrary.simpleMessage("Sales"),
+    "forumTradeThreads": MessageLookupByLibrary.simpleMessage("Trade topics"),
+    "forumUnblockMember": MessageLookupByLibrary.simpleMessage(
+      "Remove from forum blacklist",
+    ),
     "forumUnexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error interrupted the operation. Please try again.",
     ),
     "forumUnexpectedResponse": MessageLookupByLibrary.simpleMessage(
       "The app could not read the server response. Try refreshing.",
+    ),
+    "forumUnfollowCollection": MessageLookupByLibrary.simpleMessage(
+      "Unfollow collection",
     ),
     "forumUnmuteThread": MessageLookupByLibrary.simpleMessage("Unmute"),
     "forumWebpageRedirect": MessageLookupByLibrary.simpleMessage(
@@ -1610,13 +1851,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "friendNumber": MessageLookupByLibrary.simpleMessage("Friends"),
     "friendRequest": MessageLookupByLibrary.simpleMessage("Add friend"),
     "friendRequests": MessageLookupByLibrary.simpleMessage("Friend requests"),
-    "fromAppOnlySignature": m42,
-    "fromAppSignature": m43,
-    "fromDeviceSignature": m44,
+    "fromAppOnlySignature": m46,
+    "fromAppSignature": m47,
+    "fromDeviceSignature": m48,
     "fuchsia": MessageLookupByLibrary.simpleMessage("Fuchsia"),
     "gameComingSoon": MessageLookupByLibrary.simpleMessage("Coming Soon"),
     "gameFreeOfCharge": MessageLookupByLibrary.simpleMessage("Free"),
-    "gameLanguageNotSupported": m45,
+    "gameLanguageNotSupported": m49,
     "goToPushSetting": MessageLookupByLibrary.simpleMessage(
       "Enable push service",
     ),
@@ -1644,7 +1885,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "groupChatRemoveMember": MessageLookupByLibrary.simpleMessage(
       "Remove member",
     ),
-    "groupInfoDescription": m46,
+    "groupInfoDescription": m50,
     "groupPrivateMessage": MessageLookupByLibrary.simpleMessage("Group chat"),
     "groupPrivateMessageUnavailable": MessageLookupByLibrary.simpleMessage(
       "The forum could not confirm access to this group chat or the member change.",
@@ -1666,8 +1907,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotForums": MessageLookupByLibrary.simpleMessage("Popular forums"),
     "hotThread": MessageLookupByLibrary.simpleMessage("Popular"),
     "hour": MessageLookupByLibrary.simpleMessage("H"),
-    "hourAgo": m47,
-    "hourLater": m48,
+    "hourAgo": m51,
+    "hourLater": m52,
     "httpBrowseWarn": MessageLookupByLibrary.simpleMessage(
       "HTTP protocol warning",
     ),
@@ -1737,8 +1978,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "legalInformation": MessageLookupByLibrary.simpleMessage(
       "Legal information",
     ),
-    "linkUnableToOpen": m49,
-    "linuxDeviceName": m50,
+    "linkUnableToOpen": m53,
+    "linuxDeviceName": m54,
     "liquidGlassStyle": MessageLookupByLibrary.simpleMessage("Liquid Glass"),
     "liquidGlassStyleDescription": MessageLookupByLibrary.simpleMessage(
       "Native glass controls on iOS / iPadOS 26 or later.",
@@ -1774,7 +2015,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "loginSubtitle": MessageLookupByLibrary.simpleMessage("Add a new user"),
     "loginTitle": MessageLookupByLibrary.simpleMessage("Login"),
-    "macOSDeviceName": m51,
+    "macOSDeviceName": m55,
     "manageAccount": MessageLookupByLibrary.simpleMessage("Manage account"),
     "manageAccountTitle": MessageLookupByLibrary.simpleMessage(
       "Manage accounts",
@@ -1792,6 +2033,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "manualControl": MessageLookupByLibrary.simpleMessage("Manual control"),
     "manualControlDescribe": MessageLookupByLibrary.simpleMessage(
       "Control the timing of completion of refresh and load",
+    ),
+    "markAllNoticesRead": MessageLookupByLibrary.simpleMessage(
+      "Mark all forum notifications as read",
     ),
     "markPrivateMessagesRead": MessageLookupByLibrary.simpleMessage(
       "Mark all as read",
@@ -1815,8 +2059,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Move category switching into the home title. Tap the title to choose a category. Off by default.",
     ),
     "minute": MessageLookupByLibrary.simpleMessage("M"),
-    "minuteAgo": m52,
-    "minuteLater": m53,
+    "minuteAgo": m56,
+    "minuteLater": m57,
     "mobileTemplateNotFound": MessageLookupByLibrary.simpleMessage(
       "This page is optimized for web view.",
     ),
@@ -1849,8 +2093,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "modMove": MessageLookupByLibrary.simpleMessage("Move thread"),
     "modNoExpiration": MessageLookupByLibrary.simpleMessage("No expiration"),
     "modOpen": MessageLookupByLibrary.simpleMessage("Reopen thread"),
-    "modSelected": m54,
-    "modSelectionLimit": m55,
+    "modSelected": m58,
+    "modSelectionLimit": m59,
     "modStick": MessageLookupByLibrary.simpleMessage("Pin in this forum"),
     "modUndigest": MessageLookupByLibrary.simpleMessage("Remove digest"),
     "modUnhighlight": MessageLookupByLibrary.simpleMessage("Remove highlight"),
@@ -1883,7 +2127,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Forum drafts",
     ),
     "myContentStatus": MessageLookupByLibrary.simpleMessage("Thread status"),
-    "myContentStatusValue": m56,
+    "myContentStatusValue": m60,
     "myContentTitle": MessageLookupByLibrary.simpleMessage("My content"),
     "myContentUnavailable": MessageLookupByLibrary.simpleMessage(
       "This forum has not enabled the My content API.",
@@ -1891,6 +2135,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "myForumCollections": MessageLookupByLibrary.simpleMessage(
       "My collections",
     ),
+    "myThreadFilters": MessageLookupByLibrary.simpleMessage("Board and title"),
     "navigateToWebPage": MessageLookupByLibrary.simpleMessage("Go to web."),
     "neteaseOpenSong": MessageLookupByLibrary.simpleMessage(
       "Open in NetEase Cloud Music",
@@ -1936,7 +2181,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "noSmileyFoundInDB": MessageLookupByLibrary.simpleMessage(
       "Try to use the first smiley?",
     ),
-    "noSubscribeChannelProvided": m57,
+    "noSubscribeChannelProvided": m61,
     "noticeActivities": MessageLookupByLibrary.simpleMessage("Activities"),
     "noticeMentions": MessageLookupByLibrary.simpleMessage("Mentions"),
     "noticeRatings": MessageLookupByLibrary.simpleMessage("Ratings"),
@@ -1987,7 +2232,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDeviceAiDownloadModel": MessageLookupByLibrary.simpleMessage(
       "Download model",
     ),
-    "onDeviceAiDownloadProgress": m58,
+    "onDeviceAiDownloadProgress": m62,
     "onDeviceAiDownloadingModel": MessageLookupByLibrary.simpleMessage(
       "Downloading model…",
     ),
@@ -2061,7 +2306,7 @@ class MessageLookup extends MessageLookupByLibrary {
         ),
     "onDeviceAiTemporarilyUnavailableTitle":
         MessageLookupByLibrary.simpleMessage("Temporarily unavailable"),
-    "onlineHours": m59,
+    "onlineHours": m63,
     "onlineHoursTitle": MessageLookupByLibrary.simpleMessage("Online Time"),
     "onlyUnreadMessages": MessageLookupByLibrary.simpleMessage("Unread"),
     "onlyViewAuthor": MessageLookupByLibrary.simpleMessage(
@@ -2093,18 +2338,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "outerlinkOpenTitle": MessageLookupByLibrary.simpleMessage(
       "The link doesn\'t belong to the BBS",
     ),
+    "ownerReplyNoticesOff": MessageLookupByLibrary.simpleMessage(
+      "Reply alerts are off for this topic. Enable them to get forum notices for new replies without quotes.",
+    ),
     "paidPostClear": MessageLookupByLibrary.simpleMessage("Clear pricing"),
     "paidPostFilePrice": MessageLookupByLibrary.simpleMessage(
       "Attachment price",
     ),
-    "paidPostIncome": m60,
+    "paidPostIncome": m64,
     "paidPostInvalid": MessageLookupByLibrary.simpleMessage(
       "Enter whole numbers within the limit. A paid thread must earn credits after fees.",
     ),
     "paidPostNeedsOrdinaryThread": MessageLookupByLibrary.simpleMessage(
       "Switch back to a regular thread or clear pricing in post settings.",
     ),
-    "paidPostRange": m61,
+    "paidPostRange": m65,
     "paidPostRulesChanged": MessageLookupByLibrary.simpleMessage(
       "The forum pricing rules changed. Review the pricing settings again.",
     ),
@@ -2149,7 +2397,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pictureBedTermsSubtitle": MessageLookupByLibrary.simpleMessage(
       "This service is not provided by us but the 3rd party services and we exclude all warranties for it. Using our service does not mean you are granted with 3rd party service as mentioned in our terms. You shall agree to their terms before using 3rd party service.",
     ),
-    "pictureBedTermsTitle": m62,
+    "pictureBedTermsTitle": m66,
     "pictureBedTestAndSave": MessageLookupByLibrary.simpleMessage(
       "Test and save",
     ),
@@ -2172,7 +2420,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pollDaysHint": MessageLookupByLibrary.simpleMessage(
       "Duration in days (0 for no deadline)",
     ),
-    "pollExpireAt": m63,
+    "pollExpireAt": m67,
     "pollFinished": MessageLookupByLibrary.simpleMessage("Poll closed"),
     "pollHideResults": MessageLookupByLibrary.simpleMessage(
       "Show results after voting",
@@ -2183,20 +2431,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "pollNotAllowed": MessageLookupByLibrary.simpleMessage(
       "You can\'t join in the polls.",
     ),
-    "pollOptionLimit": m64,
-    "pollOptionPicture": m65,
+    "pollOptionLimit": m68,
+    "pollOptionPicture": m69,
     "pollOptionsHint": MessageLookupByLibrary.simpleMessage(
       "One option per line, 2–20 options, up to 80 characters each.",
     ),
     "pollOwnVoteOption": MessageLookupByLibrary.simpleMessage("My choice"),
-    "pollParticipantCount": m66,
+    "pollParticipantCount": m70,
     "pollPictureRejected": MessageLookupByLibrary.simpleMessage(
       "The poll image is missing or does not meet the forum’s size or format rules.",
     ),
     "pollResultsHidden": MessageLookupByLibrary.simpleMessage(
       "The forum has not published the results yet",
     ),
-    "pollSelectUpTo": m67,
+    "pollSelectUpTo": m71,
     "pollSubmit": MessageLookupByLibrary.simpleMessage("Submit vote"),
     "pollTitle": MessageLookupByLibrary.simpleMessage("Poll"),
     "pollUnavailable": MessageLookupByLibrary.simpleMessage(
@@ -2207,7 +2455,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pollVoted": MessageLookupByLibrary.simpleMessage("Vote submitted"),
     "pollVoterList": MessageLookupByLibrary.simpleMessage("View voters"),
-    "pollVoterNumber": m68,
+    "pollVoterNumber": m72,
     "pollVotersUnavailable": MessageLookupByLibrary.simpleMessage(
       "The forum has not made the voter list available for this option.",
     ),
@@ -2258,7 +2506,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "postPermissionUnknown": MessageLookupByLibrary.simpleMessage(
       "Could not verify posting permission. Please retry.",
     ),
-    "postPosition": m69,
+    "postPosition": m73,
     "postRate": MessageLookupByLibrary.simpleMessage("Rate"),
     "postRatingChanged": MessageLookupByLibrary.simpleMessage(
       "Rating limits or terms changed. Review them and confirm again.",
@@ -2279,6 +2527,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "postReadPermission": MessageLookupByLibrary.simpleMessage(
       "Minimum reading access",
+    ),
+    "postRemoveRatings": MessageLookupByLibrary.simpleMessage("Revoke ratings"),
+    "postRemoveRatingsDetail": MessageLookupByLibrary.simpleMessage(
+      "The forum will reverse the credit changes from the selected ratings.",
+    ),
+    "postRemoveRatingsNotify": MessageLookupByLibrary.simpleMessage(
+      "Notify the post author",
     ),
     "postReturnThread": MessageLookupByLibrary.simpleMessage(
       "Back to full thread",
@@ -2400,7 +2655,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Push notification service",
     ),
     "pushNotificationDescription": MessageLookupByLibrary.simpleMessage(
-      "Push notification is only enabled when dhpush is enabled in the Discuz site.",
+      "Allow system notifications. Local checks work without a push plugin.",
     ),
     "pushNotificationEnable": MessageLookupByLibrary.simpleMessage(
       "Enable Push notification service",
@@ -2410,7 +2665,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pushNotificationPermissionNotAuthorized":
         MessageLookupByLibrary.simpleMessage("Push permission not authorized."),
     "pushNotificationSubmittedContent": MessageLookupByLibrary.simpleMessage(
-      "Push service relies on Firebase and APNs, which needs token, device information. You should agree with terms of service and privacy policy of push service to use it.",
+      "Allow notifications and enable local checks for each account. Device information is shared with a forum only if you register for live push.",
     ),
     "pushPackageId": MessageLookupByLibrary.simpleMessage("Package ID"),
     "pushPrivacyPolicy": MessageLookupByLibrary.simpleMessage(
@@ -2434,7 +2689,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pushServiceOnDescription": MessageLookupByLibrary.simpleMessage(
       "You are now able to get the updated information from supported Discuz.",
     ),
-    "pushServiceSiteNotSupport": m70,
+    "pushServiceSiteNotSupport": m74,
     "pushTermsOfService": MessageLookupByLibrary.simpleMessage(
       "Terms of push services",
     ),
@@ -2479,10 +2734,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "removeComposerAttachment": MessageLookupByLibrary.simpleMessage(
       "Remove attachment",
     ),
-    "removeComposerImage": m71,
+    "removeComposerImage": m75,
     "removeLocalRecord": MessageLookupByLibrary.simpleMessage("Remove"),
     "removePoll": MessageLookupByLibrary.simpleMessage("Remove poll"),
-    "removePollOption": m72,
+    "removePollOption": m76,
     "removeReplyReward": MessageLookupByLibrary.simpleMessage(
       "Remove reply rewards",
     ),
@@ -2492,11 +2747,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "removeSpecialPost": MessageLookupByLibrary.simpleMessage(
       "Switch to regular topic",
     ),
-    "replyCreditChance": m73,
-    "replyCreditEach": m74,
-    "replyCreditPerMember": m75,
-    "replyCreditReceived": m76,
-    "replyCreditRemaining": m77,
+    "replyCreditChance": m77,
+    "replyCreditEach": m78,
+    "replyCreditPerMember": m79,
+    "replyCreditReceived": m80,
+    "replyCreditRemaining": m81,
     "replyCreditTitle": MessageLookupByLibrary.simpleMessage("Reply rewards"),
     "replyDraftRestoreFailed": MessageLookupByLibrary.simpleMessage(
       "The reply draft could not be restored.",
@@ -2507,15 +2762,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "replyDraftUploadMissing": MessageLookupByLibrary.simpleMessage(
       "A draft attachment is unavailable. Remove it or select the file again.",
     ),
+    "replyMonitorFailure": MessageLookupByLibrary.simpleMessage(
+      "Could not schedule checks. Check background refresh permissions.",
+    ),
+    "replyMonitorHelp": MessageLookupByLibrary.simpleMessage(
+      "Checks this account without marking notices read. Background alerts may be delayed.",
+    ),
+    "replyMonitorTitle": MessageLookupByLibrary.simpleMessage(
+      "Check for replies and activity on this device",
+    ),
     "replyPermissionDenied": MessageLookupByLibrary.simpleMessage(
       "Your account cannot reply to this thread",
     ),
     "replyPost": MessageLookupByLibrary.simpleMessage("Reply"),
-    "replyPostTrimMessage": m78,
+    "replyPostTrimMessage": m82,
+    "replyRemoteHelp": MessageLookupByLibrary.simpleMessage(
+      "Requires dhpush. Registration sends your device token, model and app ID to the current forum.",
+    ),
+    "replyRemoteTitle": MessageLookupByLibrary.simpleMessage(
+      "Register for live forum notifications",
+    ),
     "replyRewardUnavailable": MessageLookupByLibrary.simpleMessage(
       "Reply rewards are unavailable for this account or forum.",
     ),
-    "reportContentTitle": m79,
+    "reportContentTitle": m83,
     "reportDiscuzApiInformationToAnalytics":
         MessageLookupByLibrary.simpleMessage("Report availability to us"),
     "reportDiscuzApiInformationToAnalyticsDescription":
@@ -2542,7 +2812,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reportPrivateMessage": MessageLookupByLibrary.simpleMessage(
       "Report message",
     ),
-    "reportSuccessfully": m80,
+    "reportSuccessfully": m84,
     "reportThreadTooltip": MessageLookupByLibrary.simpleMessage(
       "Report the post",
     ),
@@ -2560,7 +2830,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "rewardFee": MessageLookupByLibrary.simpleMessage("Fee"),
     "rewardPerReply": MessageLookupByLibrary.simpleMessage("Reward per reply"),
     "rewardPortions": MessageLookupByLibrary.simpleMessage("Number of rewards"),
-    "rewardTotal": m81,
+    "rewardTotal": m85,
     "rushFloorsHint": MessageLookupByLibrary.simpleMessage(
       "Separate floors with commas. Use * as a wildcard, for example 8,88,*88.",
     ),
@@ -2570,17 +2840,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "rushNoWinners": MessageLookupByLibrary.simpleMessage(
       "No winning replies yet",
     ),
-    "rushReplyEndsIn": m82,
+    "rushReplyEndsIn": m86,
     "rushReplyLimitInput": MessageLookupByLibrary.simpleMessage(
       "Replies per member",
     ),
     "rushReplyMinimum": MessageLookupByLibrary.simpleMessage("Minimum credits"),
-    "rushReplyPerMember": m83,
+    "rushReplyPerMember": m87,
     "rushReplyRewardFloors": MessageLookupByLibrary.simpleMessage(
       "Winning floors",
     ),
-    "rushReplyStartsIn": m84,
-    "rushReplyStopFloor": m85,
+    "rushReplyStartsIn": m88,
+    "rushReplyStopFloor": m89,
     "rushReplyTitle": MessageLookupByLibrary.simpleMessage("Rush replies"),
     "rushReplyWinningFloor": MessageLookupByLibrary.simpleMessage(
       "Winning floor",
@@ -2601,9 +2871,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "Save Image to device successfully.",
     ),
     "saveLocalRecord": MessageLookupByLibrary.simpleMessage("Save"),
+    "saveNewForumDraft": MessageLookupByLibrary.simpleMessage(
+      "Save to forum drafts",
+    ),
     "savePictureToDevice": MessageLookupByLibrary.simpleMessage("Save"),
     "saveSearchPreset": MessageLookupByLibrary.simpleMessage(
       "Save current search as a preset",
+    ),
+    "savedNewForumDraft": MessageLookupByLibrary.simpleMessage(
+      "Saved to forum drafts",
     ),
     "savedPasswordsUnavailable": MessageLookupByLibrary.simpleMessage(
       "Saved passwords are unavailable. Existing data has been preserved. You can enter your account and password manually.",
@@ -2623,7 +2899,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchAuthorHint": MessageLookupByLibrary.simpleMessage(
       "Any author, or enter a username",
     ),
-    "searchBeforePeriod": m86,
+    "searchBeforePeriod": m90,
     "searchConditionsChanged": MessageLookupByLibrary.simpleMessage(
       "Filters changed. Tap Search to update these results.",
     ),
@@ -2632,6 +2908,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchFiltersSort": MessageLookupByLibrary.simpleMessage(
       "Filters and sorting",
     ),
+    "searchFriend": MessageLookupByLibrary.simpleMessage("Search friends"),
     "searchFullText": MessageLookupByLibrary.simpleMessage("Search full text"),
     "searchHistory": MessageLookupByLibrary.simpleMessage("Recent searches"),
     "searchKeyword": MessageLookupByLibrary.simpleMessage("Keyword"),
@@ -2639,7 +2916,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter words to find",
     ),
     "searchLastPost": MessageLookupByLibrary.simpleMessage("Last reply"),
-    "searchLoadedResults": m87,
+    "searchLoadedResults": m91,
     "searchMatchIn": MessageLookupByLibrary.simpleMessage("Match in"),
     "searchMostFirst": MessageLookupByLibrary.simpleMessage("Highest first"),
     "searchNarrowResults": MessageLookupByLibrary.simpleMessage(
@@ -2656,7 +2933,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchOrder": MessageLookupByLibrary.simpleMessage("Sort by"),
     "searchPresetName": MessageLookupByLibrary.simpleMessage("Preset name"),
     "searchPresets": MessageLookupByLibrary.simpleMessage("Presets"),
-    "searchRecentPeriod": m88,
+    "searchRecentPeriod": m92,
     "searchResults": MessageLookupByLibrary.simpleMessage("Search results"),
     "searchScope": MessageLookupByLibrary.simpleMessage("Search scope"),
     "searchStartHint": MessageLookupByLibrary.simpleMessage(
@@ -2730,8 +3007,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "showThreadStats": MessageLookupByLibrary.simpleMessage(
       "Show thread views and replies",
     ),
-    "signInSuccessTitle": m89,
-    "signInTitle": m90,
+    "signInSuccessTitle": m93,
+    "signInTitle": m94,
     "signInViaBrowser": MessageLookupByLibrary.simpleMessage("Sign in by web"),
     "signUp": MessageLookupByLibrary.simpleMessage("Sign up"),
     "signatureAppAndDevice": MessageLookupByLibrary.simpleMessage(
@@ -2756,7 +3033,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "The site may not install DHP Service.",
     ),
     "sitePage": MessageLookupByLibrary.simpleMessage("Homepage"),
-    "smileyLabel": m91,
+    "smileyLabel": m95,
     "sortThreadInAscendOrder": MessageLookupByLibrary.simpleMessage(
       "Sort thread in ascent order",
     ),
@@ -2785,7 +3062,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Reward amount",
     ),
     "steamComingSoon": MessageLookupByLibrary.simpleMessage("Coming soon"),
-    "steamParentApp": m92,
+    "steamParentApp": m96,
     "steamPriceUnavailable": MessageLookupByLibrary.simpleMessage(
       "See Steam for pricing",
     ),
@@ -2801,7 +3078,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "stickReply": MessageLookupByLibrary.simpleMessage("Pin this reply"),
     "stickyThread": MessageLookupByLibrary.simpleMessage("Pinned thread"),
     "style": MessageLookupByLibrary.simpleMessage("Style"),
-    "submitPoll": m93,
+    "submitPoll": m97,
     "subscribe": MessageLookupByLibrary.simpleMessage("Subscribe"),
     "subscribeChannel": MessageLookupByLibrary.simpleMessage(
       "Push subscription",
@@ -2812,9 +3089,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionSuccess": MessageLookupByLibrary.simpleMessage(
       "Subscription change successful.",
     ),
-    "successfullyDeleteViewHistoryContent": m94,
-    "successfullyDownloadFiles": m95,
-    "syncSuccessfullyWithServer": m96,
+    "successfullyDeleteViewHistoryContent": m98,
+    "successfullyDownloadFiles": m99,
+    "syncSuccessfullyWithServer": m100,
     "systemStyleAndroidDescription": MessageLookupByLibrary.simpleMessage(
       "Follow the system using Material Design.",
     ),
@@ -2859,15 +3136,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "threadNoAttachments": MessageLookupByLibrary.simpleMessage(
       "No attachments available in this thread",
     ),
-    "threadReadAccess": m97,
-    "threadReply": m98,
+    "threadReadAccess": m101,
+    "threadReply": m102,
     "threadTagsInvalid": MessageLookupByLibrary.simpleMessage(
       "Use up to 5 tags that meet the forum length and character rules.",
     ),
     "threadTagsUnavailable": MessageLookupByLibrary.simpleMessage(
       "Tags for this thread are unavailable.",
     ),
-    "threadView": m99,
+    "threadView": m103,
     "tradeExpired": MessageLookupByLibrary.simpleMessage("Expired"),
     "tradeExpires": MessageLookupByLibrary.simpleMessage("Availability"),
     "tradeItems": MessageLookupByLibrary.simpleMessage("Items for sale"),
@@ -3049,8 +3326,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "userExpiredSubtitle": MessageLookupByLibrary.simpleMessage(
       "The current user is expired, some function may not work.",
     ),
-    "userExpiredTitle": m100,
-    "userIdTitle": m101,
+    "userExpiredTitle": m104,
+    "userIdTitle": m105,
     "userPost": MessageLookupByLibrary.simpleMessage("Posts"),
     "userProfile": MessageLookupByLibrary.simpleMessage("User Profile"),
     "userProfileTitle": MessageLookupByLibrary.simpleMessage("User Profiles"),
@@ -3073,7 +3350,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "viewThreadTwoPaneText": MessageLookupByLibrary.simpleMessage(
       "Click thread to view posts inside.",
     ),
-    "viewUserInfo": m102,
+    "viewUserInfo": m106,
     "voiceAttach": MessageLookupByLibrary.simpleMessage("Attach voice"),
     "voiceHoldToTalk": MessageLookupByLibrary.simpleMessage("Hold to talk"),
     "voiceMessage": MessageLookupByLibrary.simpleMessage("Voice message"),
@@ -3111,26 +3388,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "websiteNotLogined": MessageLookupByLibrary.simpleMessage(
       "You haven\'t login in the website, please try after you actually login.",
     ),
-    "welcomeBoardDetail": MessageLookupByLibrary.simpleMessage(
-      "Sort by replies or recommendations, or show only recommended threads.",
+    "welcomePrivacyDetail": MessageLookupByLibrary.simpleMessage(
+      "Choose who can see your profile information on supported forums.",
     ),
-    "welcomeGroupMessageDetail": MessageLookupByLibrary.simpleMessage(
-      "Open group conversations in Messages to send messages and see members.",
+    "welcomePushDetail": MessageLookupByLibrary.simpleMessage(
+      "Enable local checks for your account in Settings. No forum plugin is required. Background notifications may be delayed.",
     ),
-    "welcomeLoginDetail": MessageLookupByLibrary.simpleMessage(
-      "Answer forum verification questions in the app. Use your saved password to try to restore an expired session.",
-    ),
-    "welcomeModerationDetail": MessageLookupByLibrary.simpleMessage(
-      "Set sticky and digest levels, highlight colors and expiration. Moderators can also bump, sink and recommend threads.",
+    "welcomeReplyDetail": MessageLookupByLibrary.simpleMessage(
+      "New topics have reply notices on by default. Reply to a specific post to request a notice for its author.",
     ),
     "welcomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "Welcome to use our Services.",
     ),
+    "welcomeTaskDetail": MessageLookupByLibrary.simpleMessage(
+      "Check your progress, apply for tasks and claim rewards.",
+    ),
     "welcomeTitle": MessageLookupByLibrary.simpleMessage("Welcome"),
-    "welcomeVersionTitle": m103,
+    "welcomeVersionTitle": m107,
     "welcomeWhatsNew": MessageLookupByLibrary.simpleMessage("What’s new"),
     "wheelColorPickerType": MessageLookupByLibrary.simpleMessage("Wheel"),
-    "windowsDeviceName": m104,
+    "windowsDeviceName": m108,
     "workProcedure": MessageLookupByLibrary.simpleMessage(
       "How does push service work?",
     ),

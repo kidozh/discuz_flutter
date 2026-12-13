@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart'
     show PlatformInfo;
-import 'package:flutter/material.dart' show TargetPlatform;
+import 'package:material_ui/material_ui.dart' show TargetPlatform;
 
 /// Persist appearance separately from the device platform. Cupertino must not
 /// implicitly opt into native Liquid Glass on a newer iOS release.

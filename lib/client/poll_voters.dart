@@ -1,4 +1,6 @@
+import '../utility/discuz_json.dart';
 import 'ForumInteractionClient.dart';
+import 'mobile_directory.dart';
 import 'discuz_web_client.dart';
 
 typedef PollVoter = ({int uid, String name});
@@ -9,7 +11,48 @@ class PollVotersClient {
 
   final DiscuzWebClient web;
 
-  Future<PollVoterBatch> load(int tid, int option, int page) async {
+  Future<PollVoterBatch> load(
+    int tid,
+    int option,
+    int page, {
+    bool useMobile = false,
+  }) async {
+    if (tid <= 0 || option <= 0 || page <= 0) {
+      throw const ForumApiException('poll_voters_unavailable', '');
+    }
+    if (useMobile) {
+      final reply = await web.api.requestV5('forummisc', {
+        'action': 'viewvote',
+        'tid': tid,
+        'polloptionid': option,
+        'page': page,
+      });
+      // Some v5 sites only ship the v4 forummisc implementation. A forum
+      // permission error must never trigger a second request for the list.
+      if (reply.code != 'module_not_exists') {
+        if (reply.serverError case final error?) throw error;
+        if (reply.variables.containsKey('viewvote')) {
+          final data = discuzMap(reply.variables['viewvote']);
+          final rows = MobilePage.rows(data['voterlist']);
+          final voters = <int, PollVoter>{};
+          for (final row in rows) {
+            final uid = discuzInt(row['uid']);
+            final name = MobilePage.text(row['username']);
+            if (uid > 0 && name.isNotEmpty) {
+              voters[uid] = (uid: uid, name: name);
+            }
+          }
+          if (voters.isEmpty && rows.isNotEmpty) {
+            throw const ForumApiException('poll_voters_unavailable', '');
+          }
+          // forum_misc.php slices 100 voter IDs and returns no page count.
+          return (
+            voters: voters.values.toList(),
+            next: rows.length >= 100 ? page + 1 : null,
+          );
+        }
+      }
+    }
     final result = await web.read(
       web.page('forum.php', {
         'mod': 'misc',

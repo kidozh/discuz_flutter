@@ -3,6 +3,8 @@ import 'dart:core';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import '../utility/DiscuzCheckResponseUtils.dart';
+
 // Example from keylol
 // {"discuzversion":"X3.2","charset":"utf-8","version":"4","pluginversion":"1.4.8","regname":"register","qqconnect":"1",
 // "wsqqqconnect":"1","wsqhideregister":"0","sitename":"\u5176\u4e50 Keylol","mysiteid":"8591285",
@@ -65,7 +67,8 @@ class CheckResult {
       // this.totalMembers
     );
 
-  factory CheckResult.fromJson(Map<String, dynamic> json) => _$CheckResultFromJson(json);
+  factory CheckResult.fromJson(Map<String, dynamic> json) =>
+      _$CheckResultFromJson(DiscuzCheckResponseUtils.normalize(json));
   Map<String, dynamic> toJson() => _$CheckResultToJson(this);
 
   Discuz toDiscuz(String baseURL){

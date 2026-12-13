@@ -3,20 +3,25 @@ import 'package:discuz_flutter/JsonResult/ViewThreadResult.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/CustomizeColor.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html/parser.dart' show parseFragment;
 
 class PostCommentWidget extends StatelessWidget {
   final Comment _comment;
   final Color? textColor;
+  final VoidCallback? onDelete;
 
-  const PostCommentWidget(this._comment, {super.key, this.textColor});
+  const PostCommentWidget(
+    this._comment, {
+    super.key,
+    this.textColor,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: textColor ?? Theme.of(context).colorScheme.onSurface,
-    );
+    final textStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: textColor ?? Theme.of(context).colorScheme.onSurface);
     final author = parseFragment(_comment.author).text ?? '';
     final fallback = ColoredBox(
       color: CustomizeColor.getColorBackgroundById(_comment.authorId),
@@ -42,10 +47,7 @@ class PostCommentWidget extends StatelessWidget {
                     progressIndicatorBuilder:
                         (context, url, downloadProgress) =>
                             PlatformCircularProgressIndicator(
-                              material: (_, __) =>
-                                  MaterialProgressIndicatorData(
-                                    value: downloadProgress.progress,
-                                  ),
+                              value: downloadProgress.progress,
                             ),
                     errorWidget: (context, url, error) => fallback,
                   ),
@@ -69,6 +71,15 @@ class PostCommentWidget extends StatelessWidget {
               ),
             ),
           ),
+          if (onDelete != null)
+            PlatformIconButton(
+              liquidGlassSymbol: 'trash',
+              icon: Icon(
+                PlatformIcons(context).delete,
+                semanticLabel: S.of(context).forumDeleteComment,
+              ),
+              onPressed: onDelete,
+            ),
         ],
       ),
     );

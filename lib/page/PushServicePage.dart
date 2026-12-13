@@ -1,3 +1,9 @@
+import 'package:dio/dio.dart';
+
+import '../utility/UserPreferencesUtils.dart';
+import '../utility/reply_alert.dart';
+import '../client/ForumInteractionClient.dart';
+
 import 'package:discuz_flutter/JsonResult/PushTokenListResult.dart';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/entity/DiscuzError.dart';
@@ -10,7 +16,7 @@ import 'package:discuz_flutter/utility/PushServiceUtils.dart';
 import 'package:discuz_flutter/utility/TimeDisplayUtils.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
@@ -20,17 +26,22 @@ import '../utility/EasyRefreshUtils.dart';
 import '../utility/NetworkUtils.dart';
 
 class PushServicePage extends StatelessWidget {
-  PushServicePage();
+  const PushServicePage({this.registration, super.key});
+  final ReplyAlert? registration;
 
   @override
   Widget build(BuildContext context) {
     final account = context.watch<DiscuzAndUserNotifier>();
-    return PushServiceStateWidget(key: ValueKey(account.sessionIdentity));
+    return PushServiceStateWidget(
+      registration: registration,
+      key: ValueKey(account.sessionIdentity),
+    );
   }
 }
 
 class PushServiceStateWidget extends StatefulWidget {
-  const PushServiceStateWidget({super.key});
+  const PushServiceStateWidget({this.registration, super.key});
+  final ReplyAlert? registration;
 
   @override
   PushServiceState createState() {
@@ -146,8 +157,10 @@ class PushServiceState extends State<PushServiceStateWidget> {
     final account = context.read<DiscuzAndUserNotifier>();
     final session = account.sessionIdentity;
     bool isCurrent() => mounted && identical(session, account.sessionIdentity);
+    Dio? dio;
     try {
-      final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
+      dio = await NetworkUtils.getDioWithPersistCookieJar(user);
+      dio.options.followRedirects = false;
       final client = MobileApiClient(dio, baseUrl: discuz.baseURL);
       var response = await client.getPushTokenListResult();
       if (!isCurrent()) return IndicatorResult.fail;
@@ -162,12 +175,30 @@ class PushServiceState extends State<PushServiceStateWidget> {
       }
       final channel = await PushServiceUtils.getPushToken();
       if (!isCurrent()) return IndicatorResult.fail;
-      if (channel != null &&
+      final target = ReplyAlert(discuz.baseURL, user.uid);
+      final enrolling = widget.registration?.account == target.account;
+      if (enrolling && channel == null) {
+        throw const ForumApiException('forum_api_unavailable', '');
+      }
+      if (enrolling &&
+          channel != null &&
           !response.list.any(
             (entry) =>
                 entry.token == channel.token &&
                 DateTime.now().difference(entry.updateAt).inDays < 6,
           )) {
+        final sessionInfo = await ForumInteractionClient(
+          dio,
+          discuz.baseURL,
+        ).request('profile', {'uid': user.uid});
+        if (sessionInfo.variables['member_uid'].toString() != '${user.uid}' ||
+            sessionInfo.variables['formhash'] != response.formhash ||
+            response.list.any((entry) => entry.uid != user.uid)) {
+          throw const ForumApiException('account_changed', '');
+        }
+        if (!await UserPreferencesUtils.getPushPreference() || !isCurrent()) {
+          return IndicatorResult.fail;
+        }
         final registration = await client.sendToken(
           response.formhash,
           channel.token,
@@ -198,7 +229,18 @@ class PushServiceState extends State<PushServiceStateWidget> {
         result = response;
         _error = null;
       });
-      await PushServiceUtils.putDiscuzPushPluginEnabled(discuz, true);
+      if (enrolling && channel != null) {
+        final active = response.list.any(
+          (entry) =>
+              entry.uid == user.uid &&
+              entry.token == channel.token &&
+              entry.allowPush,
+        );
+        await PushServiceUtils.setRemote(target, active);
+        if (!active && isCurrent()) {
+          EasyLoading.showError(S.of(context).uploadTokenUnsuccessful);
+        }
+      }
       return IndicatorResult.success;
     } catch (error) {
       if (isCurrent()) {
@@ -206,6 +248,7 @@ class PushServiceState extends State<PushServiceStateWidget> {
       }
       return IndicatorResult.fail;
     } finally {
+      dio?.close();
       _loading = false;
     }
   }

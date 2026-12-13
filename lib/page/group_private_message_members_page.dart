@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../client/ForumInteractionClient.dart';
@@ -150,8 +151,43 @@ class _GroupPrivateMessageMembersState
     final account = context.watch<DiscuzAndUserNotifier>();
     final s = S.of(context);
     final roster = _roster;
+    final icons = PlatformIcons(context);
     return PlatformScaffold(
-      appBar: PlatformAppBar(title: Text(s.groupChatMembers)),
+      appBar: PlatformAppBar(
+        title: Text(s.groupChatMembers),
+        trailingActions: [
+          PlatformIconButton(
+            liquidGlassSymbol: 'safari',
+            icon: Icon(
+              icons.pick(Icons.open_in_browser, CupertinoIcons.compass),
+              semanticLabel: s.navigateToWebPage,
+            ),
+            onPressed: !_current || _busy
+                ? null
+                : () =>
+                      openForumAccountPage(context, widget.forum, widget.user, {
+                        'mod': 'space',
+                        'do': 'pm',
+                        'subop': 'view',
+                        'plid': '${widget.groupId}',
+                        'type': '1',
+                        'chatpmmember': '1',
+                      }),
+          ),
+          if (roster?.canAdd == true)
+            PlatformIconButton(
+              liquidGlassSymbol: 'person.badge.plus',
+              icon: Icon(
+                icons.pick(
+                  Icons.person_add_outlined,
+                  CupertinoIcons.person_add,
+                ),
+                semanticLabel: s.groupChatAddMember,
+              ),
+              onPressed: _current && !_busy ? _add : null,
+            ),
+        ],
+      ),
       iosContentPadding: true,
       body: !identical(account.sessionIdentity, _session)
           ? Center(child: Text(s.forumAccountChanged))
@@ -195,23 +231,6 @@ class _GroupPrivateMessageMembersState
                             )
                           : null,
                     ),
-                if (roster?.canAdd == true)
-                  PlatformTextButton(
-                    onPressed: _busy ? null : _add,
-                    child: Text(s.groupChatAddMember),
-                  ),
-                PlatformTextButton(
-                  onPressed: () =>
-                      openForumAccountPage(context, widget.forum, widget.user, {
-                        'mod': 'space',
-                        'do': 'pm',
-                        'subop': 'view',
-                        'plid': '${widget.groupId}',
-                        'type': '1',
-                        'chatpmmember': '1',
-                      }),
-                  child: Text(s.navigateToWebPage),
-                ),
               ],
             ),
     );

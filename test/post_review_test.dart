@@ -8,7 +8,146 @@ const source = '''<root><![CDATA[<form id="rateform">
 <table><tr><td>Coins</td><td><input name="score2" value="0"></td><td>-2 ~ 5</td><td>3</td></tr></table>
 <div class="xg1">Deducts your own credits</div>
 <input name="sendreasonpm" checked disabled></form>]]></root>''';
+
+String removalSource({
+  required bool removed,
+  required bool changed,
+  required String date,
+}) =>
+    '''
+<form id="rateform" method="post"
+ action="forum.php?mod=misc&amp;action=removerate&amp;ratesubmit=yes&amp;infloat=yes">
+<input name="formhash" value="fresh"><input name="tid" value="10"><input name="pid" value="20">
+<table class="list">
+${removed ? '' : '''
+<tr><td><input name="logidarray[]" type="checkbox" value="2 2 1700000000"></td>
+<td><a href="home.php?mod=space&amp;uid=2">Member 2</a></td>
+<td>$date</td><td>Coins ${changed ? '+6' : '+5'}</td><td>Thanks</td></tr>'''}
+<tr><td><input name="logidarray[]" type="checkbox" value="3 2 1700000001"></td>
+<td><a href="home.php?mod=space&amp;uid=3">Member 3</a></td>
+<td>Today</td><td>Coins -1</td><td>Reason</td></tr>
+</table>
+<input name="reason"><input type="checkbox" name="sendreasonpm" checked disabled>
+<button type="submit" name="ratesubmit">Submit</button>
+</form>''';
+
 void main() {
+  for (final scenario in [
+    'success',
+    'changed',
+    'non-moderator',
+    'unconfirmed',
+  ]) {
+    test(
+      'revoke a rating only with current moderator permission ($scenario)',
+      () async {
+        var changed = false, removed = false;
+        var formReads = 0;
+        final writes = <RequestOptions>[];
+        final dio = Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (request, handler) {
+                Object data;
+                if (request.method == 'POST') {
+                  writes.add(request);
+                  removed = scenario != 'unconfirmed';
+                  data = {
+                    'Message': {'messageval': 'thread_rate_removesucceed'},
+                  };
+                } else if (request.uri.path == '/bbs/forum.php') {
+                  data = removalSource(
+                    removed: removed,
+                    changed: changed,
+                    date: formReads++ == 0 ? 'Just now' : '1 minute ago',
+                  );
+                } else {
+                  data = {
+                    'Variables': {
+                      'member_uid': '7',
+                      'formhash': 'fresh',
+                      'ismoderator': scenario == 'non-moderator' ? '0' : '1',
+                      'thread': {'tid': '10'},
+                      'postlist': {
+                        '20': {'tid': '10', 'pid': '20'},
+                      },
+                    },
+                  };
+                }
+                handler.resolve(
+                  Response(
+                    requestOptions: request,
+                    statusCode: 200,
+                    data: data,
+                  ),
+                );
+              },
+            ),
+          );
+        addTearDown(dio.close);
+        final client = PostReviewClient(
+          ForumInteractionClient(dio, 'https://forum.test/bbs'),
+        );
+        void current() {}
+        final form = client.removalForm(10, 20, 7, current);
+        if (scenario == 'non-moderator') {
+          await expectLater(
+            form,
+            throwsA(
+              isA<ForumApiException>().having(
+                (error) => error.code,
+                'code',
+                'no_privilege_removerate',
+              ),
+            ),
+          );
+          expect(writes, isEmpty);
+          return;
+        }
+        final before = await form;
+        expect(before.notifyRequired, isTrue);
+        expect(before.records.first.credit, 'Coins +5');
+        changed = scenario == 'changed';
+        final operation = client.removeRatings(
+          tid: 10,
+          pid: 20,
+          uid: 7,
+          original: before,
+          selected: {before.records.first.id},
+          reason: ' Review ',
+          notify: false,
+          requireCurrent: current,
+        );
+        if (scenario == 'success') {
+          expect((await operation).records.single.author, 'Member 3');
+        } else {
+          await expectLater(
+            operation,
+            throwsA(
+              isA<ForumApiException>().having(
+                (error) => error.code,
+                'code',
+                changed ? 'forum_form_changed' : 'forum_settings_unconfirmed',
+              ),
+            ),
+          );
+        }
+        if (changed) {
+          expect(writes, isEmpty);
+        } else {
+          expect(writes.single.uri.queryParameters['ratesubmit'], 'yes');
+          expect(writes.single.uri.queryParameters['action'], 'removerate');
+          expect(writes.single.data, {
+            'formhash': 'fresh',
+            'logidarray[]': ['2 2 1700000000'],
+            'reason': 'Review',
+            'sendreasonpm': 'on',
+          });
+        }
+      },
+    );
+  }
+
   test(
     'rating form preserves limits, deduction notice and mandatory notification',
     () {

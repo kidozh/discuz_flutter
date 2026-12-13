@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart' show MultipartFile;
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:image_picker/image_picker.dart';
@@ -270,6 +270,23 @@ class _ForumSettingsFormPageState extends State<ForumSettingsFormPage> {
             ),
             onPressed: !current || busy ? null : website,
           ),
+          PlatformIconButton(
+            liquidGlassSymbol: invite ? 'paperplane' : 'checkmark',
+            icon: Icon(
+              invite
+                  ? icons.pick(Icons.send_outlined, CupertinoIcons.paperplane)
+                  : icons.checkMark,
+              semanticLabel: invite
+                  ? '${s.forumInviteFriends} (${selected.length}/20)'
+                  : s.editPostSave,
+            ),
+            onPressed: !current ||
+                    busy ||
+                    existing == null ||
+                    (invite && selected.isEmpty)
+                ? null
+                : save,
+          ),
         ],
       ),
       body: PlatformLiquidGlassPageBackdrop(
@@ -305,6 +322,7 @@ class _ForumSettingsFormPageState extends State<ForumSettingsFormPage> {
                     ),
                   if (existing != null) ...[
                     if (invite) ...[
+                      Text('${s.forumInviteFriends} (${selected.length}/20)'),
                       PlatformTextField(
                         controller: friendsQuery,
                         enabled: !busy,
@@ -411,16 +429,6 @@ class _ForumSettingsFormPageState extends State<ForumSettingsFormPage> {
                         existing.fields.isEmpty &&
                         !existing.canUploadIcon)
                       Center(child: Text(s.forumEmpty)),
-                    PlatformTextButton(
-                      onPressed: busy || (invite && selected.isEmpty)
-                          ? null
-                          : save,
-                      child: Text(
-                        invite
-                            ? '${s.forumInviteFriends} (${selected.length}/20)'
-                            : s.editPostSave,
-                      ),
-                    ),
                   ],
                   if (busy)
                     const Center(child: PlatformCircularProgressIndicator()),

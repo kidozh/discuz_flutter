@@ -1,11 +1,59 @@
+import 'dart:convert';
+
 import 'package:discuz_flutter/JsonResult/ApiResult.dart';
 import 'package:discuz_flutter/client/thread_post_options.dart';
 import 'package:discuz_flutter/entity/PollDraft.dart';
+import 'package:discuz_flutter/generated/l10n.dart';
+import 'package:discuz_flutter/page/thread_post_options_sheets.dart';
+import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/utility/reply_draft_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets(
+    'thread notifications default on and an opt-out survives drafts',
+    (tester) async {
+      const options = ExtraThreadOptions({'allownoticeauthor', 'isanonymous'});
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: nav,
+          localizationsDelegates: [
+            S.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: const Scaffold(),
+        ),
+      );
+      final saved = nav.currentState!.push<Map<String, String>>(
+        MaterialPageRoute(
+          builder: (_) =>
+              const Scaffold(body: ExtraThreadOptionsSheet(options, {})),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final toggles = find.byType(PlatformSwitch);
+      expect(tester.widget<PlatformSwitch>(toggles.first).value, isTrue);
+      expect(tester.widget<PlatformSwitch>(toggles.last).value, isFalse);
+      await tester.tap(toggles.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.current.forumConfirm));
+      await tester.pumpAndSettle();
+      final values = (await saved)!;
+      expect(values, {'allownoticeauthor': '0'});
+      final restored = ExtraThreadOptions.restore(jsonEncode(values));
+      expect(
+        {
+          ...ExtraThreadOptions.defaults,
+          ...options.submission(restored, DateTime.now())!,
+        },
+        {'allownoticeauthor': '0'},
+      );
+    },
+  );
+
   test(
     'the forum cap is separate from draft decoding and keeps per-option images',
     () {

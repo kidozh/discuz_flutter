@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../style/sf_symbol.dart';
@@ -346,6 +346,7 @@ class _IOS26ButtonState extends State<IOS26Button> {
                 children: [
                   Positioned.fill(child: platformView),
                   Center(
+                    widthFactor: 1,
                     child: IgnorePointer(
                       child: Padding(
                         padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 16.0),

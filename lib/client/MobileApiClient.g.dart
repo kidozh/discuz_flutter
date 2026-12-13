@@ -315,7 +315,7 @@ class _MobileApiClient implements MobileApiClient {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=viewthread&ppp=15',
+            '/api/mobile/index.php?version=5&module=viewthread&ppp=15',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -347,7 +347,7 @@ class _MobileApiClient implements MobileApiClient {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=viewthread&ppp=15',
+            '/api/mobile/index.php?version=5&module=viewthread&ppp=15',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -384,7 +384,7 @@ class _MobileApiClient implements MobileApiClient {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=viewthread',
+            '/api/mobile/index.php?version=5&module=viewthread',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -434,7 +434,7 @@ class _MobileApiClient implements MobileApiClient {
           )
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread',
+            '/api/mobile/index.php?version=5&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -463,8 +463,11 @@ class _MobileApiClient implements MobileApiClient {
     String captchaHash,
     String captchaType,
     String verification,
-    Map<String, dynamic> queries,
-  ) async {
+    Map<String, dynamic> queries, {
+    String? noticeAuthor,
+    String? questionHash,
+    String? answer,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'repquote': replyPId};
     queryParameters.addAll(queries);
@@ -480,6 +483,9 @@ class _MobileApiClient implements MobileApiClient {
       'seccodehash': captchaHash,
       'seccodemodid': captchaType,
       'seccodeverify': verification,
+      'noticeauthor': noticeAuthor,
+      'secqaahash': questionHash,
+      'secanswer': answer,
     };
     _data.removeWhere((k, v) => v == null);
     final _options = _setStreamType<ApiResult>(
@@ -491,7 +497,7 @@ class _MobileApiClient implements MobileApiClient {
           )
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread',
+            '/api/mobile/index.php?version=5&module=sendreply&action=reply&replysubmit=yes&usesig=1&seccodemodid=forum::viewthread',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -1115,50 +1121,6 @@ class _MobileApiClient implements MobileApiClient {
   }
 
   @override
-  Future<String> reportContent(
-    String formHash,
-    String report_select,
-    String message,
-    String rtype,
-    int rid,
-  ) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = {
-      'formhash': formHash,
-      'report_select': report_select,
-      'message': message,
-      'rtype': rtype,
-      'rid': rid,
-    };
-    final _options = _setStreamType<String>(
-      Options(
-            method: 'POST',
-            headers: _headers,
-            extra: _extra,
-            contentType: 'application/x-www-form-urlencoded',
-          )
-          .compose(
-            _dio.options,
-            '/misc.php?mod=report&inajax=1&handlekey=miscreport120&reportsubmit=true',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<String>(_options);
-    late String _value;
-    try {
-      _value = _result.data!;
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
   Future<ApiResult> favoriteThreadActionResult(String formhash, int tid) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -1267,7 +1229,7 @@ class _MobileApiClient implements MobileApiClient {
           )
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=favforum&type=thread&ac=favorite&favoritesubmit=true',
+            '/api/mobile/index.php?version=4&module=favforum&type=forum&ac=favorite&favoritesubmit=true',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -1302,7 +1264,7 @@ class _MobileApiClient implements MobileApiClient {
           )
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=favforum&type=thread&ac=favorite&deletesubmit=true&op=delete',
+            '/api/mobile/index.php?version=4&module=favforum&type=forum&ac=favorite&deletesubmit=true&op=delete',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -1468,7 +1430,7 @@ class _MobileApiClient implements MobileApiClient {
           )
           .compose(
             _dio.options,
-            '/api/mobile/index.php?version=4&module=mobilesign&type=thread&ac=favorite&deletesubmit=true&op=delete',
+            '/api/mobile/index.php?version=4&module=mobilesign',
             queryParameters: queryParameters,
             data: _data,
           )

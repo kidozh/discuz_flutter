@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'adaptive_popup_menu_button.dart';
 
@@ -29,6 +29,7 @@ class AdaptiveAppBarAction {
     this.title,
     this.label,
     this.onPressed = _noAction,
+    this.enabled = true,
     this.menuItems,
     this.onMenuItemSelected,
     this.spacerAfter = ToolbarSpacerType.none,
@@ -42,7 +43,7 @@ class AdaptiveAppBarAction {
          'At least one of iosSymbol, icon, iconWidget, or title must be provided',
        ),
        assert(
-         menuItems != null || !identical(onPressed, _noAction),
+         !enabled || menuItems != null || !identical(onPressed, _noAction),
          'Either onPressed or menuItems must be provided',
        ),
        assert(
@@ -87,8 +88,11 @@ class AdaptiveAppBarAction {
   /// The name to show or speak for this action: [label], else [title].
   String? get effectiveLabel => label ?? title;
 
-  /// Callback when the action is tapped (not used with [menuItems])
+  /// Callback when the action is tapped (not used with [menuItems]).
   final VoidCallback onPressed;
+
+  /// Whether the action can be activated.
+  final bool enabled;
 
   /// Menu shown when the action is tapped
   /// - iOS 26+: Native UIMenu on the bar button
@@ -105,6 +109,7 @@ class AdaptiveAppBarAction {
 
   /// Calls [onPressed], or opens [menuItems] in a bar drawn by Flutter
   void press(BuildContext context, {NavigatorState? navigator}) {
+    if (!enabled) return;
     if (!hasMenu) return onPressed();
     AdaptivePopupMenuButton.show<dynamic>(
       context,
@@ -117,9 +122,11 @@ class AdaptiveAppBarAction {
   /// Calls [onMenuItemSelected] for the item at [index]
   void selectMenuItem(int index) {
     final items = menuItems;
-    if (items == null || index < 0 || index >= items.length) return;
+    if (!enabled || items == null || index < 0 || index >= items.length) return;
     final item = items[index];
-    if (item is AdaptivePopupMenuItem) onMenuItemSelected?.call(index, item);
+    if (item is AdaptivePopupMenuItem && item.enabled) {
+      onMenuItemSelected?.call(index, item);
+    }
   }
 
   /// Add spacer after this action in iOS 26+ toolbar
@@ -158,6 +165,7 @@ class AdaptiveAppBarAction {
         other.iconWidget == iconWidget &&
         other.title == title &&
         other.label == label &&
+        other.enabled == enabled &&
         other.prominent == prominent &&
         other.tintColor == tintColor &&
         listEquals(_menuSignature, other._menuSignature);
@@ -170,6 +178,7 @@ class AdaptiveAppBarAction {
     iconWidget,
     title,
     label,
+    enabled,
     prominent,
     tintColor,
     Object.hashAll(_menuSignature ?? const []),
@@ -198,6 +207,7 @@ class AdaptiveAppBarAction {
       if (iosSymbol != null) 'icon': iosSymbol!,
       if (title != null) 'title': title!,
       if (effectiveLabel != null) 'label': effectiveLabel!,
+      if (!enabled) 'enabled': false,
       'spacerAfter': spacerAfter.index, // 0=none, 1=fixed, 2=flexible
       if (prominent) 'prominent': true,
       if (tintColor != null) 'tint': tintColor!.toARGB32(),

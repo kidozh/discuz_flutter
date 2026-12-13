@@ -1,14 +1,17 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:io';
 
 import '../client/forum_community.dart';
 import '../page/forum_community_page.dart';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:provider/provider.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../client/ForumInteractionClient.dart';
 import '../client/discuz_web_client.dart';
@@ -92,6 +95,7 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
   final resultsAnchor = GlobalKey();
   ForumSearchOptions? submittedOptions;
   int? submittedBoard;
+  bool submittedMobile = false;
   ForumSearchOptions get options => ForumSearchOptions(
     author: author.text,
     fullText: fullText,
@@ -328,7 +332,7 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
     options: options,
   );
 
-  Future<void> search({bool more = false}) async {
+  Future<void> search({bool more = false, bool mobile = false}) async {
     final keyword = more ? submitted : query.text.trim();
     final selectedOptions = more ? submittedOptions! : options;
     final selectedBoard = more ? submittedBoard : board;
@@ -354,6 +358,7 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
       submittedBoard = selectedBoard;
       error = null;
       if (!more) {
+        submittedMobile = mobile;
         filtersExpanded = false;
         final s = S.of(context);
         submittedDescription = [
@@ -376,13 +381,16 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
           keyword,
           selectedBoard,
           next: page,
+          mobile: submittedMobile,
           options: selectedOptions,
         );
         if (!current) return;
         final seen = hits.map((hit) => hit.tid).toSet();
         setState(() {
+          final previous = hits.length;
           hits.addAll(result.hits.where((hit) => seen.add(hit.tid)));
-          next = result.next == page ? null : result.next;
+          next = result.next == page || (submittedMobile && hits.length == previous)
+              ? null : result.next;
         });
       } finally {
         dio.close();
@@ -742,6 +750,12 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
                       style: TextStyle(color: theme.colorScheme.onPrimary),
                     ),
                   ),
+                  if (widget.discuz.apiVersion >= 5 && board == null && available != null)
+                    PlatformListTile(
+                      title: Text(s.forumMobileSearch),
+                      subtitle: Text(s.forumMobileSearchCost),
+                      onTap: busy || !canSearch ? null : () => search(mobile: true),
+                    ),
                   PlatformTextButton(
                     onPressed: busy
                         ? null
@@ -819,11 +833,14 @@ class _ForumSearchPageState extends State<ForumSearchPage> {
                     ),
                   if (busy)
                     const Center(child: PlatformCircularProgressIndicator())
-                  else if (next != null)
+                  else if (next != null) ...[
+                    if (submittedMobile)
+                      Text(s.forumMobileSearchCost, style: theme.textTheme.bodySmall),
                     PlatformTextButton(
                       onPressed: () => search(more: true),
                       child: Text(s.loadMore),
                     ),
+                  ],
                 ],
               );
             }),
@@ -855,7 +872,7 @@ class _ActivityReviewPageState extends State<ActivityReviewPage> {
   final reason = TextEditingController();
   final selected = <int>{};
   List<ActivityApplicant> applicants = [];
-  bool busy = true, changed = false;
+  bool busy = true, changed = false, canExport = false;
   DiscuzError? error;
 
   bool get current =>
@@ -908,6 +925,7 @@ class _ActivityReviewPageState extends State<ActivityReviewPage> {
           selected.clear();
           reason.clear();
           applicants = form.applicants;
+          canExport = true;
         });
       } finally {
         dio.close();
@@ -916,6 +934,7 @@ class _ActivityReviewPageState extends State<ActivityReviewPage> {
       if (current) {
         setState(() {
           applicants = [];
+          canExport = false;
           selected.clear();
           error = forumRequestError(
             S.of(context),
@@ -935,6 +954,54 @@ class _ActivityReviewPageState extends State<ActivityReviewPage> {
     ActivityReviewAction.notify => s.activityReviewNotify,
     ActivityReviewAction.reject => s.activityReviewReject,
   };
+
+  Future<void> export() async {
+    if (!current || busy || !canExport) return;
+    void requireCurrent() {
+      if (!current) throw const ForumApiException('account_changed', '');
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    Directory? temp;
+    try {
+      final dio = await NetworkUtils.getDioWithPersistCookieJar(widget.user);
+      final List<int> bytes;
+      try {
+        requireCurrent();
+        bytes = await ActivityReviewClient(
+          DiscuzWebClient(ForumInteractionClient(dio, widget.discuz.baseURL)),
+          widget.tid,
+          widget.user.uid,
+        ).exportCsv(requireCurrent);
+      } finally {
+        dio.close();
+      }
+      temp = await (await getTemporaryDirectory()).createTemp('activity-export-');
+      final file = File('${temp.path}/activity_${widget.tid}.csv');
+      await file.writeAsBytes(bytes, flush: true);
+      if (!current) return;
+      final box = context.findRenderObject();
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv')],
+        sharePositionOrigin: box is RenderBox && box.hasSize
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
+      ));
+    } catch (failure) {
+      if (current) setState(() => error = forumRequestError(S.of(context), failure));
+    } finally {
+      if (temp != null) {
+        try {
+          await temp.delete(recursive: true);
+        } on FileSystemException {
+          // The system may still be copying the shared file.
+        }
+      }
+      if (mounted) setState(() => busy = false);
+    }
+  }
 
   Future<void> confirm(ActivityReviewAction action) async {
     final s = S.of(context);
@@ -975,7 +1042,17 @@ class _ActivityReviewPageState extends State<ActivityReviewPage> {
       child: PlatformScaffold(
         iosContentPadding: true,
         iosContentBottomPadding: true,
-        appBar: PlatformAppBar(title: Text(s.activityReview)),
+        appBar: PlatformAppBar(
+          title: Text(s.activityReview),
+          trailingActions: [
+            PlatformIconButton(
+              liquidGlassSymbol: 'square.and.arrow.up',
+              icon: Icon(icons.pick(Icons.ios_share, CupertinoIcons.share),
+                semanticLabel: s.forumActivityExport),
+              onPressed: current && canExport && !busy ? export : null,
+            ),
+          ],
+        ),
         body: !current
             ? Center(child: Text(s.forumAccountChanged))
             : ListView(

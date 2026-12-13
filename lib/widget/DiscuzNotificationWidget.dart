@@ -8,7 +8,7 @@ import 'package:discuz_flutter/utility/TimeDisplayUtils.dart';
 import 'package:discuz_flutter/utility/URLUtils.dart';
 import 'package:discuz_flutter/widget/DiscuzHtmlWidget.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DiscuzNotificationWidget extends StatelessWidget {
   final DiscuzNotification notification;
@@ -125,8 +125,7 @@ class DiscuzNotificationWidget extends StatelessWidget {
           child: SizedBox.square(
             dimension: 15,
             child: PlatformCircularProgressIndicator(
-              material: (_, __) =>
-                  MaterialProgressIndicatorData(value: progress.progress),
+              value: progress.progress,
             ),
           ),
         ),

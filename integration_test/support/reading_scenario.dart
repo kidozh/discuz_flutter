@@ -11,7 +11,7 @@ import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/widget/DiscuzHtmlWidget.dart';
 import 'package:discuz_flutter/widget/ForumThreadWidget.dart';
 import 'package:discuz_flutter/widget/PostWidget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html;
 import 'package:provider/provider.dart';
@@ -102,9 +102,11 @@ Future<Map<String, dynamic>> runReadingScenario(
           throw StateError('Sample row unavailable');
         }
         final dao = await AppDatabase.getViewThreadScrollDistanceDao();
-        final site = tester.element(row).read<DiscuzAndUserNotifier>().discuz!;
+        final account = tester.element(row).read<DiscuzAndUserNotifier>();
+        final site = account.discuz!;
         details['saved_offset_before_open'] = dao
-            .findViewThreadCacheListByDiscuz(site, thread.getTid(), true)
+            .findViewThreadCacheListByDiscuz(site, thread.getTid(), true,
+                uid: account.userFor(site)?.uid ?? 0)
             ?.offset;
         final opening = Stopwatch()..start();
         await tester.tap(row); // Real production row onTap and page route.
@@ -225,7 +227,9 @@ Future<Map<String, dynamic>> runReadingScenario(
           documents.fold<int>(0, (n, d) => n + (d.body?.text.length ?? 0));
       details['observed_html_image_tags'] = documents.fold<int>(
           0, (n, d) => n + d.querySelectorAll('img').length);
-      final discuz = tester.widget<ViewThreadSliverPage>(page).discuz;
+      final reader = tester.widget<ViewThreadSliverPage>(page);
+      final discuz = reader.discuz;
+      final uid = reader.user?.uid ?? 0;
       final cache = await AppDatabase.getViewThreadCacheDao();
       details['cached_pages_after'] = cache
           .findAllViewThreadCacheListByDiscuz(discuz, thread.getTid(), true)
@@ -239,7 +243,7 @@ Future<Map<String, dynamic>> runReadingScenario(
           await wait(const Duration(seconds: 1));
           final dao = await AppDatabase.getViewThreadScrollDistanceDao();
           final saved = dao
-              .findViewThreadCacheListByDiscuz(discuz, thread.getTid(), true)
+              .findViewThreadCacheListByDiscuz(discuz, thread.getTid(), true, uid: uid)
               ?.offset;
           details['stopped_offset'] = stoppedAt;
           details['saved_offset'] = saved;
@@ -330,7 +334,7 @@ Future<Map<String, dynamic>> runReadingScenario(
         }
         final dao = await AppDatabase.getViewThreadScrollDistanceDao();
         details['saved_offset_after_return'] = dao
-            .findViewThreadCacheListByDiscuz(discuz, thread.getTid(), true)
+            .findViewThreadCacheListByDiscuz(discuz, thread.getTid(), true, uid: uid)
             ?.offset;
       });
     }

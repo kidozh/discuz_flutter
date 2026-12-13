@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:html/dom.dart' show Document;
 import 'package:html/parser.dart' show parse;
 
 import '../utility/discuz_json.dart';
@@ -25,14 +26,28 @@ class ForumReply {
   final String code, message;
   static ForumReply decode(Object? data) => ForumReply(decodePayload(data));
 
+  static String unwrapAjaxResponse(String data) {
+    final source = data.trim().replaceFirst(RegExp(r'^\uFEFF'), '').trim();
+    final envelope = RegExp(
+      r'^(?:<\?xml[^>]*>\s*)?<root>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*</root>$',
+    ).firstMatch(source);
+    return envelope == null ? source : envelope[1]!.trim();
+  }
+
+  static String? htmlMessage(Document document) {
+    final notice = document.querySelector('#messagetext > p, .alert_error');
+    if (notice == null) return null;
+    final copy = notice.clone(true);
+    for (final element in copy.querySelectorAll('script, style, noscript')) {
+      element.remove();
+    }
+    final message = copy.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return message.isEmpty ? null : message;
+  }
+
   static Map<String, dynamic> decodePayload(Object? data) {
     if (data is String) {
-      var source = data.trim().replaceFirst(RegExp(r'^\uFEFF'), '').trim();
-      // Some installations wrap the mobile result in Discuz's AJAX envelope.
-      final envelope = RegExp(
-        r'^(?:<\?xml[^>]*>\s*)?<root>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*</root>$',
-      ).firstMatch(source);
-      if (envelope != null) source = envelope[1]!.trim();
+      final source = unwrapAjaxResponse(data);
       try {
         data = jsonDecode(source);
       } on FormatException {
@@ -42,6 +57,12 @@ class ForumReply {
             '',
             fromForum: true,
           );
+        }
+        final notice = source.startsWith('<')
+            ? htmlMessage(parse(source))
+            : null;
+        if (notice != null) {
+          throw ForumApiException('forum_web_message', notice, fromForum: true);
         }
         // Never infer success from HTML text or repeat a write after a bad reply.
         throw ForumApiException(
@@ -86,8 +107,8 @@ class ForumReply {
       // A success message cannot explain a model decoding failure.
       if (code.endsWith('_succeed') || code.endsWith('_success')) return null;
       return ForumReply(payload).serverError;
-    } on ForumApiException {
-      return null;
+    } on ForumApiException catch (error) {
+      return error.fromForum ? error : null;
     }
   }
 
@@ -151,6 +172,11 @@ class PurchaseQuote {
       filename == other.filename;
 }
 
+// Both official dispatchers cap the requested version to the installed one.
+// The v5 plugin can lack the v4 discuzcode template used by both viewthread
+// and sendreply. Select the version before submitting, never retry a write.
+const threadApiVersion = 5;
+
 /// Uses the same authenticated Dio as MobileApiClient. Mutations are never retried.
 class ForumInteractionClient {
   final Dio dio;
@@ -163,13 +189,30 @@ class ForumInteractionClient {
     String module,
     Map<String, dynamic> params, {
     Object? body,
+  }) async => ForumReply.decode(
+    await requestRaw(
+      module,
+      params,
+      body: body,
+      version: module == 'viewthread' && body == null ? threadApiVersion : 4,
+    ),
+  );
+
+  /// Some modules return top-level data (check, portalcomment), or no
+  /// document at all (checknewpm). Keep their transport and session identical.
+  Future<Object?> requestRaw(
+    String module,
+    Map<String, dynamic> params, {
+    Object? body,
+    int version = 4,
+    Duration? timeout,
   }) async {
     final response = await dio.requestUri(
       endpoint.replace(
         queryParameters: {
-          'version': '4',
-          'module': module,
           ...params.map((k, v) => MapEntry(k, '$v')),
+          'version': '$version',
+          'module': module,
         },
       ),
       data: body,
@@ -179,12 +222,122 @@ class ForumInteractionClient {
             ? Headers.multipartFormDataContentType
             : Headers.formUrlEncodedContentType,
         listFormat: ListFormat.multi,
+        receiveTimeout: timeout,
         // Decode here so malformed replies don't fail inside Dio before we
         // can distinguish an empty response, an AJAX envelope and JSON.
         responseType: ResponseType.plain,
       ),
     );
-    return ForumReply.decode(response.data);
+    return response.data;
+  }
+
+  Future<ForumReply> requestV5(
+    String module,
+    Map<String, dynamic> params, {
+    Object? body,
+  }) async => ForumReply.decode(
+    await requestRaw(module, params, version: 5, body: body),
+  );
+
+  /// Discuz refreshes the UCenter flag and sets a short-lived cookie.
+  /// The subsequent mypm response is authoritative, including on old sites.
+  Future<void> refreshMessageFlag() async {
+    try {
+      await requestRaw(
+        'checknewpm',
+        const {},
+        timeout: const Duration(seconds: 3),
+      );
+    } on DioException {
+      // Older installations may not have this optional module.
+    }
+  }
+
+  static bool receivesThreadReplyNotices(int status) =>
+      (status & (1 << 5)) != 0;
+
+  Future<Map<String, dynamic>> markAllNoticesRead(
+    int uid,
+    void Function() requireCurrent,
+  ) async {
+    Future<Map<String, dynamic>> counts() async {
+      final reply = await request('forumindex', {'checknotice': 1});
+      requireCurrent();
+      reply.requireData('notice');
+      if (uid <= 0 || discuzInt(reply.variables['member_uid']) != uid) {
+        throw const ForumApiException('account_changed', '');
+      }
+      return discuzMap(reply.variables['notice']);
+    }
+
+    await counts();
+    final reply = await request('mynotelist', {'view': 'all', 'ignore': 1});
+    requireCurrent();
+    reply.requireData('list');
+    if (discuzInt(reply.variables['member_uid']) != uid) {
+      throw const ForumApiException('account_changed', '');
+    }
+    return counts();
+  }
+
+  Future<({int status, String hash})> _threadReplyNoticeScope(
+    int tid,
+    int uid,
+  ) async {
+    final reply = await request('viewthread', {'tid': tid, 'ppp': 1});
+    reply.requireData('thread');
+    final thread = discuzMap(reply.variables['thread']);
+    final status = int.tryParse(discuzString(thread['status']));
+    final order = int.tryParse(discuzString(thread['displayorder']));
+    final hash = discuzString(reply.variables['formhash']);
+    if (uid <= 0 ||
+        discuzInt(reply.variables['member_uid']) != uid ||
+        discuzInt(thread['tid']) != tid ||
+        discuzInt(thread['authorid']) != uid ||
+        status == null ||
+        order == null ||
+        order < 0 ||
+        hash.isEmpty) {
+      throw const ForumApiException('replynotice_error', '', fromForum: true);
+    }
+    return (status: status, hash: hash);
+  }
+
+  Future<int> setThreadReplyNotices({
+    required int tid,
+    required int uid,
+    required bool enabled,
+    required void Function() requireCurrent,
+  }) async {
+    final before = await _threadReplyNoticeScope(tid, uid);
+    requireCurrent();
+    if (receivesThreadReplyNotices(before.status) == enabled) {
+      return before.status;
+    }
+    final result = await request(
+      'forummisc',
+      {
+        'action': 'replynotice',
+        'tid': tid,
+        'op': enabled ? 'receive' : 'ignore',
+        't': 'output',
+      },
+      body: {'formhash': before.hash},
+    );
+    result.requireSuccess({
+      enabled ? 'replynotice_success_1' : 'replynotice_success_0',
+    });
+    requireCurrent();
+    final after = await _threadReplyNoticeScope(tid, uid);
+    requireCurrent();
+    if (receivesThreadReplyNotices(after.status) != enabled) {
+      throw const ForumApiException(
+        'forum_settings_unconfirmed',
+        '',
+        fromForum: true,
+      );
+    }
+    return after.status;
   }
 
   Future<void> addPostComment({
@@ -272,29 +425,51 @@ class ForumInteractionClient {
     final thread = discuzMap(fresh.variables['thread']);
     final hash = discuzString(fresh.variables['formhash']);
     final fid = discuzInt(fresh.variables['fid']);
-    final validReply = forumRows(fresh.variables['postlist']).map(discuzMap).any(
-      (post) => discuzInt(post['pid']) == pid &&
-          discuzInt(post['tid']) == tid &&
-          discuzPermission(post['first']) == false,
-    );
-    if (!sameAccount() || uid <= 0 || discuzInt(fresh.variables['member_uid']) != uid ||
-        discuzInt(thread['authorid']) != uid || !validReply || hash.isEmpty || fid <= 0) {
+    final validReply = forumRows(fresh.variables['postlist'])
+        .map(discuzMap)
+        .any(
+          (post) =>
+              discuzInt(post['pid']) == pid &&
+              discuzInt(post['tid']) == tid &&
+              discuzPermission(post['first']) == false,
+        );
+    if (!sameAccount() ||
+        uid <= 0 ||
+        discuzInt(fresh.variables['member_uid']) != uid ||
+        discuzInt(thread['authorid']) != uid ||
+        !validReply ||
+        hash.isEmpty ||
+        fid <= 0) {
       throw const ForumApiException('no_privilege_stickreply', '');
     }
-    final result = await request('topicadmin', {
-      'action': 'stickreply', 'tid': tid, 'fid': fid,
-    }, body: {
-      'formhash': hash, 'modsubmit': 'yes', 'topiclist[]': [pid],
-      'stickreply': pinned ? '1' : '0',
-    });
+    final result = await request(
+      'topicadmin',
+      {'action': 'stickreply', 'tid': tid, 'fid': fid},
+      body: {
+        'formhash': hash,
+        'modsubmit': 'yes',
+        'topiclist[]': [pid],
+        'stickreply': pinned ? '1' : '0',
+      },
+    );
     result.requireSuccess({'admin_succeed'});
   }
 
   Future<bool?> replyPinStatus(int tid, int pid) async {
-    final url = endpoint.resolve('../../forum.php').replace(queryParameters: {
-      'mod': 'viewthread', 'tid': '$tid', 'page': '1', 'mobile': 'no',
-    });
-    final response = await dio.getUri<String>(url, options: Options(responseType: ResponseType.plain));
+    final url = endpoint
+        .resolve('../../forum.php')
+        .replace(
+          queryParameters: {
+            'mod': 'viewthread',
+            'tid': '$tid',
+            'page': '1',
+            'mobile': 'no',
+          },
+        );
+    final response = await dio.getUri<String>(
+      url,
+      options: Options(responseType: ResponseType.plain),
+    );
     final document = parse(response.data);
     if (document.querySelector('#postlist') == null) return null;
     final header = document.querySelector('#postnum$pid');
@@ -306,6 +481,8 @@ class ForumInteractionClient {
     int page, {
     String? filter,
     int? uid,
+    int? fid,
+    String? keyword,
   }) async {
     if (!{'thread', 'reply', 'postcomment'}.contains(type) || page < 1) {
       throw ArgumentError('Invalid list');
@@ -316,13 +493,22 @@ class ForumInteractionClient {
         'type': type,
         'page': page,
         if (filter != null && type != 'postcomment') 'filter': filter,
+        if (fid != null && fid > 0 && type != 'postcomment') 'fid': fid,
+        if (type == 'thread' && keyword?.trim().isNotEmpty == true)
+          'searchkey': keyword!.trim(),
       });
     } on DioException catch (error) {
       final response = error.response;
       final body = response?.data;
-      if (response?.statusCode == 503 && body is String &&
-          body.contains('mythread.php') && body.contains('array_values')) {
-        throw const ForumApiException('my_content_unavailable', '', fromForum: true);
+      if (response?.statusCode == 503 &&
+          body is String &&
+          body.contains('mythread.php') &&
+          body.contains('array_values')) {
+        throw const ForumApiException(
+          'my_content_unavailable',
+          '',
+          fromForum: true,
+        );
       }
       rethrow;
     }
@@ -336,7 +522,10 @@ class ForumInteractionClient {
         .toList();
   }
 
-  Future<Map<int, String>> profileNames(Set<int> uids, {required int uid}) async {
+  Future<Map<int, String>> profileNames(
+    Set<int> uids, {
+    required int uid,
+  }) async {
     final ids = uids.where((id) => id > 0).toList();
     final names = <int, String>{};
     for (var start = 0; start < ids.length; start += 30) {
@@ -357,22 +546,58 @@ class ForumInteractionClient {
   }
 
   Future<ForumReply> comments(int tid, int pid, int page) async {
-    final reply = await request('viewcomment', {
-      'tid': tid,
-      'pid': pid,
-      'page': page,
-    });
+    final params = {'tid': tid, 'pid': pid, 'page': page};
+    final reply = await request('viewcomment', params);
+    if (reply.code == 'module_not_exists') {
+      final legacy = await request('showactivity', params);
+      legacy.requireData('postlist');
+      final data = legacy.variables;
+      final list = data['postlist'];
+      if (discuzInt(data['tid']) != tid ||
+          discuzInt(data['pid']) != pid ||
+          (list is! List && list is! Map)) {
+        throw const FormatException('Invalid comment page');
+      }
+      // showactivity omits comment IDs. Do not enable delete on these rows.
+      return ForumReply._(
+        {
+          ...data,
+          'comments': {
+            '$pid': [
+              for (final row in forumRows(list).map(discuzMap))
+                if (discuzString(row['message']).isNotEmpty)
+                  {
+                    ...row,
+                    'tid': tid,
+                    'pid': pid,
+                    'id': 0,
+                    'comment': row['message'],
+                  },
+            ],
+          },
+        },
+        '',
+        '',
+      );
+    }
     reply.requireData('comments');
     return reply;
   }
 
   Future<void> recommend(int tid, String hash, {bool positive = true}) async {
     if (hash.isEmpty) throw const ForumApiException('missing_formhash', '');
-    final result = await request(
+    var result = await request(
       'threadrecommend',
       {'tid': tid, 'do': positive ? 'add' : 'sub', 'hash': hash},
       body: {'formhash': hash},
     );
+    if (positive && result.code == 'module_not_exists') {
+      result = await request(
+        'recommend',
+        {'tid': tid, 'hash': hash},
+        body: {'formhash': hash},
+      );
+    }
     result.requireSuccess({
       'recommend_succeed',
       'recommend_daycount_succeed',

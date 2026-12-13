@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Native presentation for HTML block quotes and Discuz reply excerpts.
 class DiscuzQuoteBlock extends StatelessWidget {

@@ -7,12 +7,14 @@ screenshots:
     path: img/liquid-glass-demo.png
 
 environment:
-  sdk: ^3.9.2
-  flutter: ">=1.17.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   # iPhone Duo (foldable) support: hinge, fold posture, reserved regions and
   # iOS size classes bridged to Dart. Used to place the iOS 26 toolbar on the
   # trailing edge on the Duo inner display.

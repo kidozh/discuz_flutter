@@ -252,6 +252,7 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView {
 
                 if let btn = button {
                     btn.tag = index
+                    btn.isEnabled = action["enabled"] as? Bool ?? true
                     if let label = action["label"] as? String {
                         btn.accessibilityLabel = label
                     }

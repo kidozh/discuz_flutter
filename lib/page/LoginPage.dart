@@ -18,9 +18,9 @@ import 'package:discuz_flutter/utility/SecureStorageUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:discuz_flutter/widget/CaptchaWidget.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:form_validator/form_validator.dart';
@@ -751,6 +751,24 @@ class _LoginFormFieldState extends State<LoginForumFieldStatefulWidget> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  if (accountName == null &&
+                      RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(discuz.regname.trim()))
+                    Center(
+                      child: PlatformTextButton(
+                        onPressed: _loginState == LoginResultStatus.idle
+                            ? () => Navigator.push(
+                                context,
+                                platformPageRoute(
+                                  context: context,
+                                  builder: (_) => LoginByWebviewPage(
+                                    discuz, register: true,
+                                  ),
+                                ),
+                              )
+                            : null,
+                        child: Text(S.of(context).forumRegisterViaBrowser),
+                      ),
+                    ),
                   if (canAuthenticate)
                     Center(
                       child: Padding(

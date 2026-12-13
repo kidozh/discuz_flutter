@@ -4,8 +4,8 @@ import 'package:discuz_flutter/page/PrivateMessageDetailPage.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:discuz_flutter/widget/UserAvatar.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 
 import '../generated/l10n.dart';
 

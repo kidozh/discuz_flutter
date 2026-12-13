@@ -5,8 +5,8 @@ import 'package:discuz_flutter/utility/URLUtils.dart';
 import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -125,7 +125,10 @@ class TestFlightBannerContentState extends State<TestFlightBannerContent> {
     // }
 
     // check with push service
-    if (mounted) await triggerNotification();
+    // A version change must not override a previous opt-out.
+    if (await UserPreferencesUtils.checkPushPreference() == null && mounted) {
+      await triggerNotification();
+    }
   }
 
   Future<void> triggerNotification() async {
@@ -201,7 +204,7 @@ class TestFlightBannerContentState extends State<TestFlightBannerContent> {
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 30),
-            if (widget.version == '2.0.25') ...[
+            if (widget.version == '2.0.26') ...[
               const _WelcomeWhatsNew(),
               const SizedBox(height: 16),
             ],
@@ -353,24 +356,24 @@ class _WelcomeWhatsNew extends StatelessWidget {
               ),
               for (final (icon, title, detail) in [
                 (
-                  icons.sort,
-                  s.forumSortPosts,
-                  s.welcomeBoardDetail,
+                  icons.pick(Icons.reply, CupertinoIcons.reply),
+                  s.noticeReplies,
+                  s.welcomeReplyDetail,
+                ),
+                (
+                  icons.pick(Icons.notifications_outlined, CupertinoIcons.bell),
+                  s.pushNotification,
+                  s.welcomePushDetail,
+                ),
+                (
+                  icons.pick(Icons.task_alt, CupertinoIcons.check_mark_circled),
+                  s.forumTasks,
+                  s.welcomeTaskDetail,
                 ),
                 (
                   icons.secure,
-                  s.account,
-                  s.welcomeLoginDetail,
-                ),
-                (
-                  icons.groupSolid,
-                  s.groupPrivateMessage,
-                  s.welcomeGroupMessageDetail,
-                ),
-                (
-                  icons.pick(Icons.tune, CupertinoIcons.slider_horizontal_3),
-                  s.modAction,
-                  s.welcomeModerationDetail,
+                  s.forumPrivacySettings,
+                  s.welcomePrivacyDetail,
                 ),
               ])
                 Row(

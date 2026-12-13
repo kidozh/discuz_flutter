@@ -22,7 +22,10 @@ class DiscuzCheckResponseUtils {
     'defaultfid': '0',
   };
 
-  static Map<String, dynamic>? tryDecode(String rawResponse) {
+  static Map<String, dynamic>? tryDecode(
+    String rawResponse, {
+    bool fillDefaults = true,
+  }) {
     final candidates = <String>[];
     final seen = <String>{};
 
@@ -45,7 +48,9 @@ class DiscuzCheckResponseUtils {
           addCandidate(decoded);
         } else if (decoded is Map) {
           final map = Map<String, dynamic>.from(decoded);
-          if (_isDiscuzCheckResponse(map)) return _normalize(map);
+          if (_isDiscuzCheckResponse(map)) {
+            return fillDefaults ? normalize(map) : map;
+          }
         }
       } catch (_) {
         // Try the browser/HTML representations below.
@@ -75,11 +80,14 @@ class DiscuzCheckResponseUtils {
         value['sitename']?.toString().trim().isNotEmpty == true;
   }
 
-  static Map<String, dynamic> _normalize(Map<String, dynamic> value) {
+  static Map<String, dynamic> normalize(Map<String, dynamic> value) {
     final normalized = Map<String, dynamic>.from(value);
     for (final entry in _stringDefaults.entries) {
       normalized[entry.key] = value[entry.key]?.toString() ?? entry.value;
     }
+    final version = int.tryParse(normalized['version'].toString().trim());
+    normalized['version'] = version != null && version > 0 ? '$version' : '4';
+    normalized['testcookie'] = value['testcookie']?.toString() ?? '';
     return normalized;
   }
 }

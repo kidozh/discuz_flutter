@@ -148,8 +148,17 @@ void main() {
       final comments = await api.myThreads('postcomment', 1, uid: 7);
       expect(comments.single['pid'], '96');
       expect(requests.single.uri.queryParameters['type'], 'postcomment');
-      await api.myThreads('thread', 1, filter: 'aduit', uid: 7);
+      await api.myThreads(
+        'thread',
+        1,
+        filter: 'aduit',
+        uid: 7,
+        fid: 3,
+        keyword: ' ideas ',
+      );
       expect(requests.last.uri.queryParameters['filter'], 'aduit');
+      expect(requests.last.uri.queryParameters['fid'], '3');
+      expect(requests.last.uri.queryParameters['searchkey'], 'ideas');
       expect(
         await api.profileNames({
           for (var uid = 1; uid <= 31; uid++) uid,

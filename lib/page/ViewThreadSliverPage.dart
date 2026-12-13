@@ -1,10 +1,12 @@
+import 'forum_collection_forms.dart';
 import '../client/forum_web_content.dart';
 import 'forum_web_content_page.dart';
 import '../utility/forum_feed_filters.dart';
 import '../client/ForumInteractionClient.dart';
+import '../client/discuz_web_client.dart';
+import '../client/forum_post_actions.dart';
 import '../client/favorite_sync.dart';
 import '../client/forum_site_features.dart';
-import 'forum_account_actions.dart';
 import 'forum_feature_links.dart';
 import 'forum_browse_page.dart';
 import '../utility/discuz_json.dart';
@@ -22,6 +24,7 @@ import '../widget/PostRatingsInline.dart';
 import 'PostCommentDialog.dart';
 import 'ActivityRegistrationPage.dart';
 import 'forum_web_pages.dart';
+import 'forum_post_action_page.dart';
 import 'ModerateThreadPage.dart';
 import '../widget/BestAnswerButton.dart';
 import '../widget/ForumInteractionWidgets.dart';
@@ -84,8 +87,8 @@ import '../utility/forum_voice.dart';
 import '../widget/forum_voice_recorder.dart';
 
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
@@ -250,6 +253,9 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
   final _readingRestorer = ReadingPositionRestorer();
   Completer<void>? _initialReadingLoad;
   late final Object _session;
+  bool? _appendAvailable;
+  bool _checkingAppend = false;
+  bool _savingReplyNotices = false;
   bool _collectionsAvailable = false;
   int _contentGeneration = 0;
   int? _requestGeneration;
@@ -837,6 +843,51 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
     setNewViewThreadQuery(viewThreadQuery);
   }
 
+  Future<void> _setThreadReplyNotices(User viewer, bool enabled) async {
+    final account = context.read<DiscuzAndUserNotifier>();
+    bool isCurrent() =>
+        mounted &&
+        identical(_session, account.sessionIdentity) &&
+        account.userFor(discuz)?.uid == viewer.uid;
+    if (!isCurrent() || _savingReplyNotices) return;
+    final s = S.of(context);
+    setState(() => _savingReplyNotices = true);
+    try {
+      final dio = await NetworkUtils.getDioWithPersistCookieJar(viewer);
+      try {
+        final status = await ForumInteractionClient(dio, discuz.baseURL)
+            .setThreadReplyNotices(
+              tid: tid,
+              uid: viewer.uid,
+              enabled: enabled,
+              requireCurrent: () {
+                if (!isCurrent()) {
+                  throw const ForumApiException('account_changed', '');
+                }
+              },
+            );
+        if (!isCurrent()) return;
+        setState(() {
+          _viewThreadResult.threadVariables.threadInfo.status = '$status';
+        });
+        EasyLoading.showSuccess(
+          enabled ? s.forumReplyNoticesEnabled : s.forumReplyNoticesDisabled,
+        );
+      } finally {
+        dio.close();
+      }
+    } catch (error) {
+      if (mounted && isCurrent()) {
+        await showForumActionError(
+          context,
+          forumRequestError(s, error, submitted: true),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingReplyNotices = false);
+    }
+  }
+
   Future<void> _voteDebate(DebateSide side) async {
     final viewer = user;
     if (viewer == null || _submittingDebateVote) return;
@@ -1003,7 +1054,7 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
     if (!isCurrent()) return;
     // Capture all mutable request fields before the first async operation.
     final strings = S.of(context);
-    final formhash = _viewThreadResult.threadVariables.formHash;
+    final threadHash = _viewThreadResult.threadVariables.formHash;
     final fid = _viewThreadResult.threadVariables.fid;
     final threadId = tid;
     final replyPost = Provider.of<ReplyPostNotifierProvider>(
@@ -1011,12 +1062,23 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
       listen: false,
     ).post;
     final replyPid = replyPost?.pid;
+    final topic = _viewThreadResult.threadVariables.threadInfo;
+    final recipientPid = replyPid ?? ForumPostActions.ownerPostId(
+      tid: threadId,
+      uid: user.uid,
+      owner: topic.authorId,
+      status: int.tryParse(topic.status) ?? 0,
+      posts: _postList,
+    );
     final captchaFields = _captchaController.value;
     final captchaHash = captchaFields?.captchaFormHash ?? '';
     final verification = captchaFields?.verification ?? '';
-    if (captchaHash.isNotEmpty && verification.trim().isEmpty) {
-      EasyLoading.showError(strings.captchaRequired);
-      return;
+    if (_captchaController.requiresVerification || captchaHash.isNotEmpty) {
+      final missing = captchaFields == null ? strings.captchaRequired : captchaFields.missingInput(strings);
+      if (missing != null) {
+        EasyLoading.showError(missing);
+        return;
+      }
     }
     final captchaMod = captchaHash.isEmpty ? '' : 'forum::viewthread';
     String? notifyAuthorMessage;
@@ -1068,6 +1130,18 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
                     : strings.postPermissionUnknown,
               );
             }
+            final formhash = permission.variables.formHash.isNotEmpty
+                ? permission.variables.formHash
+                : threadHash;
+            final noticeAuthor = recipientPid == null
+                ? null
+                : await ForumPostActions(
+                    DiscuzWebClient(ForumInteractionClient(dio, discuz.baseURL)),
+                    user.uid,
+                    threadId,
+                    pid: recipientPid,
+                  ).replyNoticeAuthor(fid, formhash, quote: replyPid != null);
+            if (!isCurrent()) return null;
             final source = await _resolveDraftAttachments(
               draft.text,
               api,
@@ -1106,6 +1180,9 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
               captchaMod,
               verification,
               attachments,
+              noticeAuthor: noticeAuthor,
+              questionHash: captchaFields?.questionHash,
+              answer: captchaFields?.questionAnswer,
             );
           } finally {
             dio.close();
@@ -1137,7 +1214,7 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
         }
         _controller.callRefresh();
       } else {
-        if (code == 'submit_seccode_invalid') {
+        if (code == 'submit_seccode_invalid' || code == 'submit_secqaa_invalid') {
           _captchaController.reloadCaptcha(requiredByServer: true);
         }
         final failure = forumResponseError(strings, value);
@@ -1155,7 +1232,7 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
       if (!isCurrent()) return;
       VibrationUtils.vibrateErrorIfPossible();
       final failure = forumRequestError(strings, error, submitted: true);
-      if (failure.key == 'submit_seccode_invalid') {
+      if (failure.key == 'submit_seccode_invalid' || failure.key == 'submit_secqaa_invalid') {
         _captchaController.reloadCaptcha(requiredByServer: true);
       }
       await showForumActionError(context, failure);
@@ -1180,7 +1257,30 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
 
   bool _changingFavorite = false;
 
-  Future<void> _changeFavorite(bool add) async {
+  Future<void> _favoriteWithNote() async {
+    var note = '';
+    final s = S.of(context);
+    final saved = await showPostSettingsSheet<bool>(
+      context,
+      (sheet) => PostSettingsSheet(
+        title: s.favoriteWithNote,
+        hasSave: true,
+        onSave: () => Navigator.pop(sheet, true),
+        children: [
+          PlatformTextField(
+            hintText: s.favoriteNote,
+            maxLines: 3,
+            onChanged: (value) => note = value,
+          ),
+        ],
+      ),
+    );
+    if (mounted && saved == true) {
+      await _changeFavorite(true, description: note.trim());
+    }
+  }
+
+  Future<void> _changeFavorite(bool add, {String description = ''}) async {
     if (_changingFavorite) return;
     final account = context.read<DiscuzAndUserNotifier>();
     bool current() => mounted && identical(_session, account.sessionIdentity);
@@ -1201,12 +1301,14 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
         final activeDio = requestDio = await NetworkUtils.getDioWithPersistCookieJar(user);
         favid = await changeServerFavorite(
           ForumInteractionClient(activeDio, discuz.baseURL),
+          useMobileFavorite: discuz.apiVersion >= 5,
           uid: uid,
           threads: true,
           target: tid,
           add: add,
           formhash: variables.formHash,
           isCurrent: current,
+          description: description,
         );
       }
       if (!current()) return;
@@ -1219,7 +1321,7 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
           'tid',
           variables.threadInfo.authorId,
           variables.threadInfo.subject,
-          '',
+          description,
           variables.threadInfo.author,
           variables.threadInfo.replies,
           DateTime.now(),
@@ -1373,6 +1475,13 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
                   )
                 : _postList.length < replies + 1);
       });
+      final viewer = user;
+      if (viewer != null && variables.member_uid == viewer.uid) {
+        final ownPost = variables.postList
+            .where((post) => post.authorId == viewer.uid && post.pid > 0)
+            .firstOrNull;
+        if (ownPost != null) unawaited(_checkAppendAvailability(viewer, ownPost.pid));
+      }
       if (authorId == 0 && debateSide == null) {
         _recordReadingPosition(updatePosition: false);
       }
@@ -1593,6 +1702,35 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
 
   AutoScrollController _postAutoScrollController = AutoScrollController();
 
+  Future<void> _checkAppendAvailability(User viewer, int pid) async {
+    if (_appendAvailable != null || _checkingAppend) return;
+    _checkingAppend = true;
+    final account = context.read<DiscuzAndUserNotifier>();
+    Dio? dio;
+    bool? available;
+    try {
+      dio = await NetworkUtils.getDioWithPersistCookieJar(viewer);
+      if (!mounted || !identical(_session, account.sessionIdentity)) return;
+      final client = ForumPostActions(
+        DiscuzWebClient(ForumInteractionClient(dio, discuz.baseURL)),
+        viewer.uid, tid, pid: pid,
+      );
+      await client.load(ForumPostAction.append);
+      available = true;
+    } on ForumApiException catch (error) {
+      available = error.code == 'forum_security_challenge';
+    } catch (_) {
+      // A temporary network failure can be retried when the thread reloads.
+    } finally {
+      dio?.close();
+      _checkingAppend = false;
+      if (available != null && mounted &&
+          identical(_session, account.sessionIdentity)) {
+        setState(() => _appendAvailable = available);
+      }
+    }
+  }
+
   Widget _buildReadingPost(int index, {bool asSliver = false}) {
     final post = _postList[index];
     final variables = _viewThreadResult.threadVariables;
@@ -1615,7 +1753,24 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
       sessionUid: _isFirstLoading || _error?.errorType == ErrorType.userExpired
           ? 0
           : variables.member_uid,
+      canManageRatings: !_isFirstLoading &&
+          _error?.errorType != ErrorType.userExpired &&
+          user != null &&
+          variables.member_uid == user.uid &&
+          variables.isModerator > 0,
       isBestAnswer: variables.reward?.bestPid == post.pid && post.pid > 0,
+      onAppend: _appendAvailable == true &&
+              user != null &&
+              user.uid == variables.member_uid &&
+              user.uid == post.authorId &&
+              post.pid > 0
+          ? () async {
+              final result = await openForumPostAction(
+                context, discuz, ForumPostAction.append, tid, pid: post.pid,
+              );
+              if (mounted && result == true) _controller.callRefresh();
+            }
+          : null,
       reward: post.first ? _viewThreadResult.threadVariables.reward : null,
       onAddComment: !canComment
           ? null
@@ -1770,6 +1925,20 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
     ModalRoute<Object?>? route = ModalRoute.of(context);
     final user = this.user;
     final variables = _viewThreadResult.threadVariables;
+    final thread = variables.threadInfo;
+    final status = int.tryParse(thread.status);
+    final canSetReplyNotices = !_isFirstLoading &&
+        !_savingReplyNotices &&
+        _error?.errorType != ErrorType.userExpired &&
+        user != null &&
+        user.uid > 0 &&
+        variables.member_uid == user.uid &&
+        thread.authorId == user.uid &&
+        thread.tid == tid &&
+        status != null &&
+        (int.tryParse(thread.displayOrder) ?? -1) >= 0;
+    final receivesNotices = status != null &&
+        ForumInteractionClient.receivesThreadReplyNotices(status);
     final canReviewActivity =
         user != null &&
         variables.member_uid == user.uid &&
@@ -1880,6 +2049,19 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
             return PlatformPopupMenu(
           icon: Icon(PlatformIcons(context).ellipsis, size: 24),
           options: [
+            if (favoriteThreadDao != null && favoriteThreadInDatabase == null &&
+                user != null && variables.member_uid == user.uid)
+              PopupMenuOption(
+                label: S.of(context).favoriteWithNote,
+                onTap: (_) => _favoriteWithNote(),
+              ),
+            if (canSetReplyNotices)
+              PopupMenuOption(
+                label: receivesNotices
+                    ? S.of(context).forumDisableReplyNotices
+                    : S.of(context).forumEnableReplyNotices,
+                onTap: (_) => _setThreadReplyNotices(user, !receivesNotices),
+              ),
             PopupMenuOption(
               label: muted ? S.of(context).forumUnmuteThread : S.of(context).forumMuteThread,
               onTap: (_) async {
@@ -1928,6 +2110,18 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
                 label: S.of(context).threadModerationHistory,
                 onTap: (_) => openForumContent(context, discuz, ForumContentKind.moderation, id: tid),
               ),
+            if (user != null &&
+                variables.member_uid == user.uid &&
+                HtmlUnescape().convert(variables.debate?.judge ?? '') == user.username)
+              PopupMenuOption(
+                label: S.of(context).forumDebateRuling,
+                onTap: (_) async {
+                  final result = await openForumPostAction(
+                    context, discuz, ForumPostAction.debate, tid,
+                  );
+                  if (mounted && result == true) _controller.callRefresh();
+                },
+              ),
             if (user != null && variables.member_uid == user.uid &&
                 variables.threadInfo.authorId == user.uid &&
                 variables.threadInfo.special == 0 && variables.threadInfo.price > 0)
@@ -1938,18 +2132,14 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
             if (_collectionsAvailable && user != null && variables.member_uid == user.uid)
               PopupMenuOption(
                 label: S.of(context).addToForumCollection,
-                onTap: (_) => openForumAccountPage(context, discuz, user, {
-                  'mod': 'collection',
-                  'action': 'edit',
-                  'op': 'addthread',
-                  'tid': '$tid',
-                }, file: 'forum.php'),
+                onTap: (_) => openForumCollectionPicker(context, discuz, tid),
               ),
             if (_viewThreadResult.threadVariables.isModerator > 0 &&
                 user != null)
               PopupMenuOption(
                 label: S.of(context).moderateThread,
                 onTap: (_) async {
+                  var deleted = false;
                   final changed = await Navigator.push<bool>(
                     context,
                     platformPageRoute(
@@ -1958,10 +2148,20 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
                         discuz: discuz,
                         user: user!,
                         tid: tid,
+                        onTopicDeleted: () => deleted = true,
                       ),
                     ),
                   );
-                  if (mounted && changed == true) _controller.callRefresh();
+                  if (!mounted || changed != true) return;
+                  if (deleted) {
+                    if (onClosed case final close?) {
+                      close();
+                    } else {
+                      await Navigator.maybePop(context);
+                    }
+                  } else {
+                    _controller.callRefresh();
+                  }
                 },
               ),
             PopupMenuOption(
@@ -2079,6 +2279,15 @@ class _ViewThreadSliverState extends State<ViewThreadStatefulSliverWidget>
                                       ),
                                 ),
                               ),
+                            ),
+                          ),
+                        if (canSetReplyNotices && !receivesNotices && _error == null)
+                          SliverToBoxAdapter(
+                            child: PlatformListTile(
+                              leading: const Icon(Icons.notifications_off_outlined),
+                              title: Text(S.of(context).forumEnableReplyNotices),
+                              subtitle: Text(S.of(context).ownerReplyNoticesOff),
+                              onTap: () => _setThreadReplyNotices(user, true),
                             ),
                           ),
                         if (_error != null)

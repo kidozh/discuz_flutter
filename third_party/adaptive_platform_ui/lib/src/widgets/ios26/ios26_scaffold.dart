@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:foldable/foldable.dart';
 import '../../platform/platform_info.dart';
@@ -415,7 +415,7 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
                       if (widget.actions != null &&
                           index >= 0 &&
                           index < widget.actions!.length) {
-                        widget.actions![index].onPressed();
+                        widget.actions![index].press(context);
                       }
                     },
                   ),

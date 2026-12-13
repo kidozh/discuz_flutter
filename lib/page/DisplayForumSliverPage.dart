@@ -40,9 +40,9 @@ import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:discuz_flutter/widget/ForumThreadWidget.dart';
 import 'package:discuz_flutter/widget/LoadingStateWidget.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
@@ -242,6 +242,7 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
         final activeDio = requestDio = await NetworkUtils.getDioWithPersistCookieJar(user);
         favid = await changeServerFavorite(
           ForumInteractionClient(activeDio, discuz.baseURL),
+          useMobileFavorite: discuz.apiVersion >= 5,
           uid: uid,
           threads: false,
           target: fid,
@@ -683,7 +684,7 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
           icon: Icon(PlatformIcons(context).ellipsis, size: 24),
           options: [
             PopupMenuOption(
-              label: S.of(context).pinnedThreads,
+              label: S.of(context).forumSubBoards,
               onTap: (_) => Navigator.push(
                 context,
                 platformPageRoute(
@@ -692,7 +693,7 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
                     discuz: discuz,
                     user: context.read<DiscuzAndUserNotifier>().userFor(discuz),
                     fid: fid,
-                    directory: ForumDirectory.pinnedThreads,
+                    directory: ForumDirectory.subBoards,
                   ),
                 ),
               ),
@@ -1213,6 +1214,13 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
                   S.of(context).forumFilterSortByTitle,
                   [
                     PlatformChoiceChip(
+                      label: Text(S.of(context).forumDefaultSort),
+                      selected: _displayForumQuery.orderBy.isEmpty,
+                      onSelected: (_) => setModalState(
+                        () => _displayForumQuery.setOrderBy('', true),
+                      ),
+                    ),
+                    PlatformChoiceChip(
                       label: Text(S.of(context).forumFilterSortByLastPost),
                       selected: _displayForumQuery.orderBy == "lastpost",
                       onSelected: (_) {
@@ -1280,6 +1288,13 @@ class _DisplayForumSliverState extends State<DisplayForumSliverStatefulWidget> {
                   PlatformIcons(context).category,
                   S.of(context).forumFilterSpecialTypeTitle,
                   [
+                    PlatformChoiceChip(
+                      label: Text(S.of(context).forumTradeThreads),
+                      selected: _displayForumQuery.specialType == 'trade',
+                      onSelected: (selected) => setModalState(
+                        () => _displayForumQuery.setSpecialType('trade', selected),
+                      ),
+                    ),
                     PlatformChoiceChip(
                       label: Text(S.of(context).forumFilterSpecialTypePoll),
                       selected: _displayForumQuery.specialType == "poll",
@@ -1499,7 +1514,7 @@ class DisplayForumQuery {
   int? sortId;
   final classifiedSelection = <String, Set<String>>{};
   Map<String, String> classifiedQuery = {};
-  String specialType = "", orderBy = "lastpost";
+  String specialType = "", orderBy = "";
   String filter = "";
 
   @override
@@ -1620,7 +1635,7 @@ class DisplayForumQuery {
       forumQueriesMap["dateline"] = dateline.toString();
     }
 
-    if (orderBy != "lastpost") {
+    if (orderBy.isNotEmpty) {
       forumQueriesMap["orderby"] = orderBy;
     }
 

@@ -5,10 +5,90 @@ import 'package:dio/dio.dart';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/widget/CaptchaWidget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('post security questions allow an answer without an image', (
+    tester,
+  ) async {
+    final site = Discuz(
+      'https://forum.test/bbs/',
+      'X3.5',
+      'utf-8',
+      4,
+      '',
+      '',
+      false,
+      '',
+      '',
+      'Forum',
+      '',
+      '',
+      '',
+    );
+    final controller = CaptchaController(CaptchaFields('', 'post', ''));
+    final requests = <RequestOptions>[];
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            requests.add(request);
+            handler.resolve(
+              Response(
+                requestOptions: request,
+                data: {
+                  'Variables': {
+                    'sechash': 'challenge',
+                    'secqaa': '<b>Your answer?</b>',
+                  },
+                },
+              ),
+            );
+          },
+        ),
+      );
+    addTearDown(dio.close);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [S.delegate],
+        home: Scaffold(
+          body: CaptchaWidget(
+            dio,
+            site,
+            null,
+            'post',
+            captchaController: controller,
+          ),
+        ),
+      ),
+    );
+    controller.reloadCaptcha(requiredByServer: true);
+    await tester.pumpAndSettle();
+    expect(find.text('Your answer?'), findsOneWidget);
+    expect(requests.single.uri.queryParameters['type'], 'post');
+    expect(
+      controller.value!.missingInput(S.current),
+      S.current.forumSecurityAnswer,
+    );
+    await tester.enterText(find.byType(EditableText), ' answer ');
+    expect(controller.value!.questionHash, 'challenge');
+    expect(controller.value!.questionAnswer, 'answer');
+    expect(controller.value!.missingInput(S.current), isNull);
+    expect(
+      CaptchaFields(
+        'challenge',
+        'post',
+        '',
+        requiresAnswer: true,
+        answer: 'answer',
+      ).missingInput(S.current),
+      S.current.captchaRequired,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final (checkOnMount, preflightFails) in [
     (false, false),
     (true, false),

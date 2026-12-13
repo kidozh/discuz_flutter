@@ -5,10 +5,12 @@ import 'package:discuz_flutter/utility/PostTextFieldUtils.dart';
 import 'package:discuz_flutter/widget/ThreadReplyTargetBanner.dart';
 import 'package:discuz_flutter/widget/thread_reply_composer.dart';
 import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// ExtendedTextField still uses Flutter's built-in decorator.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show InputDecorator;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 final _site = Discuz('https://example.com', 'X3.5', 'utf-8', 4, '', '', false,
     '0', '0', 'Example', '1', '', '0');
@@ -25,9 +27,7 @@ Widget _host(Widget child,
         theme: ThemeData(brightness: brightness),
         localizationsDelegates: const [
           S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate
+          ...GlobalMaterialLocalizations.delegates
         ],
         supportedLocales: S.delegate.supportedLocales,
         home: Scaffold(
@@ -113,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PlatformLiquidGlassCard), findsNothing);
       expect(find.byType(BackdropFilter), findsNothing);
-      expect(find.byType(InputDecorator), findsNothing);
+      expect(find.byType(legacy.InputDecorator), findsNothing);
       expect(
           tester
               .widget<Container>(

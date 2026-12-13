@@ -1,5 +1,5 @@
 import 'package:discuz_flutter/JsonResult/BaseVariableResult.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'DiscuzAndUserNotifier.dart';
 

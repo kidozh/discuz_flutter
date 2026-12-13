@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:provider/provider.dart';
 
@@ -258,10 +258,54 @@ class _PostEditPageState extends State<PostEditPage> {
     final icons = PlatformIcons(context);
     final existing = form;
     final editable = !busy && !cannotRetry;
+    final canKeepDraft =
+        widget.serverDraft && existing?.fields.containsKey('save') == true;
     return PlatformScaffold(
       iosContentPadding: true,
       iosContentBottomPadding: true,
-      appBar: PlatformAppBar(title: Text(s.editPostTitle)),
+      appBar: PlatformAppBar(
+        title: Text(s.editPostTitle),
+        trailingActions: [
+          if (canKeepDraft && current && !busy)
+            PlatformPopupMenu(
+              icon: Icon(icons.ellipsis, semanticLabel: s.menuIconTooltip),
+              options: [
+                if (editable)
+                  PopupMenuOption(
+                    label: s.saveForumDraft,
+                    onTap: (_) => save(keepDraft: true),
+                  ),
+                PopupMenuOption(
+                  label: s.editPostWeb,
+                  onTap: (_) => openWebsite(),
+                ),
+              ],
+            )
+          else
+            PlatformIconButton(
+              liquidGlassSymbol: 'safari',
+              icon: Icon(
+                icons.pick(Icons.open_in_browser, CupertinoIcons.compass),
+                semanticLabel: s.editPostWeb,
+              ),
+              onPressed: current && !busy ? openWebsite : null,
+            ),
+          PlatformIconButton(
+            liquidGlassSymbol: widget.serverDraft ? 'paperplane' : 'checkmark',
+            icon: Icon(
+              widget.serverDraft
+                  ? icons.pick(Icons.send_outlined, CupertinoIcons.paperplane)
+                  : icons.checkMark,
+              semanticLabel: widget.serverDraft
+                  ? s.publishForumDraft
+                  : s.editPostSave,
+            ),
+            onPressed: current && editable && existing != null
+                ? () => save()
+                : null,
+          ),
+        ],
+      ),
       body: !current
           ? Center(child: Text(s.forumAccountChanged))
           : ListView(
@@ -397,24 +441,9 @@ class _PostEditPageState extends State<PostEditPage> {
                         maxLines: field.key == 'extfield' ? 3 : 1,
                       ),
                     ],
-                  if (widget.serverDraft && existing.fields.containsKey('save'))
-                    PlatformTextButton(
-                      onPressed: editable ? () => save(keepDraft: true) : null,
-                      child: Text(s.saveForumDraft),
-                    ),
-                  PlatformTextButton(
-                    onPressed: editable ? () => save() : null,
-                    child: Text(
-                      widget.serverDraft ? s.publishForumDraft : s.editPostSave,
-                    ),
-                  ),
                 ],
                 if (busy)
                   const Center(child: PlatformCircularProgressIndicator()),
-                PlatformTextButton(
-                  onPressed: busy ? null : openWebsite,
-                  child: Text(s.editPostWeb),
-                ),
               ],
             ),
     );

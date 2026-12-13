@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../client/thread_post_options.dart';
@@ -319,12 +319,12 @@ class _ExtraThreadOptionsSheetState extends State<ExtraThreadOptionsSheet> {
             PlatformListTile(
               title: Text(label),
               trailing: PlatformSwitch(
-                value: values[name] == '1',
+                value: (values[name] ?? ExtraThreadOptions.defaults[name]) == '1',
                 onChanged: (checked) => setState(() {
-                  if (checked) {
-                    values[name] = '1';
-                  } else {
+                  if (checked == (ExtraThreadOptions.defaults[name] == '1')) {
                     values.remove(name);
+                  } else {
+                    values[name] = checked ? '1' : '0';
                   }
                 }),
               ),

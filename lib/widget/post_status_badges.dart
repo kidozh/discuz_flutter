@@ -1,7 +1,7 @@
 import '../entity/SpecialThread.dart';
 
 import 'package:html/parser.dart' show parseFragment;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n.dart';
 import '../utility/PlatformAdaptiveWidgets.dart';

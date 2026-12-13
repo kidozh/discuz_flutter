@@ -1,7 +1,7 @@
 
 
 import 'package:discuz_flutter/generated/l10n.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:intl/intl.dart';
 
 class TimeDisplayUtils{

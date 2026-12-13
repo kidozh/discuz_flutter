@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:foldable/foldable.dart';
 
 import 'PlatformAdaptiveWidgets.dart' show isCupertino;

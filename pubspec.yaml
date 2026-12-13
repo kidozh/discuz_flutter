@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 2.0.25+183
+version: 2.0.26+184
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
@@ -25,6 +25,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -55,13 +57,13 @@ dependencies:
   photo_view: ^0.15.0
   permission_handler: ^13.0.2
   # open_file: ^3.2.1
-  flutter_slidable: ^4.0.3
+  flutter_slidable: ^5.2.0
 
   intl: ^0.20.3
   adaptive_platform_ui:
     path: third_party/adaptive_platform_ui
   foldable: ^1.0.5
-  platform_adaptive_widgets: ^2.2.0
+  platform_adaptive_widgets: ^3.3.0
   flutter_launcher_icons: ^0.14.4
   extended_text_field: ^17.0.0
   image_picker: ^1.2.4
@@ -81,7 +83,7 @@ dependencies:
   firebase_messaging: ^17.1.0
   font_awesome_flutter: ^11.0.0
   firebase_analytics: ^13.1.0
-  flutter_local_notifications: ^22.3.3
+  flutter_local_notifications: ^23.0.4
   # flutter_apns: ^1.6.0
   scroll_to_index: ^3.0.1
   easy_refresh: ^4.0.0
@@ -95,16 +97,15 @@ dependencies:
   dynamic_color: ^2.1.0
   intl_utils: ^2.8.17
   carousel_slider: ^5.1.2
-  upgrader: ^13.7.0
+  upgrader: ^14.0.0
   # v10 migrates v9 Android data; users must run it before a future v11 upgrade.
   flutter_secure_storage: ^10.3.4
   local_auth: ^3.0.2
-  # New major UI releases use different ThemeData/TextTheme types.
-  flex_color_picker: ^3.8.0
-  google_fonts: ^8.2.1
+  flex_color_picker: ^4.0.0
+  google_fonts: ^9.0.0
   chinese_font_library: ^1.3.0
   # toastification: ^2.0.0
-  haptic_feedback: ^0.8.0
+  haptic_feedback: ^0.9.0+2
 
 
   # firebase_core: ^3.2.0
@@ -112,7 +113,7 @@ dependencies:
   ios_utsname_ext: ^2.3.0
   ua_client_hints: ^1.7.0
   random_user_agents: ^1.0.30
-  flutter_widget_from_html: ^0.17.4
+  flutter_widget_from_html: ^0.18.0
   html_unescape: ^2.0.0
   language_code: ^0.7.1
   web: ^1.1.2
@@ -120,7 +121,7 @@ dependencies:
   fwfh_cached_network_image: ^0.16.3
   flutter_cache_manager: ^3.5.0
   saver_gallery: ^5.1.0
-  flex_color_scheme: ^8.4.0
+  flex_color_scheme: ^9.0.0
 
 
   firebase_core: ^5.2.0
@@ -129,6 +130,7 @@ dependencies:
     path: third_party/apple_post_translation
   crypto: ^3.0.8
   http: ^1.6.0
+  workmanager: ^0.10.10
 dev_dependencies:
   flutter_test:
     sdk: flutter

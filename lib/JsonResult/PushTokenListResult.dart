@@ -1,14 +1,14 @@
-
-
 import 'package:discuz_flutter/converter/SecondToDateTimeConverter.dart';
 import 'package:discuz_flutter/converter/StringToBoolConverter.dart';
 import 'package:discuz_flutter/converter/StringToIntConverter.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import '../utility/discuz_json.dart';
+
 part 'PushTokenListResult.g.dart';
 
 @JsonSerializable()
-class PushTokenListResult{
+class PushTokenListResult {
   String result = "";
   int maxToken = 5;
   String formhash = "";
@@ -16,12 +16,25 @@ class PushTokenListResult{
 
   PushTokenListResult();
 
-  factory PushTokenListResult.fromJson(Map<String, dynamic> json) => _$PushTokenListResultFromJson(json);
+  factory PushTokenListResult.fromJson(Map<String, dynamic> json) {
+    final rows = json['list'];
+    // An unrecognised plugin response must not authorize token registration.
+    if (rows is! List && rows is! Map) {
+      throw const FormatException('Missing device list');
+    }
+    return _$PushTokenListResultFromJson({
+      ...json,
+      'result': discuzString(json['result']),
+      'formhash': discuzString(json['formhash']),
+      'maxToken': int.tryParse(discuzString(json['maxToken'])) ?? 5,
+      'list': rows is Map ? rows.values.toList() : rows,
+    });
+  }
   Map<String, dynamic> toJson() => _$PushTokenListResultToJson(this);
 }
 
 @JsonSerializable()
-class PushToken{
+class PushToken {
   @StringToIntConverter()
   int id = 0;
   @StringToIntConverter()
@@ -37,17 +50,25 @@ class PushToken{
 
   PushToken();
 
-  factory PushToken.fromJson(Map<String, dynamic> json) => _$PushTokenFromJson(json);
+  factory PushToken.fromJson(Map<String, dynamic> json) => _$PushTokenFromJson({
+    ...json,
+    for (final field in ['username', 'deviceName', 'channel'])
+      field: discuzString(json[field]),
+  });
   Map<String, dynamic> toJson() => _$PushTokenToJson(this);
 }
 
 @JsonSerializable()
-class PostTokenResult{
+class PostTokenResult {
   String result = "";
   String formhash = "";
 
   PostTokenResult();
 
-  factory PostTokenResult.fromJson(Map<String, dynamic> json) => _$PostTokenResultFromJson(json);
+  factory PostTokenResult.fromJson(Map<String, dynamic> json) =>
+      _$PostTokenResultFromJson({
+        ...json,
+        'formhash': discuzString(json['formhash']),
+      });
   Map<String, dynamic> toJson() => _$PostTokenResultToJson(this);
 }

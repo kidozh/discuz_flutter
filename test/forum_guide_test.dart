@@ -10,9 +10,8 @@ import 'package:discuz_flutter/page/ForumListsPage.dart';
 import 'package:discuz_flutter/provider/DiscuzAndUserNotifier.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -159,6 +158,99 @@ void main() {
       ),
     );
   });
+  testWidgets(
+    'guide opens the fourth extension and renders public site details',
+    (tester) async {
+      final api = client((options) {
+        final query = options.uri.queryParameters;
+        if (query['module'] == 'check') {
+          return {
+            'version': 4,
+            'sitename': 'Local forum',
+            'discuzversion': 'X3.2',
+            'truediscuzversion': 'X3.5',
+            'totalposts': 321,
+          };
+        }
+        if (query['check'] == '1') {
+          return {
+            'Variables': {
+              'extends': {
+                'extendlist': [
+                  {'identifier': 'dz_newthread'},
+                ],
+              },
+            },
+          };
+        }
+        return {
+          'Variables': {
+            'extends_data': {
+              'list': [row('12')],
+            },
+          },
+        };
+      });
+      await tester.pumpWidget(
+        host(ForumGuidePage(site, createClient: () async => api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.current.newThread));
+      await tester.pumpAndSettle();
+      expect(find.text('Topic 12 & discussion'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Topic 12 & discussion'))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.current.forumSiteInfo));
+      await tester.pumpAndSettle();
+      expect(find.text('X3.5'), findsOneWidget);
+      expect(find.text('321'), findsOneWidget);
+      expect(find.text(S.current.forumSiteMembers), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'v5 guide supplements missing sections without duplicate entries',
+    (tester) async {
+      final requests = <RequestOptions>[];
+      final api = client(
+        (o) => {
+          'Variables': o.uri.queryParameters['module'] == 'extends'
+              ? {
+                  'extends': {
+                    'extendlist': [
+                      {'identifier': 'dz_newthread'},
+                    ],
+                  },
+                }
+              : {
+                  'data': [
+                    {
+                      'tid': '12',
+                      'subject': 'Waiting for replies',
+                      'replies': 0,
+                    },
+                  ],
+                },
+        },
+        requests,
+      );
+      final original = site.apiVersion;
+      site.apiVersion = 5;
+      addTearDown(() => site.apiVersion = original);
+      await tester.pumpWidget(
+        host(ForumGuidePage(site, createClient: () async => api)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(S.current.newThread), findsOneWidget);
+      await tester.tap(find.text(S.current.forumGuideSofa));
+      await tester.pumpAndSettle();
+      expect(find.text('Waiting for replies'), findsOneWidget);
+      expect(requests.last.uri.queryParameters['module'], 'forumguide');
+      expect(requests.last.uri.queryParameters['version'], '5');
+    },
+  );
+
   testWidgets(
     'iOS discovery opens official results and stops on repeated pagination',
     (tester) async {

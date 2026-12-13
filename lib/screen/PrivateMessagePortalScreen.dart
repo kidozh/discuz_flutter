@@ -1,5 +1,7 @@
+import '../page/forum_group_message_compose.dart';
+import '../page/forum_privacy_page.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import '../generated/l10n.dart';
-import '../page/forum_account_actions.dart';
 import '../client/ForumInteractionClient.dart';
 import '../client/private_message_management.dart';
 import '../utility/forum_error.dart';
@@ -24,7 +26,7 @@ import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:discuz_flutter/widget/PrivateMessagePortalWidget.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class PrivateMessagePortalScreen extends StatefulWidget {
@@ -134,6 +136,10 @@ class _PrivateMessagePortalState extends State<PrivateMessagePortalScreen>
       final unreadOnly = _unreadOnly;
       final PrivateMessagePortalResult value;
       try {
+        if (refresh && discuz.apiVersion >= 4) {
+          await ForumInteractionClient(dio, discuz.baseURL).refreshMessageFlag();
+          if (!isCurrent()) return IndicatorResult.fail;
+        }
         value = await MobileApiClient(
           dio,
           baseUrl: discuz.baseURL,
@@ -221,11 +227,7 @@ class _PrivateMessagePortalState extends State<PrivateMessagePortalScreen>
     );
     if (settings == null || !current()) return;
     if (settings) {
-      await openForumAccountPage(context, discuz, user, {
-        'mod': 'space',
-        'do': 'pm',
-        'subop': 'setting',
-      });
+      await openForumPrivateMessageSettings(context, discuz);
       if (current()) await _refreshPrivateMessages(discuz);
       return;
     }
@@ -350,6 +352,23 @@ class _PrivateMessagePortalState extends State<PrivateMessagePortalScreen>
                             _refreshPrivateMessages(discuz);
                           },
                         ),
+                      PlatformIconButton(
+                        icon: Icon(
+                          PlatformIcons(context).pick(Icons.group_add_outlined, CupertinoIcons.person_2),
+                          semanticLabel: S.of(context).forumNewGroupMessage,
+                        ),
+                        onPressed: () async {
+                          final session = discuzAndUser.sessionIdentity;
+                          if (await openGroupMessageComposer(context, discuz) == true &&
+                              mounted && identical(session, discuzAndUser.sessionIdentity)) {
+                            setState(() {
+                              _unreadOnly = false;
+                              _generation++;
+                            });
+                            await _refreshPrivateMessages(discuz);
+                          }
+                        },
+                      ),
                       PlatformIconButton(
                         icon: Icon(
                           PlatformIcons(context).settings,

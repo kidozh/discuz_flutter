@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 
 import '../style/sf_symbol.dart';
@@ -229,7 +229,8 @@ class HostedTopToolbar extends StatelessWidget {
                   showsGradient: false,
                   onActionTap: (index) {
                     if (index >= 0 && index < content.actions.length) {
-                      content.actions[index].onPressed();
+                      final action = content.actions[index];
+                      if (action.enabled) action.onPressed();
                     }
                   },
                 )
@@ -337,8 +338,9 @@ class _FallbackBar extends StatelessWidget {
               Builder(
                 builder: (context) => CupertinoButton(
                   padding: EdgeInsets.zero,
-                  onPressed: () =>
-                      action.press(context, navigator: content.navigator),
+                  onPressed: action.enabled
+                      ? () => action.press(context, navigator: content.navigator)
+                      : null,
                   child: action.icon != null
                       ? Icon(action.icon)
                       : Text(action.title ?? ''),

@@ -101,6 +101,21 @@ void main() {
     },
   );
 
+  test('board default differs from explicit latest reply order', () {
+    final query = DisplayForumQuery();
+    expect(query.generateForumQueriesMap(), isEmpty);
+    query
+      ..setOrderBy('lastpost', true)
+      ..setSpecialType('trade', true);
+    expect(query.generateForumQueriesMap(), {
+      'orderby': 'lastpost',
+      'filter': 'specialtype',
+      'specialtype': 'trade',
+    });
+    query.setOrderBy('', true);
+    expect(query.generateForumQueriesMap(), isNot(contains('orderby')));
+  });
+
   test(
     'group permissions distinguish denial, a nonzero quota, and missing data',
     () {

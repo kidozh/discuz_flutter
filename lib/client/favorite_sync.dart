@@ -57,17 +57,49 @@ Future<int> changeServerFavorite(
   required bool add,
   required String formhash,
   required bool Function() isCurrent,
+  String description = '',
+  bool useMobileFavorite = false,
 }) async {
   if (!isCurrent()) throw const ForumApiException('account_changed', '');
   if (formhash.isEmpty) throw const ForumApiException('missing_formhash', '');
   final module = threads ? 'favthread' : 'favforum';
   final type = threads ? 'thread' : 'forum';
-  if (add) {
-    final reply = await client.request(
+  Future<ForumReply> submit({int? favoriteId}) async {
+    final query = {
+      'type': type,
+      'ac': 'favorite',
+      if (add)
+        'favoritesubmit': 'true'
+      else ...{
+        'op': 'delete',
+        'deletesubmit': 'true',
+      },
+    };
+    final fields = {
+      'formhash': formhash,
+      if (add && description.trim().isNotEmpty)
+        'description': description.trim(),
+    };
+    if (useMobileFavorite) {
+      // Unlike favthread/favforum, v5 resolves the favorite from the
+      // original object ID. Ownership is checked before deletion using a full snapshot.
+      final reply = await client.requestV5(
+        'favorite',
+        query,
+        body: {...fields, 'id': target},
+      );
+      if (reply.code != 'module_not_exists') return reply;
+      if (!isCurrent()) throw const ForumApiException('account_changed', '');
+    }
+    return client.request(
       module,
-      {'type': type, 'ac': 'favorite', 'favoritesubmit': 'true'},
-      body: {'id': target, 'formhash': formhash},
+      query,
+      body: {...fields, if (add) 'id': target else 'favid': favoriteId!},
     );
+  }
+
+  if (add) {
+    final reply = await submit();
     if (const {
       'favorite_status_off',
       'module_not_exists',
@@ -76,7 +108,7 @@ Future<int> changeServerFavorite(
     }
     reply.requireSuccess({
       'favorite_do_success',
-      'favorite_repeat',
+      if (description.trim().isEmpty) 'favorite_repeat',
       'do_success',
     });
     return discuzInt(reply.variables['favid']);
@@ -91,11 +123,7 @@ Future<int> changeServerFavorite(
   final favorite = rows[target];
   if (favorite == null) return 0;
   if (!isCurrent()) throw const ForumApiException('account_changed', '');
-  final reply = await client.request(
-    module,
-    {'type': type, 'ac': 'favorite', 'op': 'delete', 'deletesubmit': 'true'},
-    body: {'favid': discuzInt(favorite['favid']), 'formhash': formhash},
-  );
+  final reply = await submit(favoriteId: discuzInt(favorite['favid']));
   reply.requireSuccess({'do_success'});
   return 0;
 }

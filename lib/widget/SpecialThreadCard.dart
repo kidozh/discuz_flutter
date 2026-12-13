@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:html/parser.dart' as html;
 import 'package:intl/intl.dart';
 
@@ -181,6 +181,14 @@ class SpecialThreadCard extends StatelessWidget {
           ],
           if (d.end.isNotEmpty && d.end != '0')
             line(s.activityEnds, _time(d.end)),
+          if ({1, 2, 3}.contains(d.winner))
+            line(s.forumDebateWinner, switch (d.winner) {
+              1 => debateSideName(s, DebateSide.affirm),
+              2 => debateSideName(s, DebateSide.against),
+              _ => s.forumDebateDraw,
+            }),
+          if (d.bestSpeaker.isNotEmpty)
+            line(s.forumDebateBestSpeaker, d.bestSpeaker),
           if (d.verdict.isNotEmpty) line(s.debateVerdict, d.verdict),
         ]),
       );

@@ -4,7 +4,7 @@ import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/reply_submission_controller.dart';
 import 'package:discuz_flutter/widget/PostTextField.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../utility/forum_voice.dart';
 import 'PostPermissionGate.dart';

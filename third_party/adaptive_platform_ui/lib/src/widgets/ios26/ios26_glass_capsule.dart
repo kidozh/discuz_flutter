@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +20,7 @@ class GlassCapsuleItem {
     this.label,
     this.tint,
     this.badge,
+    this.enabled = true,
     this.fallback,
     this.menu,
   });
@@ -34,6 +35,7 @@ class GlassCapsuleItem {
     title: action.iosSymbol == null ? action.title : null,
     label: action.effectiveLabel,
     tint: action.tintColor,
+    enabled: action.enabled,
     fallback:
         action.iconWidget ??
         (action.icon != null ? Icon(action.icon, size: 22) : null),
@@ -44,6 +46,7 @@ class GlassCapsuleItem {
                 GlassCapsuleMenuEntry(
                   id: menuIdBase + i,
                   title: item.label,
+                  enabled: item.enabled,
                   symbol: item.icon is String ? item.icon as String : null,
                 ),
           ]
@@ -98,6 +101,7 @@ class GlassCapsuleItem {
   final String? label;
   final Color? tint;
   final int? badge;
+  final bool enabled;
 
   /// When set, tapping the item opens a native menu of these entries instead
   /// of reporting a tap: the overflow control of the trailing bar.
@@ -124,6 +128,7 @@ class GlassCapsuleItem {
     if (label != null) 'label': label,
     if (tint != null) 'tint': tint!.toARGB32(),
     if (badge != null && badge! > 0) 'badge': badge,
+    if (!enabled) 'enabled': false,
     if (menu != null)
       'menu': [
         for (final entry in menu!)
@@ -131,6 +136,7 @@ class GlassCapsuleItem {
             'id': entry.id,
             'title': entry.title,
             if (entry.symbol != null) 'symbol': entry.symbol,
+            if (!entry.enabled) 'enabled': false,
           },
       ],
   };
@@ -143,12 +149,14 @@ class GlassCapsuleMenuEntry {
     required this.id,
     required this.title,
     this.symbol,
+    this.enabled = true,
   });
 
   /// Reported back through [IOS26GlassCapsule.onMenuTap].
   final int id;
   final String title;
   final String? symbol;
+  final bool enabled;
 }
 
 /// A vertical Liquid Glass capsule holding a column of icon buttons: the
@@ -253,7 +261,10 @@ class _IOS26GlassCapsuleState extends State<IOS26GlassCapsule> {
       ..setMethodCallHandler((call) async {
         if (call.method == 'onItemTapped') {
           final index = (call.arguments as Map?)?['index'] as int?;
-          if (index != null && index >= 0 && index < widget.items.length) {
+          if (index != null &&
+              index >= 0 &&
+              index < widget.items.length &&
+              widget.items[index].enabled) {
             widget.onTap(index);
           }
         } else if (call.method == 'onMenuItemTapped') {
@@ -327,11 +338,15 @@ class _IOS26GlassCapsuleState extends State<IOS26GlassCapsule> {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => widget.onTap(i),
+                  onTap: widget.items[i].enabled ? () => widget.onTap(i) : null,
                   child: Center(
                     child: IconTheme.merge(
                       data: IconThemeData(
-                        color: i == widget.selectedIndex ? tint : label,
+                        color: !widget.items[i].enabled
+                            ? CupertinoColors.tertiaryLabel.resolveFrom(context)
+                            : i == widget.selectedIndex
+                            ? tint
+                            : label,
                       ),
                       child:
                           widget.items[i].fallback ??

@@ -18,8 +18,7 @@ import 'package:discuz_flutter/widget/DiscuzNotificationWidget.dart';
 import 'package:discuz_flutter/widget/PollWidget.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The platform interface lets the test redirect the real cookie store.
 // ignore: depend_on_referenced_packages
@@ -73,12 +72,14 @@ void main() {
       }
 
       final pages = <int>[];
+      final notificationRoutes = <Uri>[];
       final replies = <FutureOr<Map<String, dynamic>>>[];
       Future<HttpClientResponse> serve(Uri uri) async {
         if (uri.queryParameters['module'] != 'mynotelist') {
           throw StateError('Unexpected request: ${uri.path}');
         }
         pages.add(int.parse(uri.queryParameters['page']!));
+        notificationRoutes.add(uri);
         return _JsonResponse(await replies.removeAt(0));
       }
 
@@ -174,6 +175,58 @@ void main() {
         expect(find.text('SIGNED IN AGAIN'), findsNothing);
         expect(replies, isEmpty);
         expect(pages, [1, 2, 1, 3, 1, 1, 1]);
+
+        replies.addAll([
+          _response(2, 'System', count: 2),
+          _response(2, 'group', count: 2),
+        ]);
+        final group = find.text(S.current.communityGroups);
+        await tester.ensureVisible(group);
+        await tester.tap(group);
+        await pumpUntil(() => find.text('GROUP').evaluate().isNotEmpty);
+        expect(find.text('SYSTEM'), findsNothing);
+        expect(pages.skip(7), [1, 2]);
+        for (final route in notificationRoutes.skip(7)) {
+          expect(route.queryParameters['view'], 'system');
+          expect(route.queryParameters.containsKey('type'), isFalse);
+        }
+
+        replies.add({
+          'Variables': {
+            'member_uid': '2',
+            'count': '2',
+            'list': [
+              for (final kind in ['quote', 'post'])
+                {
+                  'id': kind == 'quote' ? '31' : '32',
+                  'type': 'post',
+                  'new': '1',
+                  'from_idtype': kind,
+                  'note': 'Reply via $kind',
+                  'notevar': {
+                    'tid': '21',
+                    'pid': kind == 'quote' ? '81' : '82',
+                  },
+                },
+            ],
+          },
+        });
+        final replyTab = find.text(S.current.noticeReplies);
+        await tester.ensureVisible(replyTab);
+        await tester.tap(replyTab);
+        await pumpUntil(
+          () => find.byType(DiscuzNotificationWidget).evaluate().length == 2,
+        );
+        expect(notificationRoutes.last.queryParameters['view'], 'mypost');
+        expect(notificationRoutes.last.queryParameters['type'], 'post');
+        final cards = tester.widgetList<DiscuzNotificationWidget>(
+          find.byType(DiscuzNotificationWidget),
+        );
+        expect(cards.map((c) => c.notification.replyTarget(site)), [
+          (21, 81),
+          (21, 82),
+        ]);
+
         // The header's completion timer can outlive its last scheduled frame.
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();

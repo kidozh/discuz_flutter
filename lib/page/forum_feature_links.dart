@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../client/ForumInteractionClient.dart';
 import '../client/discuz_web_client.dart';

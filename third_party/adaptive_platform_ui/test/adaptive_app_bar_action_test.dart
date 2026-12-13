@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 
@@ -62,6 +62,24 @@ void main() {
 
       action.onPressed();
       expect(pressed, isTrue);
+    });
+
+    test('disabled action keeps its symbol and updates the native toolbar', () {
+      const disabled = AdaptiveAppBarAction(
+        iosSymbol: 'checkmark',
+        label: 'Save',
+        enabled: false,
+      );
+      final enabled = AdaptiveAppBarAction(
+        iosSymbol: 'checkmark',
+        label: 'Save',
+        onPressed: () {},
+      );
+
+      expect(disabled, isNot(enabled));
+      expect(disabled.toNativeMap()['icon'], 'checkmark');
+      expect(disabled.toNativeMap()['enabled'], isFalse);
+      expect(enabled.toNativeMap(), isNot(contains('enabled')));
     });
 
     test('equality works correctly', () {

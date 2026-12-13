@@ -2,12 +2,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/entity/forum_display_preferences.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:photo_view/photo_view.dart';
@@ -141,11 +141,9 @@ class FullImagePageState extends State<FullImagePage> {
             width: 48,
             height: 48,
             child: PlatformCircularProgressIndicator(
-              material: (context, platform) => MaterialProgressIndicatorData(
-                value: (event == null || event.expectedTotalBytes == null)
-                    ? 0
-                    : event.cumulativeBytesLoaded / event.expectedTotalBytes!,
-              ),
+              value: (event?.expectedTotalBytes ?? 0) > 0
+                  ? event!.cumulativeBytesLoaded / event.expectedTotalBytes!
+                  : null,
             ),
           ),
         ),

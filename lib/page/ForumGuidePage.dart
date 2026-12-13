@@ -1,8 +1,9 @@
 import '../client/forum_community.dart';
 import '../page/forum_community_page.dart';
+
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../client/ForumInteractionClient.dart';
@@ -17,6 +18,7 @@ import '../utility/PlatformAdaptiveWidgets.dart';
 import '../utility/forum_error.dart';
 import '../widget/ErrorCard.dart';
 import 'ForumListsPage.dart';
+import 'forum_site_info_page.dart';
 import 'InternalWebviewBrowserPage.dart';
 
 class ForumGuidePage extends StatefulWidget {
@@ -59,11 +61,14 @@ class _ForumGuidePageState extends State<ForumGuidePage> {
           : ForumInteractionClient(
               await NetworkUtils.getDioWithPersistCookieJar(
                 account.userFor(widget.discuz),
+                guestForum: widget.discuz.baseURL,
               ),
               widget.discuz.baseURL,
             );
       try {
-        final tabs = await client.guideSections();
+        final tabs = await client.guideSections(
+          allowMissing: widget.discuz.apiVersion >= 5,
+        );
         if (!isCurrent()) return IndicatorResult.fail;
         setState(() => supported = tabs);
         return IndicatorResult.success;
@@ -86,6 +91,18 @@ class _ForumGuidePageState extends State<ForumGuidePage> {
     final sections = ForumGuideSection.values.where(
       (section) => available?.contains(section.identifier) == true,
     );
+    final native = [
+      if (widget.discuz.apiVersion >= 5 &&
+          (available != null || error != null)) ...[
+        NativeGuide.hot,
+        NativeGuide.unanswered,
+        if (!sections.contains(ForumGuideSection.newest)) NativeGuide.newest,
+        if (!sections.contains(ForumGuideSection.digest)) NativeGuide.digest,
+        if (!sections.contains(ForumGuideSection.replies)) NativeGuide.replies,
+      ],
+      if ((int.tryParse(widget.discuz.defaultFid) ?? 0) > 0)
+        NativeGuide.microCommunity,
+    ];
     final currentSession = identical(_session, account.sessionIdentity);
     return PlatformScaffold(
       iosContentPadding: true,
@@ -108,12 +125,13 @@ class _ForumGuidePageState extends State<ForumGuidePage> {
                   padding: EdgeInsets.all(16),
                   child: Center(child: PlatformCircularProgressIndicator()),
                 )
-              else if (sections.isEmpty)
+              else if (sections.isEmpty && native.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Center(child: Text(strings.forumApiUnavailable)),
                 ),
-              if (error != null || (available != null && sections.isEmpty))
+              if (error != null ||
+                  (available != null && sections.isEmpty && native.isEmpty))
                 Center(
                   child: PlatformTextButton(
                     child: Text(strings.navigateToWebPage),
@@ -130,13 +148,34 @@ class _ForumGuidePageState extends State<ForumGuidePage> {
                     ),
                   ),
                 ),
+              PlatformListTile(
+                title: Text(strings.forumSiteInfo),
+                trailing: Icon(
+                  PlatformIcons(context)
+                      .pick(Icons.info_outline, CupertinoIcons.info),
+                ),
+                onTap: () => Navigator.push(
+                  context,
+                  platformPageRoute(
+                    context: context,
+                    builder: (_) => ForumSiteInfoPage(
+                      widget.discuz,
+                      createClient: widget.createClient,
+                    ),
+                  ),
+                ),
+              ),
               if (widget.createClient == null) ...[
                 ForumCommunityEntry(widget.discuz, CommunitySection.rankings),
                 ForumCommunityEntry(widget.discuz, CommunitySection.portal),
               ],
-              for (final section in sections)
+              for (final (label, extension, view) in [
+                for (final guide in sections)
+                  (guide.title(strings), guide, null),
+                for (final guide in native) (guide.title(strings), null, guide),
+              ])
                 PlatformListTile(
-                  title: Text(section.title(strings)),
+                  title: Text(label),
                   trailing: Icon(
                     PlatformIcons(
                       context,
@@ -149,7 +188,8 @@ class _ForumGuidePageState extends State<ForumGuidePage> {
                       builder: (_) => ForumListsPage(
                         discuz: widget.discuz,
                         user: account.userFor(widget.discuz),
-                        guide: section,
+                        guide: extension,
+                        nativeGuide: view,
                         createClient: widget.createClient,
                       ),
                     ),

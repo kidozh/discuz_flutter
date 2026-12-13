@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html/parser.dart' show parseFragment;
 
 import '../client/ForumInteractionClient.dart';

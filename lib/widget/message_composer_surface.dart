@@ -1,6 +1,6 @@
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared appearance only; each page still owns its composer layout and state.
 class MessageComposerSurface extends StatelessWidget {

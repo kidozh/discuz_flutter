@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:discuz_flutter/client/ForumInteractionClient.dart';
@@ -41,6 +41,127 @@ Dio fakeDio(
     ),
   );
 void main() {
+  test(
+    'mark all notices uses one scoped command and reloads notice counts',
+    () async {
+      final requests = <RequestOptions>[];
+      var marked = false;
+      final dio = fakeDio((request) {
+        final query = request.uri.queryParameters;
+        if (query['module'] == 'mynotelist') {
+          expect(query['ignore'], '1');
+          expect(query['view'], 'all');
+          marked = true;
+          return {
+            'Variables': {'member_uid': '7', 'list': []},
+          };
+        }
+        expect(query['checknotice'], '1');
+        return {
+          'Variables': {
+            'member_uid': '7',
+            'notice': {
+              'newprompt': marked ? '0' : '3',
+              'newmypost': '0',
+              'newpm': '2',
+            },
+          },
+        };
+      }, requests);
+      addTearDown(dio.close);
+      final api = ForumInteractionClient(dio, 'https://forum.test');
+      await expectLater(
+        api.markAllNoticesRead(8, () {}),
+        throwsA(isA<ForumApiException>()),
+      );
+      expect(marked, isFalse);
+      requests.clear();
+      expect(await api.markAllNoticesRead(7, () {}), {
+        'newprompt': '0',
+        'newmypost': '0',
+        'newpm': '2',
+      });
+      expect(requests.map((r) => r.uri.queryParameters['module']), [
+        'forumindex',
+        'mynotelist',
+        'forumindex',
+      ]);
+    },
+  );
+
+  for (final scenario in ['enable', 'disable', 'unconfirmed', 'non-owner']) {
+    test('thread reply notifications $scenario', () async {
+      final requests = <RequestOptions>[];
+      const unrelatedStatus = 1024;
+      var status = scenario == 'disable'
+          ? unrelatedStatus | 32
+          : unrelatedStatus;
+      final enabled = scenario != 'disable';
+      final dio = fakeDio((request) {
+        if (request.method == 'POST') {
+          if (scenario != 'unconfirmed') status ^= 32;
+          return {
+            'Message': {
+              'messageval': enabled
+                  ? 'replynotice_success_1'
+                  : 'replynotice_success_0',
+            },
+          };
+        }
+        return {
+          'Variables': {
+            'member_uid': '7',
+            'formhash': 'csrf',
+            'thread': {
+              'tid': '12',
+              'authorid': scenario == 'non-owner' ? '8' : '7',
+              'displayorder': '0',
+              'status': '$status',
+            },
+          },
+        };
+      }, requests);
+      addTearDown(dio.close);
+      final client = ForumInteractionClient(dio, 'https://forum.test');
+      final operation = client.setThreadReplyNotices(
+        tid: 12,
+        uid: 7,
+        enabled: enabled,
+        requireCurrent: () {},
+      );
+      if (scenario == 'non-owner' || scenario == 'unconfirmed') {
+        await expectLater(
+          operation,
+          throwsA(
+            isA<ForumApiException>().having(
+              (error) => error.code,
+              'code',
+              scenario == 'non-owner'
+                  ? 'replynotice_error'
+                  : 'forum_settings_unconfirmed',
+            ),
+          ),
+        );
+      } else {
+        expect(await operation, unrelatedStatus | (enabled ? 32 : 0));
+      }
+      if (scenario == 'non-owner') {
+        expect(requests.single.method, 'GET');
+        return;
+      }
+      expect(requests.map((r) => r.method), ['GET', 'POST', 'GET']);
+      expect(requests[1].uri.queryParameters, {
+        'version': '4',
+        'module': 'forummisc',
+        'action': 'replynotice',
+        'tid': '12',
+        'op': enabled ? 'receive' : 'ignore',
+        't': 'output',
+      });
+      expect(requests[1].data, {'formhash': 'csrf'});
+    });
+  }
+
   test('quote preserves after-purchase balance and rejects invalid prices', () {
     final value = PurchaseQuote.fromJson(quote());
     expect(value.price, 5);
@@ -55,38 +176,35 @@ void main() {
       throwsFormatException,
     );
   });
-  test(
-    'purchase and recommendation use proper modules, CSRF and explicit success codes',
-    () async {
-      final requests = <RequestOptions>[];
-      final dio = fakeDio(
-        (o) => o.method == 'GET'
-            ? {'Variables': quote()}
-            : {
-                'Message': {
-                  'messageval':
-                      o.uri.queryParameters['module'] == 'threadrecommend'
-                      ? 'recommend_succeed'
-                      : 'attachment_mobile_buy',
-                },
+  test('purchase and recommendation use proper modules, CSRF and explicit success codes', () async {
+    final requests = <RequestOptions>[];
+    final dio = fakeDio(
+      (o) => o.method == 'GET'
+          ? {'Variables': quote()}
+          : {
+              'Message': {
+                'messageval':
+                    o.uri.queryParameters['module'] == 'threadrecommend'
+                    ? 'recommend_succeed'
+                    : 'attachment_mobile_buy',
               },
-        requests,
-      );
-      final client = ForumInteractionClient(dio, 'https://forum.test/bbs/');
-      final value = await client.quote(10, aid: 20);
-      expect(requests.single.method, 'GET');
-      await client.purchase(10, value, aid: 20);
-      expect(requests.last.uri.path, '/bbs/api/mobile/index.php');
-      expect(requests.last.uri.queryParameters['aid'], '20');
-      expect(requests.last.data, {'paysubmit': 'yes', 'formhash': 'csrf'});
-      expect(requests.last.data.containsKey('buyall'), false);
-      await client.recommend(10, 'hash');
-      expect(requests.last.method, 'POST');
-      expect(requests.last.uri.queryParameters['hash'], 'hash');
-      expect(requests.last.uri.queryParameters['do'], 'add');
-      dio.close();
-    },
-  );
+            },
+      requests,
+    );
+    final client = ForumInteractionClient(dio, 'https://forum.test/bbs/');
+    final value = await client.quote(10, aid: 20);
+    expect(requests.single.method, 'GET');
+    await client.purchase(10, value, aid: 20);
+    expect(requests.last.uri.path, '/bbs/api/mobile/index.php');
+    expect(requests.last.uri.queryParameters['aid'], '20');
+    expect(requests.last.data, {'paysubmit': 'yes', 'formhash': 'csrf'});
+    expect(requests.last.data.containsKey('buyall'), false);
+    await client.recommend(10, 'hash');
+    expect(requests.last.method, 'POST');
+    expect(requests.last.uri.queryParameters['hash'], 'hash');
+    expect(requests.last.uri.queryParameters['do'], 'add');
+    dio.close();
+  });
   test(
     'error and malformed responses never report mutation success or retry',
     () async {
@@ -207,9 +325,7 @@ void main() {
     DiscuzAndUserNotifier? notifier,
   }) async {
     final account =
-        notifier ??
-        (DiscuzAndUserNotifier()
-          ..initDiscuz(discuz, user: user));
+        notifier ?? (DiscuzAndUserNotifier()..initDiscuz(discuz, user: user));
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: account,
@@ -286,8 +402,7 @@ void main() {
   ) async {
     final requests = <RequestOptions>[];
     final dio = fakeDio((_) => {'Variables': quote()}, requests);
-    final account = DiscuzAndUserNotifier()
-      ..initDiscuz(discuz, user: user);
+    final account = DiscuzAndUserNotifier()..initDiscuz(discuz, user: user);
     await mount(
       tester,
       ForumInteractionClient(dio, discuz.baseURL),
@@ -330,8 +445,7 @@ void main() {
           },
         };
       }, requests);
-      final account = DiscuzAndUserNotifier()
-        ..initDiscuz(discuz, user: user);
+      final account = DiscuzAndUserNotifier()..initDiscuz(discuz, user: user);
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: account,
@@ -474,8 +588,7 @@ void main() {
     testWidgets(
       'feedback updates locally without a reader refresh: $positive',
       (tester) async {
-        final account = DiscuzAndUserNotifier()
-          ..initDiscuz(discuz, user: user);
+        final account = DiscuzAndUserNotifier()..initDiscuz(discuz, user: user);
         await tester.pumpWidget(
           ChangeNotifierProvider.value(
             value: account,

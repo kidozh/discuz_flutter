@@ -7,10 +7,12 @@ import 'package:discuz_flutter/widget/PostTextField.dart';
 import 'package:discuz_flutter/widget/PrivateMessagePortalWidget.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
 import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// ExtendedTextField still uses Flutter's built-in decorator.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show InputDecorator;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 final _site = Discuz('https://example.com', 'X3.5', 'utf-8', 4, '', '', false,
     '0', '0', 'Example', '1', '', '0');
@@ -26,9 +28,7 @@ Widget _host(
         theme: ThemeData(brightness: brightness),
         localizationsDelegates: const [
           S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate
+          ...GlobalMaterialLocalizations.delegates
         ],
         supportedLocales: S.delegate.supportedLocales,
         home: Scaffold(body: child),
@@ -123,7 +123,7 @@ void main() {
         final widget =
             tester.widget<ExtendedTextField>(find.byType(ExtendedTextField));
         expect(widget.decoration, isNull);
-        expect(find.byType(InputDecorator), findsNothing);
+        expect(find.byType(legacy.InputDecorator), findsNothing);
         expect(find.text(S.current.sendReplyHint), findsOneWidget);
         expect(widget.selectionControls,
             same(cupertinoTextSelectionHandleControls));
@@ -181,16 +181,16 @@ void main() {
     final field = PostTextField(_site, controller, focusNode: focus);
     await tester.pumpWidget(_host(field, style: AppVisualStyle.material));
     await tester.pumpAndSettle();
-    expect(find.byType(InputDecorator), findsOneWidget);
+    expect(find.byType(legacy.InputDecorator), findsOneWidget);
     final before = controller.value;
     await tester.pumpWidget(_host(field));
     await tester.pumpAndSettle();
     expect(controller.value, before);
-    expect(find.byType(InputDecorator), findsNothing);
+    expect(find.byType(legacy.InputDecorator), findsNothing);
     await tester.pumpWidget(_host(field, style: AppVisualStyle.material));
     await tester.pumpAndSettle();
     expect(controller.value, before);
-    expect(find.byType(InputDecorator), findsOneWidget);
+    expect(find.byType(legacy.InputDecorator), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

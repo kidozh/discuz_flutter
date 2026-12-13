@@ -110,6 +110,9 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-4589701606972085~9689235640"/>
 
+        <!-- Android uses FlutterFire. The push plugin handles direct APNs on iOS. -->
+        <receiver android:name="uk.orth.push.FirebaseMessagingReceiver" tools:node="remove" />
+        <service android:name="uk.orth.push.MessagingService" tools:node="remove" />
         <!-- Set custom default icon. This is used when no icon is set for incoming notification messages. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

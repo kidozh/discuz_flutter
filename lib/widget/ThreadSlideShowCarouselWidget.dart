@@ -8,7 +8,7 @@ import '../provider/UserPreferenceNotifierProvider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:discuz_flutter/utility/URLUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html/parser.dart';
 import 'package:provider/provider.dart';
 

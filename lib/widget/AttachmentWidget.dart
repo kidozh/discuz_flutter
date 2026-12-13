@@ -7,12 +7,16 @@ import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/page/FullImagePage.dart';
 import 'package:discuz_flutter/utility/URLUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 
+import '../client/forum_web_content.dart';
+import '../page/forum_web_content_page.dart';
+import '../provider/DiscuzAndUserNotifier.dart';
 import '../utility/forum_image_session.dart';
 import '../utility/forum_attachment_history.dart';
 import '../utility/forum_image_url.dart';
@@ -44,6 +48,34 @@ class AttachmentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tid = _attachment.tid > 0 ? _attachment.tid : threadId;
+    final pid = _attachment.pid > 0 ? _attachment.pid : postId ?? 0;
+    final body = _attachmentBody(context, tid);
+    if (_attachment.price <= 0 || tid == null || tid <= 0 ||
+        pid <= 0 || _attachment.aid <= 0 ||
+        context.read<DiscuzAndUserNotifier?>()?.userFor(_discuz) == null) {
+      return body;
+    }
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        body,
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: PlatformTextButton(
+            onPressed: () => openForumContent(
+              context, _discuz, ForumContentKind.attachmentBuyers,
+              id: tid, pid: pid, aid: _attachment.aid,
+            ),
+            child: Text(s.forumAttachmentBuyerHistory),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _attachmentBody(BuildContext context, int? tid) {
     if (_attachment.price > 0 && !_attachment.payed) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -118,8 +150,7 @@ class AttachmentWidget extends StatelessWidget {
                 width: 24,
                 height: 24,
                 child: PlatformCircularProgressIndicator(
-                  material: (_, __) =>
-                      MaterialProgressIndicatorData(value: progress),
+                  value: progress,
                 ),
               ),
             ),

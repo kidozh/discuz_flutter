@@ -39,4 +39,16 @@ void main() {
       ),
     );
   });
+
+  test('reads a forum HTML error inside the XML envelope', () {
+    const payload = '''<?xml version="1.0" encoding="utf-8"?>
+<root><![CDATA[
+<div class="alert_error">抱歉，您没有权限使用管理功能<script>errorhandle_()</script></div>
+]]></root>''';
+    final failure = ForumReply.tryServerError(payload);
+    expect(failure?.code, 'forum_web_message');
+    expect(failure?.fromForum, isTrue);
+    expect(failure?.message, '抱歉，您没有权限使用管理功能');
+    expect(() => ForumReply.decode(payload), throwsA(isA<ForumApiException>()));
+  });
 }

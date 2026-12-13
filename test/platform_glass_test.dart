@@ -1,7 +1,7 @@
 import 'package:discuz_flutter/utility/PlatformGlass.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart'
     show isInsidePlatformLiquidGlassContainer;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget surface(

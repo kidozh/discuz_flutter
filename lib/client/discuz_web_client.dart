@@ -6,6 +6,7 @@ import '../utility/discuz_json.dart';
 import 'ForumInteractionClient.dart';
 
 typedef ForumLink = ({int tid, int? pid});
+typedef ForumWebPage = ({Uri uri, Document document, String source});
 
 class DiscuzWebClient {
   DiscuzWebClient(this.api) : base = api.endpoint.resolve('../../');
@@ -41,9 +42,10 @@ class DiscuzWebClient {
     return (tid: tid, pid: pid != null && pid > 0 ? pid : null);
   }
 
-  Future<({Uri uri, Document document, String source})> read(
+  Future<ForumWebPage> read(
     Uri uri, {
     Object? body,
+    bool Function(Uri)? allowRedirect,
   }) async {
     var target = uri;
     var data = body;
@@ -71,7 +73,11 @@ class DiscuzWebClient {
             fromForum: true,
           );
         }
-        return (uri: target, document: html.parse(source), source: source);
+        return (
+          uri: target,
+          document: html.parse(ForumReply.unwrapAjaxResponse(source)),
+          source: source,
+        );
       }
       final location = response.headers.value('location');
       final destination =
@@ -82,6 +88,7 @@ class DiscuzWebClient {
           siteLink(target, location, 'misc.php') ??
           siteLink(target, location, 'portal.php');
       if (destination == null ||
+          (allowRedirect != null && !allowRedirect(destination)) ||
           (data != null && !{301, 302, 303}.contains(response.statusCode))) {
         throw const ForumApiException(
           'forum_webpage_redirect',
@@ -109,8 +116,7 @@ class DiscuzWebClient {
       null;
 
   Never rejected(Document document, String code) {
-    final message =
-        document.querySelector('#messagetext > p')?.text.trim() ?? '';
+    final message = ForumReply.htmlMessage(document) ?? '';
     throw ForumApiException(code, message, fromForum: true);
   }
 

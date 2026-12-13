@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -269,7 +269,7 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
                 return Builder(
                   builder: (context) => CupertinoButton(
                     padding: EdgeInsets.zero,
-                    onPressed: () => action.press(context),
+                    onPressed: action.enabled ? () => action.press(context) : null,
                     child: action.icon != null
                         ? Icon(action.icon)
                         : Text(action.title ?? ''),

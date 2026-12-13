@@ -1,5 +1,5 @@
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../JsonResult/ViewThreadResult.dart';
 import '../entity/Discuz.dart';

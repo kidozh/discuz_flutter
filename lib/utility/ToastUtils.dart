@@ -1,6 +1,6 @@
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class ToastUtils {
@@ -20,7 +20,10 @@ class ToastUtils {
           : Theme.of(context).textTheme.bodyMedium!;
       return DefaultTextStyle(
         style: textStyle.copyWith(inherit: false),
-        child: FlutterEasyLoading(key: _loadingHostKey, child: child),
+        // EasyLoading 4 still reads the SDK Material theme and barrier labels.
+        child: MaterialUiCompatibilityBridge(
+          child: FlutterEasyLoading(key: _loadingHostKey, child: child),
+        ),
       );
     };
   }

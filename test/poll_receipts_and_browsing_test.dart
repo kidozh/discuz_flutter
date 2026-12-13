@@ -11,7 +11,7 @@ import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/provider/DiscuzAndUserNotifier.dart';
 import 'package:discuz_flutter/utility/poll_vote_store.dart';
 import 'package:discuz_flutter/widget/PollWidget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart';
 import 'package:provider/provider.dart';

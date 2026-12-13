@@ -19,9 +19,9 @@ import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:form_validator/form_validator.dart';
@@ -182,7 +182,6 @@ class _AddDiscuzFormFieldState
     try {
       final checkResultJson = DiscuzCheckResponseUtils.tryDecode(rawValue);
       if (checkResultJson == null) return false;
-      log('Json OBJ ${checkResultJson.toString()}');
       final CheckResult checkResult = CheckResult.fromJson(checkResultJson);
       log('GET TRUE Discuz VERSION ${checkResult.trueDiscuzVersion}');
       setState(() {
@@ -646,9 +645,7 @@ class _AddDiscuzFormFieldState
               child: SizedBox.square(
                 dimension: 18,
                 child: PlatformCircularProgressIndicator(
-                  material: (_, __) => MaterialProgressIndicatorData(
-                    value: downloadProgress.progress,
-                  ),
+                  value: downloadProgress.progress,
                 ),
               ),
             ),

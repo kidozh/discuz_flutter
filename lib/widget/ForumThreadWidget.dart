@@ -22,8 +22,8 @@ import 'package:discuz_flutter/utility/AppPlatformIcons.dart';
 import 'package:discuz_flutter/utility/TimeDisplayUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:discuz_flutter/widget/UserAvatar.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/widget/cupertino_separated_item.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:hive_ce_flutter/adapters.dart';
@@ -254,8 +254,8 @@ class ForumThreadState extends State<ForumThreadStatefulWidget> {
         loading: (context, progress) => Container(
           color: Theme.of(context).colorScheme.secondaryContainer,
           child: PlatformCircularProgressIndicator(
+            value: progress,
             material: (context, platform) => MaterialProgressIndicatorData(
-              value: progress,
               color: Theme.of(context).colorScheme.onSecondaryContainer,
             ),
             cupertino: (context, platform) => CupertinoProgressIndicatorData(

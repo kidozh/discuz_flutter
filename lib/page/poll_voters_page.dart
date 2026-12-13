@@ -1,5 +1,5 @@
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html/parser.dart' show parseFragment;
 import 'package:provider/provider.dart';
 
@@ -34,7 +34,7 @@ Future<PollVoterBatch> readPollVoters(
   try {
     return await PollVotersClient(
       DiscuzWebClient(ForumInteractionClient(dio, forum.baseURL)),
-    ).load(tid, option, page);
+    ).load(tid, option, page, useMobile: forum.apiVersion >= 5);
   } finally {
     dio.close();
   }
@@ -101,15 +101,16 @@ class _PollVotersPageState extends State<PollVotersPage> {
       );
       if (!current || ticket != request) return IndicatorResult.fail;
       setState(() {
+        final previous = voters.length;
         voters = {
           if (more)
             for (final voter in voters) voter.uid: voter,
           for (final voter in batch.voters) voter.uid: voter,
         }.values.toList();
-        next = batch.next;
+        next = more && voters.length == previous ? null : batch.next;
       });
       if (!more) controller.resetFooter();
-      return batch.next == null && more
+      return next == null && more
           ? IndicatorResult.noMore
           : IndicatorResult.success;
     } catch (failure) {

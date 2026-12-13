@@ -130,11 +130,16 @@ class DebateInfo {
     this.againstPosts = const {},
     this.ended = false,
     this.voted = false,
+    this.judge = '',
+    this.bestSpeaker = '',
+    this.winner = 0,
   });
   final String affirm, against, end, verdict;
   final int? affirmVotes, againstVotes;
   final Set<int> affirmUsers, againstUsers, affirmPosts, againstPosts;
   final bool ended, voted;
+  final String judge, bestSpeaker;
+  final int winner;
 
   DebateSide? sideForAuthor(int uid) => _side(uid, affirmUsers, againstUsers);
 
@@ -168,6 +173,9 @@ class DebateInfo {
       int.tryParse(field('negavotes')),
       field('endtime'),
       field('umpirepoint'),
+      judge: field('umpire'),
+      bestSpeaker: field('bestdebater').split('\t').first,
+      winner: discuzInt(data['winner']),
       affirmUsers: ids('affirmavatars', 'authorid', 'appAffirmUsers'),
       affirmPosts: ids('affirmavatars', 'pid', 'appAffirmPosts'),
       againstUsers: ids('negaavatars', 'authorid', 'appAgainstUsers'),
@@ -191,6 +199,9 @@ class DebateInfo {
     'negavotes': againstVotes,
     'endtime': end,
     'umpirepoint': verdict,
+    'umpire': judge,
+    'bestdebater': bestSpeaker,
+    'winner': winner,
     'appAffirmUsers': affirmUsers.toList(),
     'appAgainstUsers': againstUsers.toList(),
     'appAffirmPosts': affirmPosts.toList(),

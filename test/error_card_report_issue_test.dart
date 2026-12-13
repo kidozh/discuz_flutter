@@ -11,8 +11,7 @@ import 'package:discuz_flutter/utility/NetworkUtils.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/utility/forum_error.dart';
 import 'package:discuz_flutter/widget/ErrorCard.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget host(DiscuzError error, bool large, AppVisualStyle style) =>
@@ -92,6 +91,11 @@ void main() {
               'Site limit reached.',
               fromForum: true,
             ),
+            const ForumApiException(
+              '您必须绑定 Steam 账户才能访问该版块！',
+              '您必须绑定 Steam 账户才能访问该版块！',
+              fromForum: true,
+            ),
             const DiscuzError(
               'login',
               'Sign in again',
@@ -106,7 +110,10 @@ void main() {
             expect(report, index < 2 ? findsOneWidget : findsNothing);
             expect(
               find.text(S.current.navigateToWebPage),
-              failure.key == 'forum_webpage_redirect'
+              {
+                    'forum_webpage_redirect',
+                    'forum_steam_binding_required',
+                  }.contains(failure.key)
                   ? findsOneWidget
                   : findsNothing,
             );
@@ -208,6 +215,21 @@ void main() {
       expect(failure.key, 'thread_nonexistence');
       expect(failure.content, '主题已删除 请返回版块');
       expect(failure.reportable, isFalse);
+    },
+  );
+
+  test(
+    'uses a Keylol permission message even when repeated as its error key',
+    () {
+      const message = '您必须绑定 Steam 账户才能访问该版块！';
+      final failure = forumRequestError(
+        S.current,
+        const ForumApiException(message, message, fromForum: true),
+      );
+      expect(failure.key, 'forum_steam_binding_required');
+      expect(failure.content, message);
+      expect(failure.reportable, isFalse);
+      expect(forumRequiresSignIn(failure.key), isFalse);
     },
   );
 

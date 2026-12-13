@@ -2,8 +2,8 @@ import '../client/forum_web_content.dart';
 import 'forum_web_content_page.dart';
 
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 

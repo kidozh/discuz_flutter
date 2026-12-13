@@ -1,3 +1,6 @@
+import 'forum_collection_forms.dart';
+import 'forum_recycle_bin_page.dart';
+import 'forum_task_page.dart';
 import '../client/forum_settings_forms.dart';
 import 'forum_settings_form_page.dart';
 import '../client/forum_web_content.dart';
@@ -7,14 +10,15 @@ import 'package:easy_refresh/easy_refresh.dart';
 
 import '../utility/forum_account_permissions.dart';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../client/ForumInteractionClient.dart';
 import '../client/discuz_web_client.dart';
 import '../client/forum_community.dart';
+import '../client/forum_collections.dart';
 import '../entity/Discuz.dart';
 import '../entity/User.dart';
 import '../generated/l10n.dart';
@@ -88,6 +92,7 @@ String _sectionTitle(S s, CommunitySection section) => switch (section) {
   CommunitySection.tasks => s.forumTasksAvailable,
   CommunitySection.activeTasks => s.forumTasksInProgress,
   CommunitySection.completedTasks => s.forumTasksCompleted,
+  CommunitySection.failedTasks => s.forumTasksFailed,
   CommunitySection.medals => s.forumMedals,
   CommunitySection.myMedals => s.communityMyMedals,
   CommunitySection.rankings => s.communityRankings,
@@ -121,6 +126,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
   CommunityPageData? data;
   final items = <CommunityItem>[];
   final loadedPages = <Uri>{};
+  final removableCollectionThreads = <int, int>{};
   String keyword = '';
   String activityType = 'orig';
   Map<String, String> get requestParams => {
@@ -133,15 +139,19 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
   Uri? next;
   Object? error;
   bool mutating = false;
+  bool loadingGroupInfo = false;
   bool loading = false;
   int generation = 0;
 
+  bool get mobileGroups => widget.section == CommunitySection.groupSearch &&
+      widget.forum.apiVersion >= 5;
+  bool get needsQuery => widget.section.searchable && keyword.isEmpty && !mobileGroups;
   bool get current => mounted && identical(session, account.sessionIdentity);
 
   @override
   void initState() {
     super.initState();
-    if (!widget.section.searchable) _load();
+    if (!needsQuery) _load();
   }
 
   @override
@@ -152,7 +162,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
 
   Future<IndicatorResult> _load({bool more = false}) async {
     if (!current ||
-        (widget.section.searchable && keyword.isEmpty) ||
+        needsQuery ||
         (more && loading)) {
       return IndicatorResult.none;
     }
@@ -172,6 +182,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
           requestParams,
           next: target,
           keyword: keyword,
+          useMobileGroups: mobileGroups,
         ),
       );
       if (!current || generation != ticket) return IndicatorResult.fail;
@@ -180,8 +191,15 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
         if (!more) {
           items.clear();
           loadedPages.clear();
+          removableCollectionThreads.clear();
+        }
+        if (result.collection case final collection?) {
+          for (final tid in collection.removableThreads) {
+            removableCollectionThreads[tid] = collection.page;
+          }
         }
         if (target != null) loadedPages.add(target);
+        final previous = items.length;
         final seen = items.map((item) => item.uri).toSet();
         for (final item in result.items) {
           if (item.kind == CommunityTarget.web &&
@@ -192,7 +210,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
             items.add(item);
           }
         }
-        next = loadedPages.contains(result.next) ? null : result.next;
+        next = loadedPages.contains(result.next) || (mobileGroups && more && items.length == previous) ? null : result.next;
         loading = false;
       });
       return next == null && more
@@ -326,9 +344,18 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
             id: aid,
           );
         }
+      case CommunityTarget.task:
+        if (row.id case final id?) {
+          await openForumTask(context, forum, id, row.title);
+          if (current) await _load();
+        }
       case CommunityTarget.web:
         await _web(row.uri);
     }
+  }
+
+  void _requireCurrent() {
+    if (!current) throw const ForumApiException('account_changed', '');
   }
 
   Future<void> _mutate(
@@ -371,6 +398,42 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
     onTap: () => openCommunity(context, widget.forum, section, params: params),
   );
 
+  Future<void> _showGroupInfo(int fid, bool canRead) async {
+    if (!current || loadingGroupInfo) return;
+    setState(() => loadingGroupInfo = true);
+    try {
+      final info = await withForumCommunity(
+        widget.forum,
+        user,
+        (client) => client.groupAccess(fid, canRead: canRead),
+      );
+      if (!mounted || !current) return;
+      final s = S.of(context);
+      final join = switch (info.join) {
+        -1 => s.communityGroupClosed,
+        0 => s.communityGroupOpen,
+        1 => s.communityGroupInviteOnly,
+        2 => s.communityGroupApproval,
+        _ => null,
+      };
+      await _communityAlert(context, s.communityGroupInfo, [
+        ?join,
+        if (info.public case final visible?)
+          visible ? s.communityGroupPublic : s.communityGroupPrivate,
+        if (info.categories.isNotEmpty) info.categories.join(' · '),
+      ].join('\n'));
+    } catch (error) {
+      if (mounted && current) {
+        await showForumActionError(
+          context,
+          forumRequestError(S.of(context), error),
+        );
+      }
+    } finally {
+      if (current) setState(() => loadingGroupInfo = false);
+    }
+  }
+
   List<Widget> _links(CommunityPageData? page) {
     final s = S.of(context);
     final fid = int.tryParse(widget.params['fid'] ?? '');
@@ -380,8 +443,11 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
         if (user != null) ...[
           _section(CommunitySection.joinedGroups),
           _section(CommunitySection.managedGroups),
-          ForumCommunityEntry(widget.forum, CommunitySection.groupSearch),
         ],
+        if (widget.forum.apiVersion >= 5)
+          _section(CommunitySection.groupSearch)
+        else if (user != null)
+          ForumCommunityEntry(widget.forum, CommunitySection.groupSearch),
         if (user != null && page != null)
           FutureBuilder<ForumAccountPermissions?>(
             future: loadForumAccountPermissions(
@@ -413,6 +479,14 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             child: Text(status),
+          ),
+        if (widget.forum.apiVersion >= 5)
+          PlatformListTile(
+            title: Text(s.communityGroupInfo),
+            trailing: loadingGroupInfo
+                ? const PlatformCircularProgressIndicator()
+                : Icon(PlatformIcons(context).forward, size: 17),
+            onTap: () => _showGroupInfo(fid, page.canReadGroup),
           ),
         if (page.canReadGroup) ...[
           PlatformListTile(
@@ -487,37 +561,32 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
       if (widget.section == CommunitySection.tasks) ...[
         _section(CommunitySection.activeTasks),
         _section(CommunitySection.completedTasks),
+        _section(CommunitySection.failedTasks),
       ],
       if (widget.section == CommunitySection.medals)
         _section(CommunitySection.myMedals),
       if (widget.section == CommunitySection.myCollections) ...[
         _section(CommunitySection.allCollections),
-        PlatformListTile(
-          title: Text(s.createForumCollection),
-          onTap: () => _web(
-            _website('forum.php', {
-              'mod': 'collection',
-              'action': 'edit',
-              'op': 'add',
-            }),
-          ),
-        ),
       ],
       if (widget.section == CommunitySection.pendingThreads && fid != null) ...[
         _section(CommunitySection.pendingReplies, params: {'fid': '$fid'}),
         _section(CommunitySection.reports, params: {'fid': '$fid'}),
         PlatformListTile(
           title: Text(s.forumModerationRecycleBin),
-          onTap: () => _web(
-            _website('forum.php', {
-              'mod': 'modcp',
-              'action': 'recyclebin',
-              'fid': '$fid',
-            }),
-          ),
+          onTap: () => openForumRecycleBin(context, widget.forum, fid),
         ),
       ],
     ];
+  }
+
+  Future<void> _editCollection([int? id]) async {
+    if (!current) return;
+    final saved = await openForumCollectionEditor(
+      context,
+      widget.forum,
+      collection: id,
+    );
+    if (saved == true && current) await _load();
   }
 
   Widget _row(CommunityItem row) {
@@ -527,6 +596,8 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
     final friend = widget.section == CommunitySection.friendRequests;
     final review =
         widget.section == CommunitySection.groupRequests && fid != null;
+    final collection = int.tryParse(widget.params['ctid'] ?? '');
+    final collectionPage = removableCollectionThreads[uid];
     return PlatformCard(
       margin: const EdgeInsets.only(top: 6),
       padding: EdgeInsets.zero,
@@ -536,7 +607,32 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
           PlatformListTile(
             title: Text(row.title),
             subtitle: row.detail == null ? null : Text(row.detail!),
-            trailing: Icon(PlatformIcons(context).forward, size: 17),
+            trailing: widget.section == CommunitySection.collection &&
+                    user != null &&
+                    uid != null &&
+                    collection != null &&
+                    collectionPage != null
+                ? PlatformIconButton(
+                    liquidGlassSymbol: 'minus.circle',
+                    icon: Icon(
+                      PlatformIcons(context).pick(
+                        Icons.remove_circle_outline,
+                        CupertinoIcons.minus_circle,
+                      ),
+                      semanticLabel: s.forumRemoveCollectionThread,
+                    ),
+                    onPressed: mutating
+                        ? null
+                        : () => _mutate(
+                            s.forumRemoveCollectionThread,
+                            (client, member) =>
+                                ForumCollectionsClient(client.web, member.uid)
+                                    .removeThread(
+                                      collection, uid, collectionPage, _requireCurrent,
+                                    ),
+                          ),
+                  )
+                : Icon(PlatformIcons(context).forward, size: 17),
             onTap: () => _open(row),
           ),
           if (uid != null && user != null && (friend || review))
@@ -604,7 +700,14 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
     final page = data;
     final links = _links(page);
     final failure = error;
-    final needsQuery = widget.section.searchable && keyword.isEmpty;
+
+    final icons = PlatformIcons(context);
+    final id = int.tryParse(widget.params['ctid'] ?? '');
+    final collection = user != null && id != null ? page?.collection : null;
+    final following = collection?.following;
+    final followLabel = following == true
+        ? s.forumUnfollowCollection
+        : s.forumFollowCollection;
     return PlatformScaffold(
       iosContentPadding: true,
       appBar: PlatformAppBar(
@@ -615,6 +718,56 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
                   ? page!.title
                   : _sectionTitle(s, widget.section)),
         ),
+        trailingActions: [
+          if (widget.section == CommunitySection.myCollections &&
+              user != null &&
+              page?.canCreate == true)
+            PlatformIconButton(
+              liquidGlassSymbol: 'plus',
+              icon: Icon(icons.add, semanticLabel: s.createForumCollection),
+              onPressed: current ? _editCollection : null,
+            ),
+          if (widget.section.searchable)
+            PlatformIconButton(
+              liquidGlassSymbol: 'magnifyingglass',
+              icon: Icon(
+                icons.pick(Icons.search, CupertinoIcons.search),
+                semanticLabel: s.searchSubmit,
+              ),
+              onPressed: current ? _search : null,
+            ),
+          if (current && (collection?.canEdit == true || following != null))
+            PlatformPopupMenu(
+              icon: Icon(icons.ellipsis, semanticLabel: s.menuIconTooltip),
+              options: [
+                if (collection!.canEdit)
+                  PopupMenuOption(
+                    label: s.forumEditCollection,
+                    onTap: (_) => _editCollection(id),
+                  ),
+                if (following != null && !mutating)
+                  PopupMenuOption(
+                    label: followLabel,
+                    onTap: (_) => _mutate(
+                      followLabel,
+                      (client, member) =>
+                          ForumCollectionsClient(client.web, member.uid)
+                              .changeFollow(id!, !following, _requireCurrent),
+                    ),
+                  ),
+                PopupMenuOption(
+                  label: s.navigateToWebPage,
+                  onTap: (_) => _web(_website()),
+                ),
+              ],
+            )
+          else
+            PlatformIconButton(
+              liquidGlassSymbol: 'globe',
+              icon: Icon(icons.globe, semanticLabel: s.navigateToWebPage),
+              onPressed: current ? () => _web(_website()) : null,
+            ),
+        ],
       ),
       body: PlatformLiquidGlassPageBackdrop(
         child: !current
@@ -661,13 +814,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
                               textInputAction: TextInputAction.search,
                               onSubmitted: (_) => _search(),
                             ),
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: PlatformTextButton(
-                                onPressed: _search,
-                                child: Text(s.searchSubmit),
-                              ),
-                            ),
+                            const SizedBox(height: 8),
                           ],
                           if (page?.image case final image?)
                             ClipRRect(
@@ -721,14 +868,6 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
                         itemBuilder: (_, index) => _row(items[index]),
                       ),
                     ),
-                    SliverToBoxAdapter(
-                      child: Center(
-                        child: PlatformTextButton(
-                          onPressed: () => _web(_website()),
-                          child: Text(s.navigateToWebPage),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -738,7 +877,7 @@ class _ForumCommunityPageState extends State<ForumCommunityPage> {
 
   void _search() {
     final query = search.text.trim();
-    if (query.isEmpty) return;
+    if (query.isEmpty && !mobileGroups) return;
     FocusScope.of(context).unfocus();
     setState(() {
       keyword = query;

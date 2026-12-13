@@ -4,7 +4,7 @@ import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/entity/User.dart';
 import 'package:discuz_flutter/page/DisplayForumSliverPage.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 
 // ignore: must_be_immutable
@@ -54,10 +54,7 @@ class ForumCardWidget extends StatelessWidget {
                           child: SizedBox.square(
                             dimension: 16,
                             child: PlatformCircularProgressIndicator(
-                              material: (_, __) =>
-                                  MaterialProgressIndicatorData(
-                                    value: downloadProgress.progress,
-                                  ),
+                              value: downloadProgress.progress,
                             ),
                           ),
                         ),

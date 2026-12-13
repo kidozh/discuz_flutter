@@ -1,42 +1,33 @@
-
-import 'dart:convert';
-import 'dart:developer';
+import 'dart:async';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:discuz_flutter/client/MobileApiClient.dart';
 import 'package:discuz_flutter/page/PushServicePage.dart';
-import 'package:firebase_messaging/firebase_messaging.dart' as FCM;
-import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:firebase_messaging/firebase_messaging.dart' as fcm;
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
-import 'package:hive_ce_flutter/adapters.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:push/push.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../client/PushServiceClient.dart';
-import '../dao/DiscuzDao.dart';
-import '../dao/UserDao.dart';
 import '../database/AppDatabase.dart';
-import '../entity/Discuz.dart';
-import '../entity/User.dart';
+import '../client/ForumInteractionClient.dart';
 import '../generated/l10n.dart';
 import '../page/ViewThreadSliverPage.dart';
 import '../provider/DiscuzAndUserNotifier.dart';
+import '../page/DiscuzUserNotificationPage.dart';
+import 'reply_alert.dart';
+import 'reply_notifications.dart';
+import 'reply_monitor.dart';
+import 'discuz_json.dart';
 import 'NetworkUtils.dart';
 import 'PostTextFieldUtils.dart';
 import 'UserPreferencesUtils.dart';
 
-enum PushChannel{
-  fcm,
-  apn,
-  xmi,
-  hms
-}
+enum PushChannel { fcm, apn, xmi, hms }
 
-class PushTokenChannel{
+class PushTokenChannel {
   String token;
   PushChannel channel;
   String deviceName;
@@ -44,471 +35,334 @@ class PushTokenChannel{
 
   PushTokenChannel(this.token, this.channel, this.deviceName, this.packageId);
 
-  String get channelName{
-    switch(this.channel){
-      case PushChannel.fcm: return "FCM";
-      case PushChannel.apn: return "APN";
-      case PushChannel.xmi: return "XMI";
-      case PushChannel.hms: return "HMS";
+  String get channelName {
+    switch (channel) {
+      case PushChannel.fcm:
+        return "FCM";
+      case PushChannel.apn:
+        return "APN";
+      case PushChannel.xmi:
+        return "XMI";
+      case PushChannel.hms:
+        return "HMS";
     }
   }
 
-  String getLocalizedChannelName(BuildContext context){
-    switch(this.channel){
-      case PushChannel.fcm: return S.of(context).pushChannelFCM;
-      case PushChannel.apn: return S.of(context).pushChannelAPN;
-      case PushChannel.xmi: return S.of(context).pushChannelXMI;
-      case PushChannel.hms: return S.of(context).pushChannelHMS;
+  String getLocalizedChannelName(BuildContext context) {
+    switch (channel) {
+      case PushChannel.fcm:
+        return S.of(context).pushChannelFCM;
+      case PushChannel.apn:
+        return S.of(context).pushChannelAPN;
+      case PushChannel.xmi:
+        return S.of(context).pushChannelXMI;
+      case PushChannel.hms:
+        return S.of(context).pushChannelHMS;
     }
   }
 }
 
-class PushServiceUtils{
-
+class PushServiceUtils {
   static Future<PushTokenChannel?> getPushToken() async {
     try {
       final deviceName = await PostTextFieldUtils.getDeviceName();
       final packageInfo = await PackageInfo.fromPlatform();
-      final messaging = FCM.FirebaseMessaging.instance;
+
       final channel = Platform.isIOS ? PushChannel.apn : PushChannel.fcm;
       final token = Platform.isIOS
-          ? await messaging.getAPNSToken()
-          : await messaging.getToken();
+          ? await Push.instance.token.timeout(const Duration(seconds: 6))
+          // dhpush expects an FCM registration token, not an installation ID.
+          // ignore: deprecated_member_use
+          : await fcm.FirebaseMessaging.instance.getToken().timeout(
+              const Duration(seconds: 6),
+            );
       return token == null
           ? null
-          : PushTokenChannel(token, channel, deviceName, packageInfo.packageName);
-    } catch (error, stackTrace) {
-      log('Unable to read push registration metadata or token',
-          error: error, stackTrace: stackTrace);
+          : PushTokenChannel(
+              token,
+              channel,
+              deviceName,
+              packageInfo.packageName,
+            );
+    } catch (_) {
       return null;
     }
   }
 
-  static Future<void> updateTokenToAllApplicableDiscuzes(BuildContext context) async{
-    final discuzDao = await AppDatabase.getDiscuzDao();
-    final userDao = await AppDatabase.getUserDao();
-    List<Discuz> allDiscuzList = await discuzDao.findAllDiscuzs();
-    PushTokenChannel? pushTokenChannel = await getPushToken();
-    if(pushTokenChannel != null){
-      // traverse it one by one
-      for(var discuz in allDiscuzList){
-        // check with availability of push service
-        bool pushEnabled = await getDiscuzPushPluginEnabled(discuz);
-        if(pushEnabled){
-          print("Update discuz push enabled ${discuz.baseURL}");
-          List<User> userList = userDao.findAllUsersByDiscuz(discuz);
-          // update all
-          for(var user in userList){
-            Dio dio = await NetworkUtils.getDioWithPersistCookieJar(user);
-            MobileApiClient client = MobileApiClient(dio, baseUrl: discuz.baseURL);
-            // need to get formhash first
-            client.getPushTokenListResult().then((value){
-              // obtained data
-              print("Update token to user successful ${user.username} ${discuz.baseURL} ${value.formhash}");
-              client.sendToken(value.formhash, pushTokenChannel.token, pushTokenChannel.deviceName, pushTokenChannel.packageId, pushTokenChannel.channelName).then((value) async {
-                if(value.result =="success"){
-                  await putDiscuzPushPluginEnabled(discuz, true);
-                }
-              });
-            });
-          }
-        }
-        else{
+  static String _remoteKey(ReplyAlert target) =>
+      '${ReplyMonitor.remotePrefix}${target.account}';
 
-        }
-      }
+  static Future<void> setRemote(ReplyAlert target, bool enabled) async {
+    final prefs = SharedPreferencesAsync();
+    if (enabled) {
+      await prefs.setBool(_remoteKey(target), true);
+    } else {
+      await prefs.remove(_remoteKey(target));
     }
-
-    // prepare to interact with dhpush
-    bool allowPush = await UserPreferencesUtils.getPushPreference();
-    bool shouldSendTokenToDhServer = await UserPreferencesUtils.shouldSendTokenToDHPushServer();
-    if(allowPush && shouldSendTokenToDhServer){
-      print("Interact with DHPUSH to update subscription information");
-      _sendSubscriptionToDhPush(context);
-
-    }
-
   }
 
-  static Future<void> _sendSubscriptionToDhPush(BuildContext context) async{
-    String pushServerBaseUrl = "https://dhp.kidozh.com";
+  static Future<bool> remoteEnabled(ReplyAlert target) async =>
+      (await SharedPreferencesAsync().getBool(_remoteKey(target))) == true;
 
-    final dio = await NetworkUtils.getDioWithPersistCookieJar(null);
-    final client = PushServiceClient(dio, baseUrl: pushServerBaseUrl);
-    PushTokenChannel? pushTokenChannel = await PushServiceUtils.getPushToken();
-    if(pushTokenChannel != null){
-      String token = pushTokenChannel.token;
-      String pushPlatform = pushTokenChannel.channelName;
-      PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      String packageId = packageInfo.packageName;
-      List<String> subscribedIdList = await UserPreferencesUtils.getSubscribedChannelList();
-      if(subscribedIdList.isEmpty){
-        return;
-      }
-      await UserPreferencesUtils.putLastPushSecond();
-      client
-          .changeSubscribeChannelByHost(
-          "", token, subscribedIdList, [], packageId, pushPlatform)
-          .then((value) {
-
-      });
-    }
-
-  }
-
-  static Future<void> initPushInformation(GlobalKey<NavigatorState> navigatorKey, BuildContext context) async {
-    print("Initialize push settings current navigator key is null ${navigatorKey.currentContext == null}");
-    Push.instance.addOnNewToken((token) {
-      print("Just got a new FCM registration token: ${token}");
-    });
-
-    Push.instance.notificationTapWhichLaunchedAppFromTerminated.then((data){
-      if (data == null) {
-        print("App was not launched by tapping a notification");
-      } else {
-        //firebaseMessagingBackgroundHandlerByMsg(data);
-        // handleMessage(data, navigatorKey);
-        print('Notification tap launched app from terminated state:\n'
-            'RemoteMessage: ${data} \n');
-        if(data["payload"] != null){
-          _handleMessage(jsonDecode(data["payload"] as String),navigatorKey);
-        }
-        else{
-          _handleMessage(data, navigatorKey);
-        }
-      }
-
-    });
-
-    Push.instance.addOnMessage((message) {
-      print('RemoteMessage received while app is in foreground:\n'
-          'RemoteMessage.Notification: ${message.notification} \n'
-          ' title: ${message.notification?.title.toString()}\n'
-          ' body: ${message.notification?.body.toString()}\n'
-          'RemoteMessage.Data: ${message.data}');
-      firebaseMessagingBackgroundHandler(message);
-    });
-
-    //Handle push notifications
-    Push.instance.addOnBackgroundMessage((message) {
-      print('RemoteMessage received while app is in background:\n'
-          'RemoteMessage.Notification: ${message.notification} \n'
-          ' title: ${message.notification?.title.toString()}\n'
-          ' body: ${message.notification?.body.toString()}\n'
-          'RemoteMessage.Data: ${message.data}');
-      firebaseMessagingBackgroundHandler(message);
-    });
-
-    // Handle notification taps
-    Push.instance.addOnNotificationTap((data) {
-      print("Handle the data ${data["payload"]} RAW ${data}");
-      if(data["payload"] != null){
-        _handleMessage(jsonDecode(data["payload"] as String),navigatorKey);
-      }
-      else{
-        _handleMessage(data, navigatorKey);
-      }
-
-    });
-    // register context here
-    await registerSubscriptionToDhPushServer(context);
-
-  }
-
-  static Future<void> handleMessage(Map<String?, Object?> msgData, GlobalKey<NavigatorState> navigatorKey) async{
-    return _handleMessage(msgData, navigatorKey);
-  }
-
-  static Future<void> _handleMessage(
-    Map<String?, Object?> data,
-    GlobalKey<NavigatorState> navigatorKey,
-  ) async {
-    final type = data['type'];
-    if (type != 'thread_reply' && type != 'RSS_FEED' && type != 'login') return;
-    final tid = int.tryParse('${data['tid']}');
-    if (type != 'login' && (tid == null || tid <= 0)) return;
-    final uid = int.tryParse('${data['uid']}');
-    final forums = await AppDatabase.getDiscuzDao();
-    final discuz = forums.findDiscuzByBaseURL('${data['site_url']}');
-    if (discuz == null) return;
+  // Never send a token to a different account on the same installation.
+  static Future<void> refreshRegistrations() async {
+    if (!await UserPreferencesUtils.getPushPreference()) return;
     final users = await AppDatabase.getUserDao();
-    final navigator = navigatorKey.currentState;
+    for (final user in users.findAllUsers()) {
+      final discuz = user.discuz;
+      final target = ReplyAlert(discuz.baseURL, user.uid);
+      if (!await remoteEnabled(target)) continue;
+      try {
+        final channel = await getPushToken();
+        if (channel == null) return;
+        final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
+        try {
+          dio.options.followRedirects = false;
+          final client = MobileApiClient(dio, baseUrl: discuz.baseURL);
+          final result = await client.getPushTokenListResult();
+          if (result.formhash.isEmpty ||
+              result.list.any((entry) => entry.uid != user.uid) ||
+              result.list.any(
+                (entry) =>
+                    entry.token == channel.token &&
+                    (!entry.allowPush ||
+                        DateTime.now().difference(entry.updateAt).inDays < 6),
+              )) {
+            continue;
+          }
+          final session = await ForumInteractionClient(
+            dio,
+            discuz.baseURL,
+          ).request('profile', {'uid': user.uid});
+          if (discuzInt(session.variables['member_uid']) != user.uid ||
+              session.variables['formhash'] != result.formhash ||
+              !await remoteEnabled(target) ||
+              !await UserPreferencesUtils.getPushPreference()) {
+            continue;
+          }
+          await client.sendToken(
+            result.formhash,
+            channel.token,
+            channel.deviceName,
+            channel.packageId,
+            channel.channelName,
+          );
+        } finally {
+          dio.close();
+        }
+      } catch (_) {
+        // This opt-in plugin is independent of local forum checks.
+      }
+    }
+  }
+
+  static Future<void> receive(Object? input) async {
+    final data = ReplyAlert.unpack(input);
+    final target = ReplyAlert.parse(data);
+    if (target == null ||
+        !await UserPreferencesUtils.getPushPreference() ||
+        !await remoteEnabled(target)) {
+      return;
+    }
+    await ReplyNotifications.show(
+      target,
+      title: discuzString(data['title']),
+      body: discuzString(data['message']),
+    );
+  }
+
+  static Future<void> open(Object? input, GlobalKey<NavigatorState> key) async {
+    final data = ReplyAlert.unpack(input);
+    final target = ReplyAlert.parse(data);
+    final login = data['type'] == 'login';
+    final feed = data['type'] == 'RSS_FEED';
+    if (target == null && !login && !feed) return;
+    final tid = discuzInt(data['tid']);
+    if (feed && tid <= 0) return;
+    final sites = await AppDatabase.getDiscuzDao();
+    final site = sites.findDiscuzByBaseURL(discuzString(data['site_url']));
+    if (site == null) return;
+    final users = await AppDatabase.getUserDao();
+    final navigator = key.currentState;
     if (navigator == null || !navigator.mounted) return;
     final context = navigator.context;
+    if (!context.mounted) return;
     final account = context.read<DiscuzAndUserNotifier>();
-    final user = type == 'RSS_FEED'
-        ? (discuz.isSameSite(account.discuz)
-            ? account.user
-            : users.findAllUsersByDiscuz(discuz).firstOrNull)
-        : uid == null ? null : users.findUsersByDiscuzAndUid(discuz, uid);
-    if (type != 'RSS_FEED' && user == null) return;
-    if (!discuz.isSameSite(account.discuz) || account.user != user) {
-      account.initDiscuz(discuz, user: user);
+    final user = feed
+        ? (site.isSameSite(account.discuz)
+              ? account.user
+              : users.findAllUsersByDiscuz(site).firstOrNull)
+        : users.findUsersByDiscuzAndUid(site, discuzInt(data['uid']));
+    if (!feed && user == null) return;
+    if (!site.isSameSite(account.discuz) || account.user != user) {
+      account.initDiscuz(site, user: user);
     }
     await navigator.push(
       platformPageRoute(
         context: context,
-        iosTitle: type == 'login'
+        iosTitle: login
             ? S.of(context).pushNotification
-            : S.of(context).viewThreadTitle,
-        builder: (_) => type == 'login'
+            : tid > 0
+            ? S.of(context).viewThreadTitle
+            : S.of(context).notification,
+        builder: (_) => login
             ? PushServicePage()
+            : tid <= 0
+            ? DiscuzUserNotificationPage()
             : ViewThreadSliverPage(
-                discuz, user, tid!, passedSubject: data['title'] is String
+                site,
+                user,
+                tid,
+                openLatestReply: target?.pid == 0,
+                initialPid: (target?.pid ?? 0) > 0 ? target!.pid : null,
+                passedSubject: data['title'] is String
                     ? data['title'] as String
                     : null,
               ),
       ),
     );
   }
+}
 
-  static Future<void> firebaseMessagingBackgroundHandlerByMsg(Map<String?, Object?>? msgData) async{
-    // If you're going to use other Firebase services in the background, such as Firestore,
-    // make sure you call `initializeApp` before using other Firebase services.
+@pragma('vm:entry-point')
+Future<void> androidPushBackground(fcm.RemoteMessage message) async {
+  // System notifications are already displayed by Android in the background.
+  if (message.notification == null) {
+    await PushServiceUtils.receive(message.data);
+  }
+}
 
+class ReplyNotificationHost extends StatefulWidget {
+  const ReplyNotificationHost({
+    super.key,
+    required this.navigatorKey,
+    required this.child,
+  });
+  final GlobalKey<NavigatorState> navigatorKey;
+  final Widget child;
+  @override
+  State<ReplyNotificationHost> createState() => _ReplyNotificationHostState();
+}
 
-    print("Handling a background message ${msgData}");
-    //{fid: 2, uid: 2, site_url: http://192.168.0.145/,
-    // pid: 316, sender_name: admin, type: thread_reply,
-    // title: Cenr, message: SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDD,
-    // tid: 12, sender_id: 1}
-    Map<String, dynamic>? data = msgData?.cast<String, dynamic>();
-    if(data == null){
-      return ;
-    }
-    print("Recv data ${data}");
-    // init for io
-    await Hive.initFlutter();
-    if(AppDatabase.imageAttachmentBox == null){
-      await AppDatabase.initBoxes();
-    }
+class _ReplyNotificationHostState extends State<ReplyNotificationHost>
+    with WidgetsBindingObserver {
+  final _stop = <VoidCallback>[];
+  Timer? _timer;
+  String? _lastTap;
+  DateTime? _tapAt;
 
-    // need to find discuz
-    DiscuzDao discuzDao = await AppDatabase.getDiscuzDao();
-    String baseURL = data["site_url"];
-    String uid = data["uid"];
-    String type = data["type"];
-    Discuz? discuz = discuzDao.findDiscuzByBaseURL(baseURL);
-    if(discuz!= null){
-      // find uid
-      UserDao userDao = await AppDatabase.getUserDao();
-      User? user = await userDao.findUsersByDiscuzAndUid(discuz, int.parse(uid));
-      if(user!= null){
-        // a valid trigger
-        if(type == "thread_reply"){
-          makeThreadReplyNotification(discuz, user, data);
-        }
-      }
-      else{
-        print("No user found!!!");
-        // will regard it as common message
-        makeCommonThreadNotification(discuz, data);
-      }
-    }
-    else{
-      print("No Discuz found!!!");
-    }
-    return;
+  @override
+  void initState() {
+    super.initState();
+    if (!ReplyMonitor.supported) return;
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _timer = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+      _check();
+      unawaited(_listen());
+      unawaited(ReplyMonitor.schedule().catchError((_) {}));
+    });
   }
 
-  static Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async{
-    // If you're going to use other Firebase services in the background, such as Firestore,
-    // make sure you call `initializeApp` before using other Firebase services.
+  void _check() =>
+      unawaited(ReplyMonitor.check(foreground: true).catchError((_) {}));
 
-
-    print("Handling a background message ${message}");
-    //{fid: 2, uid: 2, site_url: http://192.168.0.145/,
-    // pid: 316, sender_name: admin, type: thread_reply,
-    // title: Cenr, message: SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDD,
-    // tid: 12, sender_id: 1}
-    Map<String, dynamic>? data = message.data?.cast<String, dynamic>();
-    if(data == null){
-      return ;
-    }
-    print("Recv data ${data}");
-    // init for io
-    await Hive.initFlutter();
-    if(AppDatabase.imageAttachmentBox == null){
-      await AppDatabase.initBoxes();
-    }
-
-    // need to find discuz
-    DiscuzDao discuzDao = await AppDatabase.getDiscuzDao();
-    String baseURL = data["site_url"];
-    String uid = data["uid"];
-    String type = data["type"];
-    Discuz? discuz = discuzDao.findDiscuzByBaseURL(baseURL);
-    if(discuz!= null){
-      // find uid
-      UserDao userDao = await AppDatabase.getUserDao();
-      User? user = await userDao.findUsersByDiscuzAndUid(discuz, int.parse(uid));
-      if(user!= null){
-        // a valid trigger
-        if(type == "thread_reply"){
-          makeThreadReplyNotification(discuz, user, data);
-        }
-      }
-      else{
-        print("No user found!!!");
-        makeCommonThreadNotification(discuz, data);
-      }
-    }
-    else{
-
-      print("No Discuz found!!!");
-    }
-    return;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
   }
 
-  static void selectNotification(String? payload) async {
-    if (payload != null) {
-      debugPrint('notification payload: $payload');
-    }
-
-  }
-
-  static void onDidReceiveLocalNotification(int id, String? title, String? body, String? payload) async {
-    // display a dialog with the notification details, tap ok to go to another page
-
-  }
-
-  static Future<FlutterLocalNotificationsPlugin> initFirebaseLocalNotification() async{
-    // notification initialisation
-    FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-    FlutterLocalNotificationsPlugin();
-    // initialise the plugin. app_icon needs to be a added as a drawable resource to the Android head project
-    const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/launcher_icon');
-    final DarwinInitializationSettings initializationSettingsIOS = DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestBadgePermission: false,
-        requestSoundPermission: false,
-        //onDidReceiveLocalNotification: PushServiceUtils.onDidReceiveLocalNotification
-    );
-    final InitializationSettings initializationSettings = InitializationSettings(
-        android: initializationSettingsAndroid,
-        iOS: initializationSettingsIOS,
-        macOS: initializationSettingsIOS);
-    await flutterLocalNotificationsPlugin.initialize(
-      settings: initializationSettings,
-    );
-    return flutterLocalNotificationsPlugin;
-  }
-
-
-
-  static Future<void> makeThreadReplyNotification(Discuz discuz, User user, Map<String, dynamic> data) async{
-    print("Make local notification ${data}");
-    DarwinNotificationDetails iOSPlatformChannelSpecifics = DarwinNotificationDetails(
-        presentAlert: true,  // Present an alert when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        presentBadge: true,  // Present the badge number when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        presentSound: false,  // Play a sound when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        sound: null,  // Specifics the file path to play (only from iOS 10 onwards)
-        badgeNumber: null, // The application's icon badge number
-        attachments: [],
-        subtitle: "Reply", //Secondary description  (only from iOS 10 onwards)
-        threadIdentifier: "s"
-    );
-
-    AndroidNotificationDetails androidPlatformChannelSpecifics =
-    AndroidNotificationDetails(
-        discuz.baseURL,   //Required for Android 8.0 or after
-        discuz.siteName, //Required for Android 8.0 or after
-        channelDescription: discuz.siteName, //Required for Android 8.0 or after
-    );
-
-    NotificationDetails platformChannelSpecifics = NotificationDetails(android: androidPlatformChannelSpecifics, iOS: iOSPlatformChannelSpecifics);
-    final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = await initFirebaseLocalNotification();
-    await flutterLocalNotificationsPlugin.show(
-      id: 1,
-      title: data["title"],
-      body: data["message"],
-      notificationDetails: platformChannelSpecifics,
-      payload: jsonEncode(data)
-    );
-
-  }
-
-  static Future<void> makeCommonThreadNotification(Discuz discuz, Map<String, dynamic> data) async{
-    print("Make common notification ${data}");
-    DarwinNotificationDetails iOSPlatformChannelSpecifics = DarwinNotificationDetails(
-        presentAlert: true,  // Present an alert when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        presentBadge: true,  // Present the badge number when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        presentSound: false,  // Play a sound when the notification is displayed and the application is in the foreground (only from iOS 10 onwards)
-        sound: null,  // Specifics the file path to play (only from iOS 10 onwards)
-        badgeNumber: null, // The application's icon badge number
-        attachments: [],
-        subtitle: "", //Secondary description  (only from iOS 10 onwards)
-        threadIdentifier: "s"
-    );
-
-    AndroidNotificationDetails androidPlatformChannelSpecifics =
-    AndroidNotificationDetails(
-      discuz.baseURL,   //Required for Android 8.0 or after
-      discuz.siteName, //Required for Android 8.0 or after
-      channelDescription: discuz.siteName, //Required for Android 8.0 or after
-    );
-
-    NotificationDetails platformChannelSpecifics = NotificationDetails(android: androidPlatformChannelSpecifics, iOS: iOSPlatformChannelSpecifics);
-    final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = await initFirebaseLocalNotification();
-    int? tid = int.tryParse(data["tid"]);
-
-    await flutterLocalNotificationsPlugin.show(
-        id: tid ?? 0,
-        title: data["title"],
-        body: data["message"],
-        notificationDetails: platformChannelSpecifics,
-        payload: jsonEncode(data)
-    );
-
-  }
-
-  static String getDiscuzPushPluginEnabledKey(Discuz discuz){
-    return "discuz_push_plugin_enabled_${discuz.baseURL}";
-  }
-
-  static Future<bool> getDiscuzPushPluginEnabled(Discuz discuz) async {
-
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    var signaturePreference =  prefs.getBool(getDiscuzPushPluginEnabledKey(discuz));
-    return signaturePreference == null? false: signaturePreference;
-  }
-
-  static Future<void> putDiscuzPushPluginEnabled(Discuz discuz, bool value) async{
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(getDiscuzPushPluginEnabledKey(discuz), value);
-  }
-
-  static Future<void> registerSubscriptionToDhPushServer(BuildContext context) async{
-    log("Sending subscription to DH Push Server all");
-    // check with time
-    bool shouldSendTokenToDhServer = await UserPreferencesUtils.shouldRegisterSubscription();
-    if(!shouldSendTokenToDhServer){
+  void _tap(Object? input) {
+    if (input == null || !mounted) return;
+    final key = ReplyAlert.unpack(input).toString();
+    final now = DateTime.now();
+    if (_lastTap == key &&
+        now.difference(_tapAt!) < const Duration(seconds: 2)) {
       return;
     }
-
-    // prepare the host first
-    String pushServerBaseUrl = "https://dhp.kidozh.com";
-    //String pushServerBaseUrl = "http://192.168.0.121:9000";
-    DiscuzDao discuzDao = await AppDatabase.getDiscuzDao();
-    List<Discuz> allDiscuzList = await discuzDao.findAllDiscuzs();
-    List<String> discuzHostList = allDiscuzList.map((e) => e.host).toList();
-    // get token first
-    PushTokenChannel? pushTokenChannel = await PushServiceUtils.getPushToken();
-    if(pushTokenChannel != null) {
-      String token = pushTokenChannel.token;
-      String pushPlatform = pushTokenChannel.channelName;
-      PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      String packageId = packageInfo.packageName;
-      final dio = await NetworkUtils.getDio();
-      final client = PushServiceClient(dio, baseUrl: pushServerBaseUrl);
-      // client.registerSubscribeChannelByHost(
-      //     discuzHostList, token, [], packageId, pushPlatform).then((value){
-      //       log("Register successful ${value.isSuccess()}");
-      // });
-
-    }
-    UserPreferencesUtils.putRegisterSubscriptionTime();
-
+    _lastTap = key;
+    _tapAt = now;
+    unawaited(
+      PushServiceUtils.open(input, widget.navigatorKey).catchError((_) {
+        debugPrint('Unable to open notification target');
+      }),
+    );
   }
 
+  Future<void> _listen() async {
+    ReplyNotifications.onOpen = _tap;
+    try {
+      await ReplyNotifications.initialize();
+      final launch = await ReplyNotifications.plugin
+          .getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true) {
+        _tap(launch?.notificationResponse?.payload);
+      }
+    } catch (_) {
+      debugPrint('Local notification setup unavailable');
+    }
+    if (!mounted) return;
+    try {
+      if (Platform.isIOS) {
+        // dhpush uses APNs device tokens directly, including non-FCM alerts.
+        final push = Push.instance;
+        _stop.add(
+          push.addOnMessage(
+            (message) => PushServiceUtils.receive(message.data),
+          ),
+        );
+        _stop.add(
+          push.addOnBackgroundMessage((message) async {
+            if (message.notification == null) {
+              await PushServiceUtils.receive(message.data);
+            }
+          }),
+        );
+        _stop.add(push.addOnNotificationTap(_tap));
+        _stop.add(
+          push.addOnNewToken(
+            (_) => unawaited(PushServiceUtils.refreshRegistrations()),
+          ),
+        );
+        _tap(await push.notificationTapWhichLaunchedAppFromTerminated);
+      } else {
+        final messaging = fcm.FirebaseMessaging.instance;
+        _stop.add(
+          fcm.FirebaseMessaging.onMessage
+              .listen((msg) => PushServiceUtils.receive(msg.data))
+              .cancel,
+        );
+        _stop.add(
+          fcm.FirebaseMessaging.onMessageOpenedApp
+              .listen((msg) => _tap(msg.data))
+              .cancel,
+        );
+        _stop.add(
+          // ignore: deprecated_member_use
+          messaging.onTokenRefresh
+              .listen((_) => unawaited(PushServiceUtils.refreshRegistrations()))
+              .cancel,
+        );
+        _tap((await messaging.getInitialMessage())?.data);
+      }
+      if (mounted) await PushServiceUtils.refreshRegistrations();
+    } catch (_) {
+      debugPrint('Remote notifications unavailable');
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    for (final stop in _stop) {
+      stop();
+    }
+    ReplyNotifications.onOpen = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

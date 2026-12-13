@@ -31,9 +31,8 @@ import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:foldable/foldable.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -44,7 +43,6 @@ import 'package:upgrader/upgrader.dart';
 import '../provider/SelectedTidNotifierProvider.dart';
 import '../screen/TwoPaneEmptyScreen.dart';
 import '../utility/material_surface_theme.dart';
-import '../utility/PushServiceUtils.dart';
 import '../utility/TwoPaneScaffold.dart';
 import '../utility/TwoPaneUtils.dart';
 import '../widget/DiscuzNotificationAppbarIconWidget.dart';
@@ -64,14 +62,6 @@ class _MyAppState extends State<MyApp> {
 
   String get platformName => widget.platformName;
   GlobalKey<NavigatorState> get navigatorKey => widget.navigatorKey;
-
-  Future<void> _initPush(BuildContext context) async {
-    try {
-      await PushServiceUtils.initPushInformation(navigatorKey, context);
-    } catch (error, stackTrace) {
-      log('Push initialization failed', error: error, stackTrace: stackTrace);
-    }
-  }
 
   Future<void> _loadPreference(BuildContext context) async {
     FlexScheme colorName = await UserPreferencesUtils.getThemeColor();
@@ -213,7 +203,6 @@ class _MyAppState extends State<MyApp> {
     if (!_didStartInitialization) {
       _didStartInitialization = true;
       unawaited(_loadPreference(context));
-      unawaited(_initPush(context));
     }
     //_listenToChanges(context);
     return Consumer<ThemeNotifierProvider>(
@@ -284,7 +273,9 @@ class _MyAppState extends State<MyApp> {
                 )
               : null,
           useMaterial3: themeColorEntity.useMaterial3,
-          textTheme: typography.black.useSystemChineseFont(Brightness.light),
+          textTheme: typography.black.apply(
+            fontFamilyFallback: SystemChineseFont.fontFamilyFallback,
+          ),
         );
 
         var materialThemeDataDark = FlexThemeData.dark(
@@ -299,7 +290,9 @@ class _MyAppState extends State<MyApp> {
                 )
               : null,
           useMaterial3: themeColorEntity.useMaterial3,
-          textTheme: typography.white.useSystemChineseFont(Brightness.dark),
+          textTheme: typography.white.apply(
+            fontFamilyFallback: SystemChineseFont.fontFamilyFallback,
+          ),
         );
 
         final materialStyle =
@@ -397,24 +390,22 @@ class _MyAppState extends State<MyApp> {
               onThemeModeChanged: (themeMode) {
                 themeMode = themeMode;
               },
-              builder: (context) => UpgradeAlert(
-                child: PlatformApp(
-                  navigatorKey: navigatorKey,
-                  debugShowCheckedModeBanner: false,
-                  navigatorObservers: [
-                    FirebaseAnalyticsObserver(
-                      analytics: FirebaseAnalytics.instance,
-                    ),
-                  ],
-                  localizationsDelegates: [
-                    S.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                  ],
-                  supportedLocales: S.delegate.supportedLocales,
-                  builder: ToastUtils.easyLoadingBuilder(),
-                  home: PrivateMessageStorageNotice(
+              builder: (context) => PlatformApp(
+                navigatorKey: navigatorKey,
+                debugShowCheckedModeBanner: false,
+                navigatorObservers: [
+                  FirebaseAnalyticsObserver(
+                    analytics: FirebaseAnalytics.instance,
+                  ),
+                ],
+                localizationsDelegates: [
+                  S.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                supportedLocales: S.delegate.supportedLocales,
+                builder: ToastUtils.easyLoadingBuilder(),
+                home: UpgradeAlert(
+                  child: PrivateMessageStorageNotice(
                     child: MainTwoPanePage(navigatorKey: navigatorKey),
                   ),
                 ),
@@ -476,53 +467,12 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangeDependencies() async {
-    super.didChangeDependencies();
-    // print("Update token to all applicable discuzes");
-    // PushServiceUtils.updateTokenToAllApplicableDiscuzes(context);
-  }
-
-  StreamSubscription<Map<String?, Object?>>? _onNotificationTap = null;
-
-  Future<void> checkIfNotificationIsTap() async {
-    // Push.Push.instance.notificationTapWhichLaunchedAppFromTerminated.then((data){
-    //   if (data == null) {
-    //     print("App was not launched by tapping a notification");
-    //   } else {
-    //
-    //     try{
-    //       Map<String, dynamic> msgData = data.cast<String, dynamic>();
-    //       //PushServiceUtils.handleMessage(msgData, this.navigatorKey);
-    //
-    //
-    //     }
-    //     catch (e){
-    //
-    //     }
-    //
-    //     //PushServiceUtils.firebaseMessagingBackgroundHandlerByMsg(data);
-    //     print('Notification tap launched app from terminated state:\n'
-    //         'RemoteMessage: ${data} \n');
-    //   }
-    //
-    // });
-  }
-
-  Future<void> setupInteractedMessage() async {
-    // Get any messages which caused the application to open from
-    // a terminated state.
-    // RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    checkIfNotificationIsTap();
-  }
-
-  @override
   void initState() {
     super.initState();
     final account = context.read<DiscuzAndUserNotifier>();
     unawaited(_queryDiscuzList(account));
     WidgetsBinding.instance.addObserver(this);
     _checkAcceptVersionFlag(context);
-    setupInteractedMessage();
     reportDiscuzListToAnalytics();
   }
 
@@ -568,9 +518,6 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    if (_onNotificationTap != null) {
-      _onNotificationTap!.cancel();
-    }
     super.dispose();
   }
 

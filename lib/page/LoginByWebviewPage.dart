@@ -8,7 +8,7 @@ import 'package:discuz_flutter/entity/User.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/NetworkUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
@@ -21,20 +21,22 @@ import '../provider/DiscuzAndUserNotifier.dart';
 
 class LoginByWebviewPage extends StatelessWidget {
   final Discuz discuz;
+  final bool register;
 
-  LoginByWebviewPage(this.discuz);
+  LoginByWebviewPage(this.discuz, {this.register = false});
 
   @override
   Widget build(BuildContext context) {
     // TODO: implement build
-    return LoginByWebviewStatefulWidget(discuz);
+    return LoginByWebviewStatefulWidget(discuz, register: register);
   }
 }
 
 class LoginByWebviewStatefulWidget extends StatefulWidget {
   final Discuz discuz;
+  final bool register;
 
-  LoginByWebviewStatefulWidget(this.discuz);
+  LoginByWebviewStatefulWidget(this.discuz, {this.register = false});
 
   @override
   _LoginByWebviewState createState() => _LoginByWebviewState(discuz);
@@ -53,7 +55,7 @@ class _LoginByWebviewState extends State<LoginByWebviewStatefulWidget> {
     super.initState();
     _loadWidgetControllerSetting();
     unawaited(_prepareWebLogin());
-    unawaited(_triggerNotificationDialog());
+    if (!widget.register) unawaited(_triggerNotificationDialog());
   }
 
   Future<void> _prepareWebLogin() async {
@@ -61,15 +63,18 @@ class _LoginByWebviewState extends State<LoginByWebviewStatefulWidget> {
     // cookie clear could finish after the login page had started and erase the
     // new session, making a successful browser login appear to have failed.
     try {
+      final page = Uri.parse(discuz.getBaseURLWithAfterfix())
+          .resolve('member.php')
+          .replace(
+            queryParameters: widget.register
+                ? {'mod': discuz.regname.trim()}
+                : {'mod': 'logging', 'action': 'login'},
+          );
       await webviewCookieManager.loadWithCookies(
         const [],
         origin: discuz.baseURL,
         isCurrent: () => mounted,
-        load: () => _controller.loadRequest(
-          Uri.parse(
-            '${discuz.getBaseURLWithAfterfix()}member.php?mod=logging&action=login',
-          ),
-        ),
+        load: () => _controller.loadRequest(page),
       );
     } catch (error) {
       debugPrint('Unable to clear WebView cookies before login: $error');
@@ -108,7 +113,11 @@ class _LoginByWebviewState extends State<LoginByWebviewStatefulWidget> {
       iosContentBottomPadding: true,
       iosContentPadding: true,
       appBar: PlatformAppBar(
-        title: Text(S.of(context).signInViaBrowser),
+        title: Text(
+          widget.register
+              ? S.of(context).forumRegisterViaBrowser
+              : S.of(context).signInViaBrowser,
+        ),
         // This drop down menu demonstrates that Flutter widgets can be shown over the web view.
         trailingActions: <Widget>[
           //NavigationControls(_controller.future),

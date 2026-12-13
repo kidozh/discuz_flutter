@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:foldable/foldable.dart';
 
 import '../platform/system_vertical_bar.dart';
@@ -552,6 +552,7 @@ class _OverflowCapsule extends StatelessWidget {
                   // symbol's identifier is not something to show a person.
                   title: actions[i].effectiveLabel ?? '',
                   symbol: actions[i].iosSymbol,
+                  enabled: actions[i].enabled,
                 ),
             ],
           ),
@@ -592,7 +593,7 @@ class _ActionCapsule extends StatelessWidget {
             ),
         ],
         tint: tint,
-        onTap: (index) => actions[index].onPressed(),
+        onTap: (index) => actions[index].press(context),
         onMenuTap: (id) {
           final index = id ~/ _menuIdStride;
           if (index >= 0 && index < actions.length) {

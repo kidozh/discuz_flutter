@@ -1,9 +1,12 @@
-import 'package:flutter/cupertino.dart'
+import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePicker, CupertinoDatePickerMode;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:html/parser.dart' show parseFragment;
 import 'package:provider/provider.dart';
 
 import '../client/ForumInteractionClient.dart';
+import '../client/discuz_web_client.dart';
+import '../client/forum_moderation_forms.dart';
 import '../entity/Discuz.dart';
 import '../entity/DiscuzError.dart';
 import '../entity/User.dart';
@@ -16,6 +19,7 @@ import '../utility/forum_error.dart';
 import '../utility/forum_navigation.dart';
 import '../widget/ErrorCard.dart';
 import '../widget/post_settings_sheet.dart';
+import 'forum_native_form_page.dart';
 
 const _highlightColors = [
   Color(0xffee1b2e),
@@ -44,6 +48,7 @@ Map<String, dynamic> moderationFields(
     'undigest': 'digest',
     'close': 'close',
     'open': 'open',
+    'delete': 'delete',
     'move': 'move',
     'highlight': 'highlight',
     'unhighlight': 'highlight',
@@ -127,6 +132,7 @@ class ModerateThreadPage extends StatefulWidget {
   final Map<String, String> boardTypes;
   final bool boardTypeRequired;
   final Future<ForumInteractionClient> Function()? createClient;
+  final VoidCallback? onTopicDeleted;
 
   const ModerateThreadPage({
     super.key,
@@ -134,6 +140,7 @@ class ModerateThreadPage extends StatefulWidget {
     required this.user,
     required this.tid,
     this.createClient,
+    this.onTopicDeleted,
   }) : boardId = null,
        batchIds = const [],
        boardTypes = const {},
@@ -149,7 +156,8 @@ class ModerateThreadPage extends StatefulWidget {
     required this.boardTypeRequired,
     this.createClient,
   }) : boardId = boardId,
-       tid = 0;
+       tid = 0,
+       onTopicDeleted = null;
 
   @override
   State<ModerateThreadPage> createState() => _ModerateThreadPageState();
@@ -164,6 +172,8 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
   int highlightColor = 1;
   DateTime? expiration;
   Map<String, dynamic>? moderatorGroup;
+  final _restructure = <ForumTopicChange>{};
+  bool _restructureLoaded = false;
   bool busy = false;
   late bool typeRequired = widget.boardTypeRequired;
   DiscuzError? error;
@@ -185,10 +195,90 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
           widget.discuz.baseURL,
         );
 
+  Future<void> _loadRestructurePermissions() async {
+    if (_restructureLoaded || batch) return;
+    ForumInteractionClient? api;
+    try {
+      api = await client();
+      final result = await api.request('forumindex', const {});
+      if (!mounted || !sameAccount ||
+          discuzInt(result.variables['member_uid']) != widget.user.uid) return;
+      final group = discuzMap(result.variables['group']);
+      if (discuzPermission(group['allowsplitthread']) == true) {
+        _restructure.add(ForumTopicChange.split);
+      }
+      if (discuzPermission(group['allowmergethread']) == true) {
+        _restructure.add(ForumTopicChange.merge);
+      }
+      _restructureLoaded = group.isNotEmpty;
+    } catch (_) {
+      // Regular moderation remains available when group hints are missing.
+    } finally {
+      if (widget.createClient == null) api?.dio.close();
+    }
+  }
+
   @override
   void dispose() {
     reason.dispose();
     super.dispose();
+  }
+
+  Future<void> _markTopic(ForumTopicMark kind) async {
+    final s = S.of(context);
+    final title = kind == ForumTopicMark.stamp ? s.forumTopicStamp : s.forumTopicIcon;
+    final saved = await openForumNativeForm(
+      context, widget.discuz, title: title,
+      webPage: Uri.parse(widget.discuz.getBaseURLWithAfterfix()).resolve('forum.php')
+          .replace(queryParameters: {...ForumModerationForms.markQuery(kind, widget.tid), 'mobile': 'no'}),
+      labels: {kind.name: title, 'reason': s.moderationReason},
+      load: (web, uid) => ForumModerationForms(web, uid, widget.tid).loadMark(kind),
+      save: (web, uid, original, values, requireCurrent) =>
+          ForumModerationForms(web, uid, widget.tid).saveMark(kind, original, values, requireCurrent),
+    );
+    if (mounted && sameAccount && saved == true) Navigator.pop(context, true);
+  }
+
+  Future<void> _changeTopic(ForumTopicChange change) async {
+    if (!_restructure.contains(change)) return;
+    final s = S.of(context);
+    final split = change == ForumTopicChange.split;
+    final title = split ? s.forumSplitTopic : s.forumMergeTopic;
+    TopicChangePlan? reviewed;
+    String plain(String html) => parseFragment(html).text ?? '';
+    final saved = await openForumNativeForm(
+      context, widget.discuz,
+      title: title,
+      webPage: Uri.parse(widget.discuz.getBaseURLWithAfterfix()).resolve('forum.php')
+          .replace(queryParameters: {
+            ...ForumModerationForms.changeQuery(change, widget.tid), 'mobile': 'no',
+          }),
+      labels: {
+        'subject': s.forumSplitSubject, 'split': s.forumSplitFloors,
+        'othertid': s.forumMergeOtherTopic, 'reason': s.moderationReason,
+        'sendreasonpm': s.forumNotifyModeration,
+      },
+      load: (web, uid) => ForumModerationForms(web, uid, widget.tid).loadChange(change),
+      prepareReview: (web, uid, values) async {
+        final plan = await ForumModerationForms(web, uid, widget.tid)
+            .planChange(change, values);
+        reviewed = plan;
+        return [
+          '#${widget.tid} · ${plain(plan.title)}',
+          if (split) ...[
+            s.forumSplitReview,
+            plan.otherTitle,
+            plan.posts.map((row) => '#${row.floor}').join(', '),
+          ] else ...[
+            s.forumMergeReview,
+            '#${plan.otherTid} · ${plain(plan.otherTitle)}',
+          ],
+        ].join('\n');
+      },
+      save: (web, uid, form, values, current) => ForumModerationForms(web, uid, widget.tid)
+          .saveChange(change, form, values, current, reviewed: reviewed),
+    );
+    if (mounted && sameAccount && saved == true) Navigator.pop(context, true);
   }
 
   Future<void> loadForums() async {
@@ -263,12 +353,38 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
     bool submitted = false;
     ForumInteractionClient? api;
     try {
+      bool? recyclable;
+      int? deleteBoard;
+      if (action == 'delete') {
+        final activeApi = api = await client();
+        final viewer = await activeApi.request('forumindex', {});
+        final group = discuzMap(viewer.variables['group']);
+        if (discuzInt(viewer.variables['member_uid']) != widget.user.uid ||
+            discuzPermission(group['allowdelpost']) != true) {
+          throw const ForumApiException('no_privilege_delpost', '', fromForum: true);
+        }
+        final initial = await loadModerationScope(
+          activeApi, tid: ids.first, uid: widget.user.uid,
+          expectedForum: widget.boardId,
+        );
+        deleteBoard = initial.fid;
+        recyclable = await ForumModerationForms(
+          DiscuzWebClient(activeApi), widget.user.uid, ids.first,
+        ).recycleStatus(deleteBoard);
+      }
+      if (!current()) return;
       var confirmed = false;
       await showPlatformAlert(
         context: context,
         title: label,
         message: [
           if (batch) s.modSelected(ids.length),
+          if (action == 'delete')
+            switch (recyclable) {
+              true => s.forumDeleteToRecycleBin,
+              false => s.forumDeletePermanent,
+              null => s.forumDeleteRecycleUnknown,
+            },
           if (action == 'stick' || action == 'digest') '${s.modLevel} $level',
           if (expiration case final date?)
             '${s.modExpiration} ${MaterialLocalizations.of(context).formatMediumDate(date)}',
@@ -283,7 +399,7 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
         ],
       );
       if (!confirmed || !current()) return;
-      final activeApi = api = await client();
+      final activeApi = api ??= await client();
       late ({int fid, String hash}) target;
       for (final tid in ids) {
         if (!current()) return;
@@ -291,8 +407,16 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
           activeApi,
           tid: tid,
           uid: widget.user.uid,
-          expectedForum: widget.boardId,
+          expectedForum: widget.boardId ?? deleteBoard,
         );
+      }
+      if (deleteBoard != null) {
+        final fresh = await ForumModerationForms(
+          DiscuzWebClient(activeApi), widget.user.uid, ids.first,
+        ).recycleStatus(deleteBoard);
+        if (fresh != recyclable) {
+          throw const ForumApiException('forum_form_changed', '', fromForum: true);
+        }
       }
       if (!current()) return;
       submitted = true;
@@ -310,7 +434,10 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
         },
       );
       result.requireSuccess({'admin_succeed'});
-      if (current()) Navigator.pop(context, true);
+      if (current()) {
+        if (action == 'delete') widget.onTopicDeleted?.call();
+        Navigator.pop(context, true);
+      }
     } catch (e) {
       if (current()) {
         setState(
@@ -467,7 +594,15 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
     final actions = batch
         ? {
             'close': s.modClose,
+            'open': s.modOpen,
+            'move': s.modMove,
+            'delete': s.forumDeleteTopic,
+            'stick': s.modStick,
             'unstick': s.modUnstick,
+            'digest': s.modDigest,
+            'undigest': s.modUndigest,
+            'highlight': s.modHighlight,
+            'unhighlight': s.modUnhighlight,
             if (widget.boardTypes.isNotEmpty) 'type': s.modChangeType,
           }
         : {
@@ -478,6 +613,9 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
             'close': s.modClose,
             'open': s.modOpen,
             'move': s.modMove,
+            'delete': s.forumDeleteTopic,
+            'stamp': s.forumTopicStamp,
+            'stamplist': s.forumTopicIcon,
             'highlight': s.modHighlight,
             'unhighlight': s.modUnhighlight,
             'bump': s.modBump,
@@ -498,6 +636,19 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
       iosContentPadding: true,
       appBar: PlatformAppBar(
         title: Text(batch ? s.batchModeration : s.moderateThread),
+        trailingActions: [
+          PlatformIconButton(
+            key: const ValueKey('moderation-confirm'),
+            liquidGlassSymbol: 'checkmark',
+            icon: Icon(
+              PlatformIcons(context).checkMark,
+              semanticLabel: s.forumConfirm,
+            ),
+            onPressed: busy || !sameAccount
+                ? null
+                : () => submit(actions[action]!),
+          ),
+        ],
       ),
       body: PlatformLiquidGlassPageBackdrop(
         child: !sameAccount
@@ -520,24 +671,47 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
                           onTap: busy
                               ? null
                               : () async {
+                                  await _loadRestructurePermissions();
+                                  if (!mounted || !sameAccount) return;
                                   final selected = await _choose(
                                     s.modAction,
-                                    actions,
+                                    {
+                                      ...actions,
+                                      if (_restructure.contains(ForumTopicChange.split))
+                                        'split': s.forumSplitTopic,
+                                      if (_restructure.contains(ForumTopicChange.merge))
+                                        'merge': s.forumMergeTopic,
+                                    },
                                     action,
                                   );
                                   if (!mounted ||
                                       selected == null ||
                                       !sameAccount)
                                     return;
+                                  if (selected == 'stamp' || selected == 'stamplist') {
+                                    await _markTopic(ForumTopicMark.values.byName(selected));
+                                    return;
+                                  }
+                                  if (selected == 'split' || selected == 'merge') {
+                                    await _changeTopic(ForumTopicChange.values.byName(selected));
+                                    return;
+                                  }
                                   setState(() {
                                     action = selected;
                                     level = 1;
                                     expiration = null;
+                                    if (batch) {
+                                      destination = null;
+                                      types = selected == 'move' ? {} : widget.boardTypes;
+                                      typeRequired = selected == 'type' && widget.boardTypeRequired;
+                                      type = '0';
+                                    }
                                     if (selected == 'type' &&
                                         typeRequired &&
                                         type == '0') {
-                                      type =
-                                          typeOptions.keys.firstOrNull ?? '0';
+                                      type = types.keys.firstWhere(
+                                        (key) => key != '0', orElse: () => '0',
+                                      );
                                     }
                                   });
                                   if (action == 'move' && forums.isEmpty)
@@ -648,10 +822,11 @@ class _ModerateThreadPageState extends State<ModerateThreadPage> {
                   ),
                   if (error case final failure?)
                     ErrorCard(failure, null, largeSize: false),
-                  PlatformElevatedButton(
-                    onPressed: busy ? null : () => submit(actions[action]!),
-                    child: Text(busy ? s.forumWorking : s.forumConfirm),
-                  ),
+                  if (busy)
+                    Semantics(
+                      liveRegion: true,
+                      child: Center(child: Text(s.forumWorking)),
+                    ),
                 ],
               ),
       ),

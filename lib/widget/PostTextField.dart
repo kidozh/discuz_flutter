@@ -22,8 +22,11 @@ import 'package:discuz_flutter/utility/post_editor_controller.dart';
 import 'package:discuz_flutter/widget/post_image_preview.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// ExtendedTextField 17 still builds its decorator with the SDK Material types.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
+import 'package:material_ui/material_ui.dart';
 
 class PostTextField extends StatefulWidget {
   final Discuz _discuz;
@@ -202,7 +205,7 @@ class PostTextFieldState extends State<PostTextField> {
       fontSize: cupertinoTheme.textTheme.textStyle.fontSize ?? 17,
       textBaseline: TextBaseline.alphabetic,
     );
-    final textField = ExtendedTextField(
+    final editor = ExtendedTextField(
       controller: _controller,
       onChanged: _offerMention,
       specialTextSpanBuilder: PostSpecialTextSpanBuilder(
@@ -258,17 +261,20 @@ class PostTextFieldState extends State<PostTextField> {
       expands: expanded == null ? false : true,
       decoration: classicCupertino
           ? null
-          : InputDecoration(
+          : legacy.InputDecoration(
               hintText: S.of(context).sendReplyHint,
-              border: seamless ? InputBorder.none : null,
-              enabledBorder: seamless ? InputBorder.none : null,
-              focusedBorder: seamless ? InputBorder.none : null,
+              border: seamless ? legacy.InputBorder.none : null,
+              enabledBorder: seamless ? legacy.InputBorder.none : null,
+              focusedBorder: seamless ? legacy.InputBorder.none : null,
               contentPadding: seamless
                   ? const EdgeInsets.symmetric(horizontal: 14, vertical: 10)
                   : null,
             ),
     );
 
+    final textField = MaterialUiCompatibilityBridge(
+      child: legacy.Material(type: legacy.MaterialType.transparency, child: editor),
+    );
     if (classicCupertino) {
       // Keep ExtendedTextField's smiley / attachment spans and editing model.
       // Only replace the Material decorator with a Cupertino field surface.

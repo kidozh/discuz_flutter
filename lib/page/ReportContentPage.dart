@@ -1,13 +1,15 @@
-import 'dart:developer';
+import '../client/ForumInteractionClient.dart';
+import '../client/post_report.dart';
+import '../utility/forum_error.dart';
+import '../widget/ErrorCard.dart';
 
-import 'package:discuz_flutter/client/MobileApiClient.dart';
 import 'package:discuz_flutter/entity/Discuz.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/provider/DiscuzAndUserNotifier.dart';
 import 'package:discuz_flutter/utility/NetworkUtils.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +25,7 @@ class ReportContentPage extends StatefulWidget {
   final String authorName;
   final int rid;
   final int fid;
-  final String formhash;
+  final int tid;
   final Discuz? forum;
   final Object? session;
 
@@ -31,7 +33,7 @@ class ReportContentPage extends StatefulWidget {
     this.authorName,
     this.rid,
     this.fid,
-    this.formhash, {
+    this.tid, {
     this.forum,
     this.session,
     super.key,
@@ -54,12 +56,12 @@ class _ReportContentPageState extends State<ReportContentPage> {
   }
 
   Map<ReportReason, String> _reasonLabels(BuildContext context) => {
-        ReportReason.trashAdvertisement: S.of(context).trashAd,
-        ReportReason.illegalContent: S.of(context).illegalContent,
-        ReportReason.spam: S.of(context).spam,
-        ReportReason.duplicatePost: S.of(context).duplicatedPost,
-        ReportReason.others: S.of(context).other,
-      };
+    ReportReason.trashAdvertisement: S.of(context).trashAd,
+    ReportReason.illegalContent: S.of(context).illegalContent,
+    ReportReason.spam: S.of(context).spam,
+    ReportReason.duplicatePost: S.of(context).duplicatedPost,
+    ReportReason.others: S.of(context).other,
+  };
 
   @override
   void dispose() {
@@ -93,8 +95,8 @@ class _ReportContentPageState extends State<ReportContentPage> {
                     margin: const EdgeInsets.symmetric(vertical: 5),
                     color: selectedReason == entry.key
                         ? (isCupertino(context)
-                            ? primary
-                            : Theme.of(context).colorScheme.primaryContainer)
+                              ? primary
+                              : Theme.of(context).colorScheme.primaryContainer)
                         : null,
                     child: PlatformListTile(
                       contentPadding: const EdgeInsets.symmetric(
@@ -104,10 +106,10 @@ class _ReportContentPageState extends State<ReportContentPage> {
                       title: Text(
                         entry.value,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontWeight: selectedReason == entry.key
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
+                          fontWeight: selectedReason == entry.key
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
                       ),
                       trailing: selectedReason == entry.key
                           ? Icon(
@@ -116,10 +118,12 @@ class _ReportContentPageState extends State<ReportContentPage> {
                               color: primary,
                             )
                           : const SizedBox(width: 18),
-                      onTap: () {
-                        VibrationUtils.vibrateWithClickIfPossible();
-                        setState(() => selectedReason = entry.key);
-                      },
+                      onTap: _isSubmitting
+                          ? null
+                          : () {
+                              VibrationUtils.vibrateWithClickIfPossible();
+                              setState(() => selectedReason = entry.key);
+                            },
                     ),
                   ),
                 if (selectedReason == ReportReason.others) ...[
@@ -163,25 +167,37 @@ class _ReportContentPageState extends State<ReportContentPage> {
     if (user == null) return;
     setState(() => _isSubmitting = true);
 
+    final reason = selectedReason == ReportReason.others
+        ? reportDetailReasonTextController.text.trim()
+        : _reasonLabels(context)[selectedReason]!;
+    bool sameSession() => identical(session, notifier.sessionIdentity);
     try {
       final dio = await NetworkUtils.getDioWithPersistCookieJar(user);
-      final client = MobileApiClient(dio, baseUrl: discuz.baseURL);
-      if (!mounted || !identical(session, notifier.sessionIdentity)) return;
-      final reportSelect = _reasonLabels(context)[selectedReason]!;
-
-      await client.reportContent(
-        widget.formhash,
-        reportSelect,
-        reportDetailReasonTextController.text.trim(),
-        'post',
-        widget.rid,
-      );
-      if (!mounted || !identical(session, notifier.sessionIdentity)) return;
+      try {
+        await ForumInteractionClient(dio, discuz.baseURL).reportPost(
+          uid: user.uid,
+          tid: widget.tid,
+          pid: widget.rid,
+          fid: widget.fid,
+          reason: reason,
+          useMobileReport: discuz.apiVersion >= 5,
+          current: () => mounted && sameSession(),
+        );
+      } finally {
+        dio.close();
+      }
+      if (!mounted || !sameSession()) return;
       EasyLoading.showSuccess(
-          S.of(context).reportSuccessfully(discuz.siteName));
+        S.of(context).reportSuccessfully(discuz.siteName),
+      );
       Navigator.of(context).pop();
-    } catch (error, stackTrace) {
-      log('Failed to report content', error: error, stackTrace: stackTrace);
+    } catch (error) {
+      if (mounted && sameSession()) {
+        await showForumActionError(
+          context,
+          forumRequestError(S.of(context), error, submitted: true),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }

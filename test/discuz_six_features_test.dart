@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:discuz_flutter/client/ForumInteractionClient.dart';
@@ -117,7 +117,12 @@ void main() {
       '2',
     );
     expect(() => moderationFields('move', 'reason'), throwsFormatException);
-    expect(() => moderationFields('delete', 'reason'), throwsFormatException);
+    expect(moderationFields('delete', 'reason'), {
+      'operations[]': 'delete',
+      'modsubmit': 'yes',
+      'reason': 'reason',
+    });
+    expect(() => moderationFields('repair', 'reason'), throwsFormatException);
     expect(() => moderationFields('close', ''), throwsFormatException);
     expect(ThreadVariables.fromJson({'ismoderator': true}).isModerator, 1);
   });
@@ -344,12 +349,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'reason');
-      await tester.tap(find.text(S.current.forumConfirm));
+      await tester.tap(find.byKey(const ValueKey('moderation-confirm')));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.current.cancel));
       await tester.pumpAndSettle();
       expect(requests, isEmpty);
-      await tester.tap(find.text(S.current.forumConfirm));
+      await tester.tap(find.byKey(const ValueKey('moderation-confirm')));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.current.forumConfirm).last);
       await tester.pumpAndSettle();
@@ -438,7 +443,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'reason');
-      await tester.tap(find.text(S.current.forumConfirm));
+      await tester.tap(find.byKey(const ValueKey('moderation-confirm')));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.current.forumConfirm).last);
       await tester.pumpAndSettle();

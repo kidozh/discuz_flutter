@@ -17,8 +17,8 @@ import 'package:discuz_flutter/provider/DiscuzAndUserNotifier.dart';
 import 'package:discuz_flutter/screen/NullDiscuzScreen.dart';
 import 'package:discuz_flutter/utility/NetworkUtils.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
@@ -428,10 +428,7 @@ class SmileyListState extends State<SmileyListStatefulWidget> {
                       currentSmiley[j].relativePath,
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       PlatformCircularProgressIndicator(
-                        material: (context, platform) =>
-                            MaterialProgressIndicatorData(
-                              value: downloadProgress.progress,
-                            ),
+                        value: downloadProgress.progress,
                         cupertino: (context, platform) =>
                             CupertinoProgressIndicatorData(
                               color: Theme.of(context).colorScheme.primary,

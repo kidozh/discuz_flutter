@@ -415,6 +415,9 @@ class ExtraThreadOptions {
   const ExtraThreadOptions(this.available);
 
   final Set<String> available;
+  // Discuz checks this by default in the new-thread form. Missing on submit
+  // means disabled, so keep an explicit '0' when the author opts out.
+  static const defaults = {'allownoticeauthor': '1'};
   static const flags = {'allownoticeauthor', 'isanonymous'};
   static const names = {...flags, 'readperm', 'cronpublishdate', 'tags'};
 

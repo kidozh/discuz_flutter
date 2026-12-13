@@ -11,9 +11,8 @@ import 'package:discuz_flutter/utility/ToastUtils.dart';
 import 'package:discuz_flutter/utility/UserPreferencesUtils.dart';
 import 'package:discuz_flutter/utility/material_surface_theme.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
 
@@ -203,9 +202,7 @@ class _ExclusiveDiscuzAppState extends State<ExclusiveDiscuzApp> {
                 // localization
                 localizationsDelegates: [
                   S.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
                 ],
                 supportedLocales: S.delegate.supportedLocales,
                 localeResolutionCallback: (locale, _) {

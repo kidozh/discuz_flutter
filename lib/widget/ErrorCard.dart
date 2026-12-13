@@ -3,7 +3,7 @@ import 'package:discuz_flutter/utility/BugReportUtils.dart';
 import 'package:dio/dio.dart';
 import 'package:discuz_flutter/generated/l10n.dart';
 import 'package:discuz_flutter/utility/VibrationUtils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:discuz_flutter/utility/PlatformAdaptiveWidgets.dart';
 import 'package:provider/provider.dart';
@@ -64,7 +64,9 @@ class ErrorCard extends StatelessWidget {
       discuzError.reportable && errorType != ErrorType.userExpired;
 
   bool get _needsWebPage => switch (forumMessageKey(discuzError.key)) {
-    'mobile_template_no_found' || 'forum_webpage_redirect' => true,
+    'mobile_template_no_found' ||
+    'forum_webpage_redirect' ||
+    'forum_steam_binding_required' => true,
     _ => false,
   };
 
